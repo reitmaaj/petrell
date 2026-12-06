@@ -837,14 +837,14 @@ table_adopt_action("rebuild","resolve_rebuild").
 table_abandon_action("secure","abandon_secure").
 table_abandon_action("reign","abandon_reign").
 table_abandon_action("rebuild","abandon_rebuild").
-deed_goal("help").
-deed_goal("amends").
-deed_goal("confront").
-deed_goal("crown").
-deed_goal("revenge").
-state_goal("secure").
-state_goal("reign").
-state_goal("rebuild").
+table_deed_goal("help").
+table_deed_goal("amends").
+table_deed_goal("confront").
+table_deed_goal("crown").
+table_deed_goal("revenge").
+table_state_goal("secure").
+table_state_goal("reign").
+table_state_goal("rebuild").
 focus_view(G,P) :- focus(G,P).
 engaged(G,P) :- focus_view(G,P), goal(G,P,"active").
 available_focus() :- focus_view("none",P).
@@ -959,3 +959,6 @@ idle_step("forage",P,5) :- me(P), body_view(F,H,X), poor(F).
 idle_step("mourn",P,15) :- ordered(N,P), emotion("grief",P,I), critical(I).
 idle_step("rationalize",P,15) :- other(P), emotion("guilt",P,I), critical(I), trait("impulsive",J), strong(J).
 idle_step("reflect",P,15) :- other(P), emotion("guilt",P,I), critical(I), trait("reflective",J), strong(J).
+
+deed_goal(G) :- table_deed_goal(G).
+state_goal(G) :- table_state_goal(G).
