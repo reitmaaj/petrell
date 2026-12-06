@@ -18,12 +18,12 @@ ready(), operation(P,"trojan",L,B), decrement(B,C), active(P), war_on(), pressur
 ready(), operation(P,"trojan",L,B), decrement(B,C), active(P), war_on(), favor("zeus","trojan"), pressure(N), shift(N,2,M), strength("achaean",X), decrement(X,Y) -> operation(P,"trojan",L,C), pressure(M), strength("achaean",Y), favor("zeus","trojan"), event(P,"press_assault",L).
 ready(), operation(P,"achaean",L,B), decrement(B,C), active(P), war_on(), pressure(N), shift(N,-2,M), strength("trojan",X), decrement(X,Y) -> operation(P,"achaean",L,C), pressure(M), strength("trojan",Y), event(P,"press_counterattack",L).
 ready(), operation(P,S,L,B), decrement(B,C), war_on(), strength(S,X), decrement(X,Y) -> operation(P,S,L,C), strength(S,Y), event(P,"suffer_losses",L).
-ready(), operation(P,"trojan",L,0), front(L), advance_route(L,M), breach_ready(), watch(W), next_watch(W,V) -> watch(V), front(M), advance_route(L,M), operation_ready(), event(P,"breach",M).
+ready(), operation(P,"trojan",L,0), front(L), advance_route(L,M), breach_ready(), crossable(L,M), watch(W), next_watch(W,V) -> watch(V), front(M), advance_route(L,M), operation_ready(), event(P,"breach",M).
 ready(), operation(P,"achaean",L,0), front(L), retreat_route(L,M), counterattack_ready(), watch(W), next_watch(W,V) -> watch(V), front(M), retreat_route(L,M), operation_ready(), event(P,"counterattack",M).
 ready(), operation(P,S,L,0), watch(W), next_watch(W,V) -> watch(V), operation_ready(), event(P,"end_operation",L).
 ready(), operation(P,S,L,B), truce_state("peace"), watch(W), next_watch(W,V) -> watch(V), truce_state("peace"), operation_ready(), suspended_operation(P,S,L,B), event(P,"suspend_operation",L).
 ready(), operation(P,S,L,B), life(P,"dead"), watch(W), next_watch(W,V) -> watch(V), life(P,"dead"), operation_ready(), event(P,"end_operation",L).
-ready(), campaign_open(), operation_ready(), front("ships"), pressure(12), burn_right() -> campaign_open(), operation_ready(), front("ships"), pressure(12), ships_burning(), event("trojan","burn_ships","ships").
+ready(), campaign_open(), operation_ready(), war_on(), front("ships"), pressure(12), burn_right() -> campaign_open(), operation_ready(), front("ships"), pressure(12), ships_burning(), event("trojan","burn_ships","ships").
 priority("trojan","burn_ships","ships",19) :- front("ships"), pressure(12), burn_right().
 ready(), campaign_open(), operation_ready(), strength("achaean",0) -> strength("achaean",0), operation_ready(), campaign_ended("trojan"), event("achaean","withdraw_host","ships").
 ready(), campaign_open(), operation_ready(), strength("trojan",0) -> strength("trojan",0), operation_ready(), campaign_ended("achaean"), event("trojan","withdraw_host","troy").
@@ -40,3 +40,9 @@ priority(P,"resume_operation",L,16) :- suspended_operation(P,S,L,B), front(L), w
 ready(), campaign_open(), operation_ready(), suspended_operation(P,S,L,B), front(L), active(P), war_on(), fighting_force("trojan"), fighting_force("achaean") -> campaign_open(), front(L), operation(P,S,L,B), event(P,"resume_operation",L).
 ready(), suspended_operation(P,S,L,B), front(M), different_front(L,M) -> front(M), event(P,"abandon_operation",L).
 ready(), suspended_operation(P,S,L,B), campaign_finished() -> event(P,"abandon_operation",L).
+
+crossable("plain","wall") :- advance_route("plain","wall").
+crossable("wall","ships") :- fortification("wall",0).
+
+priority(P,"damage_wall","wall",18) :- operation(P,"trojan","wall",B), positive(B), fortification("wall",N), positive(N).
+ready(), operation(P,"trojan","wall",B), decrement(B,C), active(P), war_on(), fortification("wall",F), decrement(F,G), pressure(N), shift(N,1,M) -> operation(P,"trojan","wall",C), fortification("wall",G), pressure(M), event(P,"damage_wall","wall").
