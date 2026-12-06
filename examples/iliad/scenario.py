@@ -6,6 +6,7 @@ from collections import Counter
 from .policy import Policy
 from .provenance import Provenance
 from .threads import Threads
+from .scheduling import Scheduler
 from petrell import Atom, parse
 from petrell.evaluator import Evaluator
 
@@ -46,7 +47,7 @@ def fact(name, *args):
 def source():
     from pathlib import Path
     lines = [(Path(__file__).parent / name).read_text(encoding="utf-8")
-             for name in ("world.pmr", "episodes.pmr", "divine_war.pmr", "encounters.pmr")]
+             for name in ("world.pmr", "episodes.pmr", "divine_war.pmr", "encounters.pmr", "operations.pmr")]
     for p, (side, prowess, value) in CAST.items():
         lines += [fact("person", p), fact("side", p, side),
                   fact("prowess", p, prowess), fact("value", p, value),
@@ -79,6 +80,14 @@ def source():
                 lines += [fact("opponent", p, q)]
                 if strength >= rival:
                     lines += [fact("can_defeat", p, q)]
+    for n in range(13):
+        lines.append(fact("loss_table",n,max(0,n-1)))
+        if n:
+            lines.append(fact("decrement_table",n,n-1))
+            lines.append(fact("positive_table",n))
+    lines += ["decrement(N,M) :- decrement_table(N,M).",
+              "loss_step(N,M) :- loss_table(N,M).",
+              "positive(N) :- positive_table(N)."]
     lines.append("shift(N,D,M) :- arithmetic_shift(N,D,M).")
     return "\n".join(lines)
 
@@ -92,15 +101,14 @@ def decision(transition):
 def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None, deliberation=None):
     state, evaluator = load_game()
     policy = Policy(seed)
+    scheduler = Scheduler()
     history = []
     provenance = Provenance(state) if trace is not None else None
     threads = Threads(state) if dramatic is not None else None
     for _ in range(turns):
         snapshot = evaluator.evaluate(state)
         options = snapshot.options()
-        local = [t for t in options if any(a.name in ("encounter","noticed_fear","comfort_ready") for a in t.lhs)]
-        if local:
-            options = tuple(local)
+        options = scheduler.options(options, decision)
         if not options:
             break
         if human:
@@ -121,6 +129,7 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
         before = state
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
+        scheduler.commit(chosen, decision)
         if deliberation is not None:
             deliberation.append((policy.last_tradeoffs, policy.last_strategy_change))
         value_changes = policy.values.observe(before, state, history[-1])
