@@ -89,6 +89,14 @@ def source():
     lines += ["decrement(N,M) :- decrement_table(N,M).",
               "loss_step(N,M) :- loss_table(N,M).",
               "positive(N) :- positive_table(N)."]
+    for n in range(64):
+        lines.append(fact("watch_successor",n,n+1))
+    for a in ("plain","wall","ships"):
+        for b in ("plain","wall","ships"):
+            if a != b:
+                lines.append(fact("different_front_fact",a,b))
+    lines += ["next_watch(N,M) :- watch_successor(N,M).",
+              "different_front(A,B) :- different_front_fact(A,B)."]
     lines.append("shift(N,D,M) :- arithmetic_shift(N,D,M).")
     return "\n".join(lines)
 
