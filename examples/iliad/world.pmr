@@ -19,16 +19,37 @@ delegation_available("achilles").
 counsel_available("polydamas").
 truce_available("menelaus").
 ritual_available("achilles").
-battlefield("plain").
+front("plain").
+advance_route("plain","wall").
+advance_route("wall","ships").
+retreat_route("ships","wall").
+retreat_route("wall","plain").
+trojan_command("hector").
+achaean_command("agamemnon").
+achaean_command("ajax").
+achaean_command("diomedes").
+crisis() :- front("ships").
+breach_ready() :- pressure(6).
+breach_ready() :- pressure(7).
+breach_ready() :- pressure(8).
+
+counterattack_ready() :- pressure(0).
+counterattack_ready() :- pressure(1).
+counterattack_ready() :- pressure(2).
+counterattack_ready() :- pressure(3).
+priority(P,"breach",Y,15) :- trojan_command(P), active(P), front(X), advance_route(X,Y), breach_ready().
+priority(P,"counterattack",Y,12) :- achaean_command(P), active(P), front(X), retreat_route(X,Y), counterattack_ready().
+ready(), trojan_command(P), active(P), front(X), advance_route(X,Y), breach_ready() -> trojan_command(P), front(Y), advance_route(X,Y), event(P,"breach",Y).
+ready(), achaean_command(P), active(P), front(X), retreat_route(X,Y), counterattack_ready() -> achaean_command(P), front(Y), retreat_route(X,Y), event(P,"counterattack",Y).
 position("achaean","camp").
 position("trojan","troy").
 active(P) :- life(P,"alive"), service(P,"active").
 enemy(P,Q) :- opponent(P,Q), active(P), active(Q).
 victory(P,Q) :- enemy(P,Q), can_defeat(P,Q).
-crisis() :- pressure(9).
-crisis() :- pressure(10).
-crisis() :- pressure(11).
-crisis() :- pressure(12).
+breach_ready() :- pressure(9).
+breach_ready() :- pressure(10).
+breach_ready() :- pressure(11).
+breach_ready() :- pressure(12).
 priority(P,"supplicate",Q,12) :- kin(P,C), ownership(C,Q), petition_available(P).
 priority(Q,"refuse",P,9) :- request(P,Q,C), value(Q,"authority").
 priority(Q,"return",P,13) :- request(P,Q,C), plague("active").
@@ -62,7 +83,7 @@ ready(), request(P,Q,C), ownership(C,Q), plague("active") -> ownership(C,P), pla
 ready(), compensation_due(Q), prize_claim(Q), ownership(C,P), warrior(P), distinct(P,Q) -> ownership(C,Q), warrior(P), distinct(P,Q), grievance(P,Q), event(Q,"seize",P).
 ready(), grievance(P,Q), service(P,"active"), withdrawal_available(P) -> grievance(P,Q), service(P,"withdrawn"), petition_right(P), event(P,"withdraw",Q).
 ready(), petition_right(P), patron(G,P) -> patron(G,P), divine_request(P,G), event(P,"petition",G).
-ready(), divine_request(P,G) -> divine_appeal(G), event(G,"appeal","zeus").
+ready(), divine_request(P,G) -> divine_appeal(G), appeal_origin(P,G), event(G,"appeal","zeus").
 ready(), divine_appeal(G), favor("zeus",F) -> favor("zeus","trojan"), divine_rule_pending(), event("zeus","promise",G).
 ready(), divine_rule_pending(), divine_rule("open") -> divine_rule("restricted"), event("zeus","prohibit","gods").
 ready(), divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,"achaean"), trickster(G), bargain_available(G), sleep_power(H) -> divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,"achaean"), trickster(G), sleep_power(H), bargain(G,H), event(G,"seek_aid",H).
@@ -78,7 +99,7 @@ ready(), offer(P,Q), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active
 ready(), crisis(), active(P), bond(P,Q), service(Q,"withdrawn"), delegation_available(Q) -> bond(P,Q), service(Q,"withdrawn"), command_request(P,Q), event(P,"request_command",Q).
 ready(), command_request(P,Q), bond(Q,P) -> bond(Q,P), delegated(P), event(Q,"delegate",P).
 ready(), delegated(P), victory(Q,P), pressure(N), shift(N,-2,M) -> exposed(P,Q), pressure(M), event(P,"charge",Q).
-ready(), exposed(P,Q), active(P) -> event(P,"retreat",Q).
+ready(), exposed(P,Q), active(P) -> delegated(P), event(P,"retreat",Q).
 ready(), delegated(P), active(P), pressure(N), shift(N,-2,M) -> pressure(M), event(P,"relieve","camp").
 ready(), exposed(P,Q), life(P,"alive"), service(P,"active"), active(Q) -> life(P,"dead"), corpse(P,Q), killed(P,Q), ransom_available(P), event(Q,"slay",P).
 ready(), killed(C,Q), bond(P,C), life(P,"alive") -> bond(P,C), life(P,"alive"), bereaved(P,C), loss(P,Q), event(P,"learn_death",C).
