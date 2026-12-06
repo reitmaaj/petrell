@@ -1,0 +1,114 @@
+place("north").
+place("south").
+place("west").
+place("east").
+place("courtyard").
+place("gatehouse").
+place("rampart").
+place("tower").
+edge("north","rampart").
+edge("south","gatehouse").
+edge("west","courtyard").
+edge("east","courtyard").
+edge("courtyard","gatehouse").
+edge("courtyard","rampart").
+edge("gatehouse","tower").
+edge("rampart","tower").
+distinct_pair("north","south").
+distinct_pair("north","west").
+distinct_pair("north","east").
+distinct_pair("north","courtyard").
+distinct_pair("north","gatehouse").
+distinct_pair("north","rampart").
+distinct_pair("north","tower").
+distinct_pair("south","west").
+distinct_pair("south","east").
+distinct_pair("south","courtyard").
+distinct_pair("south","gatehouse").
+distinct_pair("south","rampart").
+distinct_pair("south","tower").
+distinct_pair("west","east").
+distinct_pair("west","courtyard").
+distinct_pair("west","gatehouse").
+distinct_pair("west","rampart").
+distinct_pair("west","tower").
+distinct_pair("east","courtyard").
+distinct_pair("east","gatehouse").
+distinct_pair("east","rampart").
+distinct_pair("east","tower").
+distinct_pair("courtyard","gatehouse").
+distinct_pair("courtyard","rampart").
+distinct_pair("courtyard","tower").
+distinct_pair("gatehouse","rampart").
+distinct_pair("gatehouse","tower").
+distinct_pair("rampart","tower").
+rival_pair("barbarian","cleric").
+rival_pair("barbarian","fighter").
+rival_pair("barbarian","monk").
+rival_pair("barbarian","paladin").
+rival_pair("barbarian","ranger").
+rival_pair("barbarian","rogue").
+rival_pair("barbarian","wizard").
+rival_pair("cleric","fighter").
+rival_pair("cleric","monk").
+rival_pair("cleric","paladin").
+rival_pair("cleric","ranger").
+rival_pair("cleric","rogue").
+rival_pair("cleric","wizard").
+rival_pair("fighter","monk").
+rival_pair("fighter","paladin").
+rival_pair("fighter","ranger").
+rival_pair("fighter","rogue").
+rival_pair("fighter","wizard").
+rival_pair("monk","paladin").
+rival_pair("monk","ranger").
+rival_pair("monk","rogue").
+rival_pair("monk","wizard").
+rival_pair("paladin","ranger").
+rival_pair("paladin","rogue").
+rival_pair("paladin","wizard").
+rival_pair("ranger","rogue").
+rival_pair("ranger","wizard").
+rival_pair("rogue","wizard").
+life(1).
+life(2).
+life(3).
+life(4).
+life(5).
+life(6).
+spend(1,0).
+spend(2,1).
+shortcut("west","tower").
+shortcut("tower","west").
+
+adjacent(X,Y) :- edge(X,Y).
+adjacent(Y,X) :- edge(X,Y).
+near(X,X) :- place(X).
+near(X,Y) :- adjacent(X,Y).
+distinct(X,Y) :- distinct_pair(X,Y).
+distinct(Y,X) :- distinct_pair(X,Y).
+two_steps(X,Z) :- adjacent(X,Y), adjacent(Y,Z), distinct(X,Z).
+reach(X,Y) :- near(X,Y).
+reach(X,Y) :- two_steps(X,Y).
+rival(X,Y) :- rival_pair(X,Y).
+rival(Y,X) :- rival_pair(X,Y).
+healthy(H) :- life(H).
+charge(E,E2) :- spend(E,E2).
+secret(X,Y) :- shortcut(X,Y).
+
+seen(N,P,L,H) :- recv("world","status",N,P,C,L,H,E).
+active(N,P,L) :- seen(N,P,L,H), healthy(H).
+
+recv("world","turn",N,P,C,L,H,E) -> send("world","act",N,"wait","self").
+recv("world","turn",N,P,C,L,H,E), healthy(H), adjacent(L,D) -> send("world","act",N,"move",D).
+recv("world","turn",N,P,C,L,H,E), healthy(H), rival(P,Q), active(N,Q,L) -> send("world","act",N,"strike",Q).
+recv("world","turn",N,P,"fighter",L,H,E), healthy(H), charge(E,E2) -> send("world","act",N,"second_wind","self").
+recv("world","turn",N,P,"barbarian",L,H,E), healthy(H), charge(E,E2), rival(P,Q), active(N,Q,L) -> send("world","act",N,"rage",Q).
+recv("world","turn",N,P,"rogue",L,H,E), healthy(H), charge(E,E2), secret(L,D) -> send("world","act",N,"sneak",D).
+recv("world","turn",N,P,"ranger",L,H,E), healthy(H), charge(E,E2), rival(P,Q), active(N,Q,K), near(L,K) -> send("world","act",N,"shoot",Q).
+recv("world","turn",N,P,"wizard",L,H,E), healthy(H), charge(E,E2), rival(P,Q), active(N,Q,K), reach(L,K) -> send("world","act",N,"firebolt",Q).
+recv("world","turn",N,P,"cleric",L,H,E), healthy(H), charge(E,E2), active(N,Q,L) -> send("world","act",N,"heal",Q).
+recv("world","turn",N,P,"paladin",L,H,E), healthy(H), charge(E,E2), rival(P,Q), active(N,Q,L) -> send("world","act",N,"smite",Q).
+recv("world","turn",N,P,"monk",L,H,E), healthy(H), charge(E,E2), two_steps(L,D) -> send("world","act",N,"dash",D).
+recv("world","turn",N,P,C,L,H,E), healthy(H), seen(N,P,"tower",H) -> send("world","act",N,"raise","flag").
+recv("world","end",W) -> game_over(W).

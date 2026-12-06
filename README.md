@@ -48,6 +48,16 @@ components, repair, a locked vault and competition for a unique relic.
 The world uses PMR with positive Horn guards; the brains use vanilla PMR. See [the scenario guide](examples/observatory/README.md)
 and [recorded playthroughs](examples/observatory/runthroughs/README.md).
 
+## Eight-player melee: Banner of the Hill
+
+    python -m examples.melee
+    python -m examples.melee --replay
+
+Eight distinct D&D-inspired classes fight for a ruined hilltop watchtower.
+The scenario uses simultaneous action submission, damage and healing phases,
+limited class powers, and an uncontested flag objective. See the [scenario
+and recorded runthrough](examples/melee/README.md).
+
 ## PMR
 
 Syntax follows [libpmr89 text v1](https://github.com/reitmaaj/libpmr89/blob/main/spec/pmr89-text-spec.md):

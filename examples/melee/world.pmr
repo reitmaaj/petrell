@@ -1,0 +1,233 @@
+stage("observe",1).
+flag().
+body("barbarian","barbarian","north",6,2).
+body("cleric","cleric","south",5,2).
+body("fighter","fighter","west",6,2).
+body("monk","monk","east",5,2).
+body("paladin","paladin","south",6,2).
+body("ranger","ranger","north",5,2).
+body("rogue","rogue","west",4,2).
+body("wizard","wizard","east",4,2).
+look("barbarian").
+look("cleric").
+look("fighter").
+look("monk").
+look("paladin").
+look("ranger").
+look("rogue").
+look("wizard").
+outside("north").
+outside("south").
+outside("west").
+outside("east").
+outside("courtyard").
+outside("gatehouse").
+outside("rampart").
+maxhp("barbarian",6).
+maxhp("cleric",5).
+maxhp("fighter",6).
+maxhp("monk",5).
+maxhp("paladin",6).
+maxhp("ranger",5).
+maxhp("rogue",4).
+maxhp("wizard",4).
+level(0).
+level(1).
+level(2).
+level(3).
+level(4).
+level(5).
+level(6).
+lower(0,0).
+lower(1,0).
+lower(2,1).
+lower(3,2).
+lower(4,3).
+lower(5,4).
+lower(6,5).
+higher(4,0,0).
+higher(4,1,2).
+higher(4,2,3).
+higher(4,3,4).
+higher(4,4,4).
+higher(5,0,0).
+higher(5,1,2).
+higher(5,2,3).
+higher(5,3,4).
+higher(5,4,5).
+higher(5,5,5).
+higher(6,0,0).
+higher(6,1,2).
+higher(6,2,3).
+higher(6,3,4).
+higher(6,4,5).
+higher(6,5,6).
+higher(6,6,6).
+next_round(1,2).
+next_round(2,3).
+next_round(3,4).
+next_round(4,5).
+next_round(5,6).
+next_round(6,7).
+next_round(7,8).
+next_round(8,9).
+next_round(9,10).
+next_round(10,11).
+next_round(11,12).
+next_round(12,13).
+next_round(13,14).
+next_round(14,15).
+next_round(15,16).
+last_round(16).
+
+place("north").
+place("south").
+place("west").
+place("east").
+place("courtyard").
+place("gatehouse").
+place("rampart").
+place("tower").
+edge("north","rampart").
+edge("south","gatehouse").
+edge("west","courtyard").
+edge("east","courtyard").
+edge("courtyard","gatehouse").
+edge("courtyard","rampart").
+edge("gatehouse","tower").
+edge("rampart","tower").
+distinct_pair("north","south").
+distinct_pair("north","west").
+distinct_pair("north","east").
+distinct_pair("north","courtyard").
+distinct_pair("north","gatehouse").
+distinct_pair("north","rampart").
+distinct_pair("north","tower").
+distinct_pair("south","west").
+distinct_pair("south","east").
+distinct_pair("south","courtyard").
+distinct_pair("south","gatehouse").
+distinct_pair("south","rampart").
+distinct_pair("south","tower").
+distinct_pair("west","east").
+distinct_pair("west","courtyard").
+distinct_pair("west","gatehouse").
+distinct_pair("west","rampart").
+distinct_pair("west","tower").
+distinct_pair("east","courtyard").
+distinct_pair("east","gatehouse").
+distinct_pair("east","rampart").
+distinct_pair("east","tower").
+distinct_pair("courtyard","gatehouse").
+distinct_pair("courtyard","rampart").
+distinct_pair("courtyard","tower").
+distinct_pair("gatehouse","rampart").
+distinct_pair("gatehouse","tower").
+distinct_pair("rampart","tower").
+rival_pair("barbarian","cleric").
+rival_pair("barbarian","fighter").
+rival_pair("barbarian","monk").
+rival_pair("barbarian","paladin").
+rival_pair("barbarian","ranger").
+rival_pair("barbarian","rogue").
+rival_pair("barbarian","wizard").
+rival_pair("cleric","fighter").
+rival_pair("cleric","monk").
+rival_pair("cleric","paladin").
+rival_pair("cleric","ranger").
+rival_pair("cleric","rogue").
+rival_pair("cleric","wizard").
+rival_pair("fighter","monk").
+rival_pair("fighter","paladin").
+rival_pair("fighter","ranger").
+rival_pair("fighter","rogue").
+rival_pair("fighter","wizard").
+rival_pair("monk","paladin").
+rival_pair("monk","ranger").
+rival_pair("monk","rogue").
+rival_pair("monk","wizard").
+rival_pair("paladin","ranger").
+rival_pair("paladin","rogue").
+rival_pair("paladin","wizard").
+rival_pair("ranger","rogue").
+rival_pair("ranger","wizard").
+rival_pair("rogue","wizard").
+life(1).
+life(2).
+life(3).
+life(4).
+life(5).
+life(6).
+spend(1,0).
+spend(2,1).
+shortcut("west","tower").
+shortcut("tower","west").
+
+adjacent(X,Y) :- edge(X,Y).
+adjacent(Y,X) :- edge(X,Y).
+near(X,X) :- place(X).
+near(X,Y) :- adjacent(X,Y).
+distinct(X,Y) :- distinct_pair(X,Y).
+distinct(Y,X) :- distinct_pair(X,Y).
+two_steps(X,Z) :- adjacent(X,Y), adjacent(Y,Z), distinct(X,Z).
+reach(X,Y) :- near(X,Y).
+reach(X,Y) :- two_steps(X,Y).
+rival(X,Y) :- rival_pair(X,Y).
+rival(Y,X) :- rival_pair(X,Y).
+healthy(H) :- life(H).
+charge(E,E2) :- spend(E,E2).
+secret(X,Y) :- shortcut(X,Y).
+
+phase(S) :- stage(S,N).
+observing(N) :- stage("observe",N).
+planning(N) :- stage("plan",N).
+position(P,L) :- body(P,C,L,H,E).
+standing(P) :- body(P,C,L,H,E), healthy(H).
+down(P) :- body(P,C,L,0,E).
+class_cap(C,M) :- maxhp(C,M).
+damage(H,0,H) :- level(H).
+damage(H,1,J) :- lower(H,J).
+damage(H,2,J) :- lower(H,I), lower(I,J).
+damage(H,3,J) :- lower(H,I), lower(I,K), lower(K,J).
+healing(M,H,0,H) :- higher(M,H,J).
+healing(M,H,1,J) :- higher(M,H,J).
+healing(M,H,2,J) :- higher(M,H,I), higher(M,I,J).
+healing(M,H,3,J) :- higher(M,H,I), higher(M,I,K), higher(M,K,J).
+clear_for(P,P) :- position(P,L).
+clear_for(P,Q) :- rival(P,Q), position(Q,L), outside(L).
+clear_for(P,Q) :- rival(P,Q), down(Q).
+contested(P) :- rival(P,Q), position(Q,"tower"), standing(Q).
+following(N,M) :- next_round(N,M).
+final_round(N) :- last_round(N).
+uncontested(P) :- clear_for(P,"barbarian"), clear_for(P,"cleric"), clear_for(P,"fighter"), clear_for(P,"monk"), clear_for(P,"paladin"), clear_for(P,"ranger"), clear_for(P,"rogue"), clear_for(P,"wizard").
+
+observing(N), look(P), body(P,C,L,H,E) -> body(P,C,L,H,E), done(P), send(P,"turn",N,P,C,L,H,E), send("barbarian","status",N,P,C,L,H,E), send("cleric","status",N,P,C,L,H,E), send("fighter","status",N,P,C,L,H,E), send("monk","status",N,P,C,L,H,E), send("paladin","status",N,P,C,L,H,E), send("ranger","status",N,P,C,L,H,E), send("rogue","status",N,P,C,L,H,E), send("wizard","status",N,P,C,L,H,E).
+stage("observe",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard") -> stage("plan",N), awaiting("barbarian"), awaiting("cleric"), awaiting("fighter"), awaiting("monk"), awaiting("paladin"), awaiting("ranger"), awaiting("rogue"), awaiting("wizard").
+planning(N), awaiting(P), recv(P,"act",N,A,T) -> intent(P,A,T), done(P).
+stage("plan",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard") -> stage("act",N).
+
+phase("act"), intent(P,"wait","self"), body(P,C,L,H,E) -> body(P,C,L,H,E), impact(P,P,0,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"move",D), body(P,C,L,H,E), healthy(H), adjacent(L,D) -> body(P,C,D,H,E), impact(P,P,0,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"strike",Q), body(P,C,L,H,E), healthy(H), rival(P,Q), position(Q,L), standing(Q) -> body(P,C,L,H,E), impact(P,Q,1,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"second_wind","self"), body(P,"fighter",L,H,E), healthy(H), charge(E,E2) -> body(P,"fighter",L,H,E2), impact(P,P,0,P,2), claim(P,"none"), done(P).
+phase("act"), intent(P,"rage",Q), body(P,"barbarian",L,H,E), healthy(H), charge(E,E2), rival(P,Q), position(Q,L), standing(Q) -> body(P,"barbarian",L,H,E2), impact(P,Q,3,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"sneak",D), body(P,"rogue",L,H,E), healthy(H), charge(E,E2), secret(L,D) -> body(P,"rogue",D,H,E2), impact(P,P,0,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"shoot",Q), body(P,"ranger",L,H,E), healthy(H), charge(E,E2), rival(P,Q), position(Q,K), near(L,K), standing(Q) -> body(P,"ranger",L,H,E2), impact(P,Q,2,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"firebolt",Q), body(P,"wizard",L,H,E), healthy(H), charge(E,E2), rival(P,Q), position(Q,K), reach(L,K), standing(Q) -> body(P,"wizard",L,H,E2), impact(P,Q,3,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"heal",Q), body(P,"cleric",L,H,E), healthy(H), charge(E,E2), position(Q,L), standing(Q) -> body(P,"cleric",L,H,E2), impact(P,P,0,Q,3), claim(P,"none"), done(P).
+phase("act"), intent(P,"smite",Q), body(P,"paladin",L,H,E), healthy(H), charge(E,E2), rival(P,Q), position(Q,L), standing(Q) -> body(P,"paladin",L,H,E2), impact(P,Q,2,P,1), claim(P,"none"), done(P).
+phase("act"), intent(P,"dash",D), body(P,"monk",L,H,E), healthy(H), charge(E,E2), two_steps(L,D) -> body(P,"monk",D,H,E2), impact(P,P,0,P,0), claim(P,"none"), done(P).
+phase("act"), intent(P,"raise","flag"), body(P,C,L,H,E), healthy(H), position(P,"tower") -> body(P,C,L,H,E), impact(P,P,0,P,0), claim(P,"raise"), done(P).
+
+stage("act",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard") -> stage("damage",N).
+phase("damage"), impact(P,Q,D,U,A), body(Q,C,L,H,E), damage(H,D,J) -> body(Q,C,L,J,E), mend(P,U,A), done(P).
+stage("damage",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard") -> stage("heal",N).
+phase("heal"), mend(P,Q,A), body(Q,C,L,H,E), class_cap(C,M), healing(M,H,A,J) -> body(Q,C,L,J,E), done(P).
+stage("heal",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard") -> stage("flag",N).
+phase("flag"), claim(P,"none") -> done(P).
+phase("flag"), claim(P,"raise"), down(P) -> done(P).
+phase("flag"), claim(P,"raise"), standing(P), contested(P) -> done(P).
+phase("flag"), claim(P,"raise"), standing(P), position(P,"tower"), uncontested(P), flag() -> winner(P), done(P).
+stage("flag",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard"), flag(), following(N,M) -> flag(), stage("observe",M), look("barbarian"), look("cleric"), look("fighter"), look("monk"), look("paladin"), look("ranger"), look("rogue"), look("wizard").
+stage("flag",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard"), flag(), final_round(N) -> draw(), send("barbarian","end","draw"), send("cleric","end","draw"), send("fighter","end","draw"), send("monk","end","draw"), send("paladin","end","draw"), send("ranger","end","draw"), send("rogue","end","draw"), send("wizard","end","draw").
+stage("flag",N), done("barbarian"), done("cleric"), done("fighter"), done("monk"), done("paladin"), done("ranger"), done("rogue"), done("wizard"), winner(W) -> winner(W), send("barbarian","end",W), send("cleric","end",W), send("fighter","end",W), send("monk","end",W), send("paladin","end",W), send("ranger","end",W), send("rogue","end",W), send("wizard","end",W).
