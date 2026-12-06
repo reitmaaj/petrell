@@ -99,14 +99,77 @@ clauses=doc.clauses) rechecks all guards against the pre-state. Transition.lhs
 contains only consumable atoms; Transition.guards contains derived tests.
 Game.derived(component) exposes the local closure.
 
-## Architecture
+## Generic component networks
 
-Each component has its own multiset and rules. Game.options(component) reads
+The underlying engine is now a bulk-synchronous network of independent
+PMR + Datalog components. The game scheduler is a specialization, not part
+of the communication semantics. No component needs to be named world.
+
+    from petrell import Component, Network, Policy, parallel_policy, parse
+
+    network = Network({
+        "a": Component(parse('item(1). item(X) -> send("b","item",X).')),
+        "b": Component(parse('recv("a","item",X) -> stored(X).'),
+                       parallel_policy()),
+    }, channels={("a", "b")})
+
+    network.superstep()  # b receives the message
+    network.superstep()  # b consumes the message
+
+A component owns a document (initial multiset, Horn clauses and PMR rules)
+and a default local selection policy. A plain Document may also be supplied;
+it receives the default policy (first enabled transition, one wave).
+
+Policy(select, budget) calls select(name, local_state_copy, enabled_options)
+and accepts a transition, an iterable of compatible transitions, or None to
+stop. The budget limits local waves, not the number of atoms or messages.
+parallel_policy(budget=1, select=...) constructs maximal compatible batches.
+Network.state, derived and options inspect committed local state only.
+
+Each superstep stages local rewrites independently, extracts outgoing send
+atoms after each rewrite batch, then publishes all local state changes and
+routed messages together. The router maps send(destination, topic, ...) to
+recv(source, topic, ...), assigning source from the sending component name.
+Messages are unordered, multiplicity-preserving, and retained until consumed.
+A self-message also waits for the barrier. No routing occurs during local
+deliberation. This is exactly-once delivery in the in-memory abstract model,
+not a distributed reliability or authentication protocol. Rules and selectors
+are trusted; ordinary recv atoms can be introduced by trusted local rules.
+
+Channels are directed name pairs. Omitted channels permit every pair,
+including self; explicit channels restrict routing. An invalid message or
+selection aborts the entire automatic superstep before committing any changes.
+External side effects in Python selectors cannot be rolled back.
+
+Use network.superstep(active=("a",), policies={"a": Policy(..., budget=3)})
+to override policies or activate a subset. Inactive nodes still receive mail.
+The returned mapping counts local waves; network.epoch counts committed
+barriers. Nodes run in canonical name order in the current single-threaded
+implementation. Identical local choices yield the same committed result
+regardless of local execution order; shared external selector state can
+introduce dependencies and must be avoided for that guarantee.
+
+For explicit scheduling, phase = network.begin(active), followed by
+phase.advance(name, policy), phase.commit() or phase.abort(). A phase can be
+advanced repeatedly with no intermediate message delivery. Its state/options/
+derived methods inspect staged local state; network inspection remains
+committed. Unadvanced components perform the identity transformation. Only
+one phase may be open. If a manually managed phase raises, the caller should
+abort or deliberately continue it; automatic superstep handles abort itself.
+
+Run the [three-component relay](examples/network/README.md):
+
+    python -m examples.network
+
+## Game specialization
+
+Game constructs a Network with a star topology centered on the world. Game.options(component) reads
 only the local state. Game.step validates local admissibility and routes any
 produced send(destination, topic, ...) atoms, removing them from the sender
 and adding recv(sender, topic, ...) to the recipient. The sender identity is
-assigned by the router. World-to-brain and brain-to-world routes are allowed;
-brain-to-brain communication must go through the world. Invalid routes fail
+assigned by the router. In this compatibility wrapper, world-to-brain and brain-to-world routes are
+allowed; brain-to-brain communication must go through the world. Generic
+networks permit arbitrary directed topologies. Invalid routes fail
 before committing changes. All rules are trusted game content.
 
 A brain rule may emit an action request:
@@ -135,8 +198,10 @@ the default chooses the first, the demo uses seeded random selection. This is
 greedy maximality over distinct instances, not maximum-cardinality or uniform
 random sampling of batches. Each instance fires at most once per wave. World
 responses remain buffered until the world reaches quiescence. If world_budget
-waves are exhausted, the API retains the unpublished responses and refuses a
-new round until world_phase resumes and finishes. world_phase returns the
+waves are exhausted, the API retains the staged world and unpublished responses and refuses a
+new round until world_phase resumes and finishes. Game.state('world') exposes
+this staged state for inspection; Game.network.state('world') exposes only
+the last committed state. world_phase returns the
 number of waves. Manual Game.step remains an immediate single-transition API
 outside the synchronized scheduler.
 

@@ -1,0 +1,206 @@
+"""Bulk-synchronous networks of local PMR + Datalog components."""
+from collections import Counter
+from dataclasses import dataclass
+from .pmr import Atom, Document, Transition, apply, closure, infer
+
+
+def first(options):
+    return options[0]
+
+
+def maximal_batch(state, options, select=first):
+    """Greedy maximal compatible subset of distinct instances."""
+    remaining = state.copy()
+    candidates = list(dict.fromkeys(options))
+    selected = []
+    while candidates:
+        eligible = tuple(t for t in candidates if all(remaining[a] >= n for a, n in Counter(t.lhs).items()))
+        if not eligible:
+            break
+        chosen = select(eligible)
+        if chosen not in eligible:
+            raise ValueError('selector returned an ineligible transition')
+        selected.append(chosen)
+        remaining -= Counter(chosen.lhs)
+        candidates.remove(chosen)
+    return tuple(selected)
+
+
+def choose_first(name, state, options):
+    return options[0]
+
+
+@dataclass(frozen=True)
+class Policy:
+    """Local selector returning a transition, compatible batch, or None."""
+    select: object = choose_first
+    budget: int = 1
+
+    def __post_init__(self):
+        if not callable(self.select) or not isinstance(self.budget, int) or self.budget < 0:
+            raise ValueError('invalid local policy')
+
+
+def parallel_policy(budget=1, select=first):
+    return Policy(lambda name, state, options: maximal_batch(state, options, select), budget)
+
+
+@dataclass(frozen=True)
+class Component:
+    document: Document
+    policy: Policy = Policy()
+
+
+class Network:
+    """All committed states advance together at a communication barrier.
+
+    Components are named; channels are directed (source, destination) pairs.
+    Omitted channels permit every pair, including self-messages. No node has
+    a privileged role. Execution is single-threaded, with synchronous semantics.
+    """
+    def __init__(self, components, channels=None):
+        if not all(isinstance(n, str) and n for n in components):
+            raise ValueError('invalid component name')
+        self.names = tuple(sorted(components))
+        self._components = {n: (c if isinstance(c, Component) else Component(c))
+                            for n, c in components.items()}
+        self._states = {n: Counter(c.document.facts) for n, c in self._components.items()}
+        for c in self._components.values():
+            if any(h.head.name in ('send', 'recv') for h in c.document.clauses):
+                raise ValueError('message predicates cannot be derived')
+            if any(a.name == 'send' for a in c.document.facts):
+                raise ValueError('initial send facts are not supported')
+        self.channels = frozenset((a, b) for a in self.names for b in self.names) if channels is None else frozenset(channels)
+        if any(not isinstance(edge, tuple) or len(edge) != 2 or any(n not in self._components for n in edge)
+               for edge in self.channels):
+            raise ValueError('invalid channel')
+        self._phase = None
+        self.epoch = 0
+
+    def state(self, name):
+        return self._states[name].copy()
+
+    def _derived(self, name, state):
+        return closure(state, self._components[name].document.clauses)
+
+    def derived(self, name):
+        return self._derived(name, self._states[name])
+
+    def _options(self, name, state):
+        doc = self._components[name].document
+        return tuple(infer(state, doc.rules, doc.clauses))
+
+    def options(self, name):
+        return self._options(name, self._states[name])
+
+    def _rewrite(self, name, state, batch):
+        local = apply(state, *batch, clauses=self._components[name].document.clauses)
+        outgoing = {}
+        for atom, count in list(local.items()):
+            if atom.name != 'send':
+                continue
+            if len(atom.args) < 2:
+                raise ValueError('send requires destination and topic')
+            dest, topic, *payload = atom.args
+            if (not isinstance(dest, str) or not isinstance(topic, str)
+                    or (name, dest) not in self.channels):
+                raise ValueError('invalid message route')
+            outgoing.setdefault(dest, Counter())[Atom('recv', (name, topic, *payload))] += count
+            del local[atom]
+        return local, outgoing
+
+    def begin(self, active=None):
+        """Open a barrier transaction over an optional subset of components."""
+        if self._phase is not None:
+            raise ValueError('a superstep is already open')
+        names = self.names if active is None else tuple(sorted(set(active)))
+        if any(n not in self._components for n in names):
+            raise ValueError('unknown active component')
+        self._phase = Phase(self, names)
+        return self._phase
+
+    def superstep(self, active=None, *, policies=None):
+        """Run local policies and exchange messages atomically; return wave counts."""
+        phase = self.begin(active)
+        try:
+            policies = {} if policies is None else policies
+            if set(policies) - set(phase.active):
+                raise ValueError('policy override for inactive component')
+            counts = {n: phase.advance(n, policies.get(n)) for n in phase.active}
+            phase.commit()
+            return counts
+        except BaseException:
+            phase.abort()
+            raise
+
+
+class Phase:
+    """Staged local evolution. No staged state or message is committed yet."""
+    def __init__(self, network, active):
+        self._network = network
+        self.active = active
+        self._states = {n: network.state(n) for n in active}
+        self._outbox = {}
+        self._busy = False
+
+    def _check(self):
+        if self._network._phase is not self or self._busy:
+            raise ValueError('phase is closed or executing a selector')
+
+    def state(self, name):
+        self._check()
+        return self._states[name].copy()
+
+    def options(self, name):
+        self._check()
+        return self._network._options(name, self._states[name])
+
+    def derived(self, name):
+        self._check()
+        return self._network._derived(name, self._states[name])
+
+    def advance(self, name, policy=None):
+        """Run up to policy.budget local waves; None/empty selection stops early."""
+        self._check()
+        if policy is None:
+            policy = self._network._components[name].policy
+        state = self._states[name]
+        completed = 0
+        self._busy = True
+        try:
+            for _ in range(policy.budget):
+                options = self._network._options(name, state)
+                if not options:
+                    break
+                chosen = policy.select(name, state.copy(), options)
+                if chosen is None:
+                    break
+                batch = (chosen,) if isinstance(chosen, Transition) else tuple(chosen)
+                if not batch:
+                    break
+                if any(t not in options for t in batch):
+                    raise ValueError('not an enabled local transition')
+                state, outgoing = self._network._rewrite(name, state, batch)
+                self._states[name] = state
+                for dest, inbox in outgoing.items():
+                    self._outbox.setdefault(dest, Counter()).update(inbox)
+                completed += 1
+            return completed
+        finally:
+            self._busy = False
+
+    def commit(self):
+        """Publish local states and all routed messages as one barrier."""
+        self._check()
+        net = self._network
+        states = {n: self._states.get(n, s).copy() for n, s in net._states.items()}
+        for dest, inbox in self._outbox.items():
+            states[dest].update(inbox)
+        net._states = states
+        net.epoch += 1
+        net._phase = None
+
+    def abort(self):
+        """Discard every staged change and outgoing message."""
+        self._check()
+        self._network._phase = None

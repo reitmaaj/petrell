@@ -1,0 +1,2 @@
+received(X) :- recv("source", "parcel", X).
+recv("source", "parcel", X), received(X) -> send("sink", "parcel", X).
