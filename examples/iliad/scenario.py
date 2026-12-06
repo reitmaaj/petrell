@@ -23,6 +23,7 @@ CAST = {
     "aeneas": ("trojan", 7, "duty"),
     "sarpedon": ("trojan", 7, "glory"),
     "glaucus": ("trojan", 6, "honour"),
+    "dolon": ("trojan", 4, "glory"),
     "polydamas": ("trojan", 5, "prudence"),
     "priam": ("trojan", 1, "family"),
     "andromache": ("trojan", 0, "family"),
@@ -42,7 +43,7 @@ def fact(name, *args):
 def source():
     from pathlib import Path
     lines = [(Path(__file__).parent / name).read_text(encoding="utf-8")
-             for name in ("world.pmr", "episodes.pmr")]
+             for name in ("world.pmr", "episodes.pmr", "divine_war.pmr")]
     for p, (side, prowess, value) in CAST.items():
         lines += [fact("person", p), fact("side", p, side),
                   fact("prowess", p, prowess), fact("value", p, value),
