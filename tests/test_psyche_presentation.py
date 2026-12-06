@@ -1,14 +1,16 @@
 """Regression tests for the Psyche CLI's scene-based presentation."""
 import io
+import json
 import unittest
 from contextlib import contextmanager, redirect_stdout
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from petrell import Atom
-from petrell.presentation.frame import Rendering
+from petrell.presentation.frame import Frame, Rendering
 from petrell.presentation.session import PresentationSession
 from petrell.presentation.http import HTTPModel, SAGA_SYSTEM
+from petrell.presentation.config import LLMConfig
 from examples.psyche import __main__ as cli
 from examples.psyche.saga import Saga, deed_text
 from examples.psyche.scenario import load_game, round_once, scripted
@@ -115,6 +117,22 @@ class PsychePresentationTests(unittest.TestCase):
         self.assertIn("no longer held", deed_text("hero", "claim", "mael", "stale"))
         self.assertNotIn("died", deed_text("mael", "raid", "aino", "burned"))
         self.assertIsNone(deed_text("aino", "eat", "aino", "done"))
+
+    def test_wire_payload_uses_saga_specific_editorial_instructions(self):
+        frames, _ = play("--turns", "5")
+        model = object.__new__(HTTPModel)
+        model.config = LLMConfig(model="mock-model")
+        body = json.loads(model.encode(frames[0].payload()))
+        system = body["messages"][0]["content"]
+        self.assertIn(SAGA_SYSTEM, system)
+        self.assertIn("Omit meals", system)
+        self.assertIn("not a simulation report", system)
+        payload = json.loads(body["messages"][1]["content"])
+        self.assertEqual(payload["kind"], "saga")
+        self.assertFalse(payload["removed"] or payload["added"])
+        self.assertLess(len(model.encode(frames[0].payload())), model.config.max_request_bytes)
+        ordinary = json.loads(model.encode(Frame("hero", 1, "decision").payload()))
+        self.assertNotIn(SAGA_SYSTEM, ordinary["messages"][0]["content"])
 
     def test_symbolic_turn_output_unchanged(self):
         game = load_game()

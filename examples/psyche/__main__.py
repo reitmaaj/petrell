@@ -53,10 +53,9 @@ def display_turn(game, session, turn, previous, write=print, *, minds=(), trace=
     current = public_state(game)
     write(f"\nTurn {turn}")
     if session is not None:
-        frame = make_frame("hall_minds" if minds else "hall",
-                           game.network.epoch, "round", current + Counter(trace),
-                           previous=previous)
-        session.display(frame, write)
+        saga = Saga(1, minds)
+        saga.append(turn, public_actions(game), trace)
+        session.display(saga.frame(game.network.epoch), write)
     else:
         if minds:
             for atom in trace:

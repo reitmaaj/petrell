@@ -55,7 +55,7 @@ def deed_text(actor, action, target, result):
         return f"{p} failed to wrest the crown from {q}."
     if action == "raid":
         if result == "burned":
-            return f"{p} raided {q}'s holding, destroying its irreplaceable heirloom and taking wealth."
+            return f"{p} raided {q}'s holding, destroying its irreplaceable heirloom."
         if result == "plundered":
             return f"{p} plundered wealth from {q}'s holding."
         if result == "empty":
@@ -68,7 +68,7 @@ def deed_text(actor, action, target, result):
     if action == "venture":
         if result == "victory":
             return f"{p} won wealth in a venture."
-        return f"{p}'s venture failed and cost strength."
+        return f"{p}'s venture failed."
     if result != "done":
         # Such failures reflect resource constraints, not a fictional refusal.
         if action == "share":
@@ -97,7 +97,7 @@ def motive_text(kind, motive):
     labels = {
         "retain_crown": "keeping the crown",
         "self_image": "preserving self-regard",
-        "habituation": "weariness of repeating the same deed",
+        "habituation": "aversion to repeating the same deed",
         "commitment": "a standing commitment",
         "obsolete": "an aim no longer attainable as conceived",
         "plan": "a step in a plan",
