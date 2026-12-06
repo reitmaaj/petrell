@@ -12,6 +12,7 @@ START = {
     "ransom": ("P","Q"), "visit_family": ("P","Q"),
     "challenge": ("P","Q"), "request_command": ("P","Q"),
     "begin_assault": ("P",), "begin_counterattack": ("P",),
+    "resume_operation": ("P",), "charge": ("P","Q"),
 }
 CONTINUE = frozenset(("recall","acknowledge","pass","notice_fear","remove",
     "embrace","end_exchange","plead","accept_duel","prevail",
@@ -25,11 +26,12 @@ END = {
     "breach": ("P",), "counterattack": ("P",),
     "end_operation": ("P",), "suspend_operation": ("P",),
     "abort_command": ("P","Q"), "interrupt_duel": ("P","Q"),
+    "retreat": ("P","Q"), "slay": ("Q",), "save_favourite": ("P","Q"),
 }
 # Targets of these actions participate physically or directly in the act.
 TARGET = frozenset(("seize","exchange_gifts","advise","heed_counsel",
-    "reject_counsel","charge","slay","avenge","offer_truce","accept_truce",
-    "reject_truce","aristeia","return_dead"))
+    "reject_counsel","avenge","offer_truce","accept_truce",
+    "reject_truce","aristeia","reconcile","return"))
 EVENT = re.compile(r'event\(([^,]+),"([^"]+)",([^()]+)\)')
 
 def compile_participation(source):
@@ -46,7 +48,7 @@ def compile_participation(source):
             # A return after divine punishment is not a continuation of
             # the already concluded supplication.
             rhs = ", ".join("available("+p+")" for p in END[verb]) + ", " + rhs
-            if verb == "rescue":
+            if verb in ("rescue","save_favourite"):
                 lhs += ", available("+actor+")"
                 rhs = "available("+actor+"), " + rhs
         elif verb == "return" and 'exchanged(' in lhs:
@@ -59,6 +61,7 @@ def compile_participation(source):
             participants = [p for p in participants if p not in ('"trojan"','"achaean"','"hosts"')]
             for p in participants:
                 lhs += ", available("+p+")"
-                rhs = "available("+p+"), " + rhs
+                if not (verb == "avenge" and p == target):
+                    rhs = "available("+p+"), " + rhs
         lines.append(lhs+" -> "+rhs.lstrip())
     return "\n".join(lines)
