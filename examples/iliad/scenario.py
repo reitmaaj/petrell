@@ -41,7 +41,8 @@ def fact(name, *args):
 
 def source():
     from pathlib import Path
-    lines = [(Path(__file__).parent / "world.pmr").read_text()]
+    lines = [(Path(__file__).parent / name).read_text(encoding="utf-8")
+             for name in ("world.pmr", "episodes.pmr")]
     for p, (side, prowess, value) in CAST.items():
         lines += [fact("person", p), fact("side", p, side),
                   fact("prowess", p, prowess), fact("value", p, value),
