@@ -40,11 +40,13 @@ priority(G,"appeal","zeus",14) :- divine_request(P,G).
 priority("zeus","promise",G,14) :- divine_appeal(G).
 priority(P,"advance","camp",8) :- active(P), side(P,"trojan").
 priority(P,"defend","camp",7) :- active(P), side(P,"achaean").
+priority(P,"advance","camp",12) :- active(P), side(P,"trojan"), favor("zeus","trojan").
 priority(P,"embassy",Q,14) :- crisis(), embassy_available(P), service(Q,"withdrawn").
 priority(P,"reject",Q,14) :- offer(Q,P), grievance(P,R), value(P,"honour").
 priority(P,"request_command",Q,17) :- crisis(), bond(P,Q), active(P), service(Q,"withdrawn"), delegation_available(Q).
 priority(Q,"delegate",P,18) :- command_request(P,Q), bond(Q,P).
 priority(P,"charge",Q,16) :- delegated(P), victory(Q,P).
+priority(P,"learn_death",C,21) :- killed(C,Q), bond(P,C), life(P,"alive").
 priority(Q,"slay",P,18) :- exposed(P,Q), active(Q).
 priority(P,"mourn",Q,20) :- bereaved(P,Q).
 priority(P,"return_to_battle",Q,20) :- revenge(P,Q), service(P,"withdrawn").
@@ -52,9 +54,9 @@ priority(P,"avenge",Q,22) :- revenge(P,Q), victory(P,Q).
 priority(P,"ransom",Q,22) :- kin(P,C), corpse(C,Q), life(P,"alive").
 priority(Q,"release_body",P,25) :- ransom_request(P,Q,C), mourning(Q).
 priority(P,"bury",C,25) :- returned_body(C,P).
-ready(), petition_available(P), kin(P,C), ownership(C,Q) -> ownership(C,Q), request(P,Q,C), event(P,"supplicate",Q).
-ready(), request(P,Q,C) -> refused(P,Q,C), event(Q,"refuse",P).
-ready(), request(P,Q,C), ownership(C,Q) -> ownership(C,P), compensation_due(Q), event(Q,"return",P).
+ready(), petition_available(P), kin(P,C), ownership(C,Q) -> kin(P,C), ownership(C,Q), request(P,Q,C), event(P,"supplicate",Q).
+ready(), request(P,Q,C), plague("none") -> refused(P,Q,C), plague("none"), event(Q,"refuse",P).
+ready(), request(P,Q,C), ownership(C,Q), plague("none") -> ownership(C,P), plague("none"), compensation_due(Q), event(Q,"return",P).
 ready(), refused(P,Q,C), plague("none"), patron(G,P) -> refused(P,Q,C), patron(G,P), plague("active"), request(P,Q,C), event(G,"punish",Q).
 ready(), request(P,Q,C), ownership(C,Q), plague("active") -> ownership(C,P), plague("ended"), compensation_due(Q), event(Q,"return",P).
 ready(), compensation_due(Q), prize_claim(Q), ownership(C,P), warrior(P), distinct(P,Q) -> ownership(C,Q), warrior(P), distinct(P,Q), grievance(P,Q), event(Q,"seize",P).
