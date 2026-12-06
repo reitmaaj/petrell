@@ -4,6 +4,7 @@ A first vertical slice, not yet a full 24-book simulation.
 """
 from collections import Counter
 from .policy import Policy
+from .provenance import Provenance
 from petrell import Atom, parse
 from petrell.evaluator import Evaluator
 
@@ -85,10 +86,11 @@ def load_game():
 def decision(transition):
     return next(a.args for a in transition.rhs if a.name == "event")
 
-def run(seed=7, turns=150, human=None):
+def run(seed=7, turns=150, human=None, *, trace=None):
     state, evaluator = load_game()
     policy = Policy(seed)
     history = []
+    provenance = Provenance(state) if trace is not None else None
     for _ in range(turns):
         snapshot = evaluator.evaluate(state)
         options = snapshot.options()
@@ -109,6 +111,8 @@ def run(seed=7, turns=150, human=None):
             chosen = policy.choose(state, snapshot, evaluator, decision)
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
+        if provenance is not None:
+            provenance.record(2 * len(history)-1, chosen, history[-1])
         # Events are transient output; the authoritative state retains their effects.
         # Remove via a PMR cleanup transition below, not direct mutation.
         clean = evaluator.evaluate(state)
@@ -116,5 +120,9 @@ def run(seed=7, turns=150, human=None):
         if len(cleanup) != 1:
             raise RuntimeError("expected one event acknowledgement")
         state = clean.apply(cleanup)
+        if provenance is not None:
+            provenance.record(2 * len(history), cleanup[0])
+            trace.append(tuple((n+1)//2 for n in provenance.parents[2*len(history)-1]
+                               if n % 2 and n < 2*len(history)-1))
         
     return state, history
