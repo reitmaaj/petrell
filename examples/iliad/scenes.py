@@ -78,3 +78,41 @@ def render(history, write=print):
             write("Earlier appearances: " + ", ".join(map(str, scene.callbacks)))
         for actor, verb, target in scene.events:
             write(f"  {actor}: {verb.replace('_', ' ')} {target}")
+
+
+# A scene is a chronological interval. Threads span intervals; unrelated
+# intervening events are retained, never silently reordered or discarded.
+def dramatic_scenes(history, dramatic, trace, limit=8):
+    if limit < 1:
+        raise ValueError("positive scene limit required")
+    if len(history) != len(dramatic) or len(history) != len(trace):
+        raise ValueError("incomplete narrative observations")
+    start = 1
+    keys = set()
+    for i, event in enumerate(history, 1):
+        changes, active = dramatic[i-1]
+        event_keys = {t.key for t in changes}
+        parents = set(trace[i-1])
+        linked = bool(keys & event_keys or any(start <= n < i for n in parents))
+        previous_domain = DOMAINS.get(history[i-2][1], "war") if i > 1 else None
+        domain = DOMAINS.get(event[1], "war")
+        if i > start and (i-start >= limit or (not linked and domain != previous_domain)):
+            yield build_scene(history, dramatic, trace, start, i-1)
+            start, keys = i, set()
+        keys.update(event_keys)
+    if start <= len(history):
+        yield build_scene(history, dramatic, trace, start, len(history))
+
+def build_scene(history, dramatic, trace, start, end):
+    events = tuple(history[start-1:end])
+    changes = [t for i in range(start,end+1) for t in dramatic[i-1][0]]
+    domain = DOMAINS.get(events[0][1], "war")
+    callbacks = {n for i in range(start,end+1) for n in trace[i-1] if 0 < n < start}
+    callbacks.update(t.opened for t in changes if 0 < t.opened < start)
+    return Scene(start,end,domain,events,tuple(sorted(callbacks)))
+
+def scene_threads(scene, dramatic):
+    changes = tuple((i,t) for i in range(scene.start,scene.end+1)
+                    for t in dramatic[i-1][0])
+    active = dramatic[scene.end-1][1]
+    return changes, active
