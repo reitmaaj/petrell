@@ -8,22 +8,22 @@ from collections import defaultdict
 
 LOCAL = frozenset(("encounter","noticed_fear","comfort_ready","exchanged",
                    "family_plea","challenge","duel","duel_danger","truce_offer",
-                   "command_request","operation"))
+                   "command_request","operation","exposed"))
 MILITARY = frozenset(("begin_assault","begin_counterattack","press_assault",
                       "press_counterattack","suffer_losses","end_operation",
                       "breach","counterattack","burn_ships","withdraw_host",
-                      "cease_fighting","suspend_operation"))
+                      "cease_fighting","suspend_operation","resume_operation","abandon_operation"))
 
 def activity(t, decision):
     actor,verb,target = decision(t)
-    for a in t.lhs:
+    for a in (*t.lhs,*t.rhs):
         if a.name in ("encounter","exchanged","challenge","duel","duel_danger",
-                      "family_plea","truce_offer","command_request"):
+                      "family_plea","truce_offer","command_request","exposed"):
             return ("meeting",*sorted(a.args[:2]))
         if a.name == "operation":
             return ("operation",a.args[0])
         if a.name in ("noticed_fear","comfort_ready"):
-            return ("gesture",a.args[0])
+            return ("meeting",*sorted(a.args[2:4]))
     if verb in MILITARY:
         return ("military",)
     return ("initiative",actor,verb)
@@ -54,7 +54,7 @@ class Scheduler:
         # After a quantum, allow an old eligible initiative to compete.
         if self.steps >= self.quantum or not local:
             candidates = groups
-        key = max(candidates,key=lambda k:(self.age[k],k[0]!="military",k))
+        key = max(candidates,key=lambda k:(self.age[k],k[0] not in ("military","operation"),k))
         return tuple(groups[key])
 
     def commit(self, transition, decision):
