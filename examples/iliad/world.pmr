@@ -74,7 +74,7 @@ priority(P,"avenge",Q,22) :- revenge(P,Q), victory(P,Q).
 priority(P,"ransom",Q,22) :- kin(P,C), corpse(C,Q), life(P,"alive").
 priority(Q,"release_body",P,25) :- ransom_request(P,Q,C), mourning(Q).
 priority(P,"bury",C,25) :- returned_body(C,P).
-ready(), petition_available(P), kin(P,C), ownership(C,Q), distinct(P,Q) -> kin(P,C), ownership(C,Q), distinct(P,Q), request(P,Q,C), encounter(P,Q,"supplication","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), event(P,"supplicate",Q).
+ready(), petition_available(P), kin(P,C), ownership(C,Q), distinct(P,Q) -> kin(P,C), ownership(C,Q), distinct(P,Q), request(P,Q,C), encounter(P,Q,"supplication","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), event(P,"supplicate",Q).
 ready(), request(P,Q,C), exchanged(P,Q,"supplication"), plague("none") -> refused(P,Q,C), plague("none"), event(Q,"refuse",P).
 ready(), request(P,Q,C), exchanged(P,Q,"supplication"), ownership(C,Q), plague("none") -> ownership(C,P), plague("none"), compensation_due(Q), event(Q,"return",P).
 ready(), refused(P,Q,C), plague("none"), patron(G,P) -> refused(P,Q,C), patron(G,P), plague("active"), request(P,Q,C), event(G,"punish",Q).
@@ -89,7 +89,7 @@ ready(), divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,
 ready(), bargain(G,H), sleep_power(H) -> sleep_power(H), aid(H,G), event(H,"grant_aid",G).
 ready(), aid(H,G), divine_rule("restricted"), favor("zeus","trojan") -> divine_rule("open"), favor("zeus","neutral"), event(G,"distract","zeus").
 ready(), divine_rule("open"), divine_allegiance(G,"achaean"), intervention_available(G), pressure(N), shift(N,-2,M) -> divine_rule("open"), divine_allegiance(G,"achaean"), pressure(M), event(G,"assist","achaeans").
-ready(), crisis(), embassy_available(P), service(Q,"withdrawn") -> service(Q,"withdrawn"), offer(P,Q), encounter(P,Q,"embassy","camp"), turn(P,Q,Q,P), exchange_pass(P,Q), event(P,"embassy",Q).
+ready(), crisis(), embassy_available(P), service(Q,"withdrawn") -> service(Q,"withdrawn"), offer(P,Q), encounter(P,Q,"embassy","camp"), turn(P,Q,Q,P), exchange_pass(P,Q), exchange_idle(P,Q), event(P,"embassy",Q).
 ready(), offer(P,Q), exchanged(P,Q,"embassy"), grievance(Q,R) -> grievance(Q,R), event(Q,"reject",P).
 ready(), offer(P,Q), exchanged(P,Q,"embassy"), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active"), reconciled(Q,R), event(Q,"accept",P).
 ready(), crisis(), active(P), bond(P,Q), service(Q,"withdrawn"), delegation_available(Q) -> bond(P,Q), service(Q,"withdrawn"), command_request(P,Q), event(P,"request_command",Q).
@@ -104,7 +104,7 @@ ready(), death_news(C,Q), bond(P,C), life(P,"alive") -> bond(P,C), life(P,"alive
 ready(), bereaved(P,C), loss(P,Q) -> mourning(P), revenge(P,Q), event(P,"mourn",C).
 ready(), revenge(P,Q), service(P,"withdrawn"), equipped(P) -> revenge(P,Q), service(P,"active"), event(P,"return_to_battle",Q).
 ready(), campaign_live(), war_on(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active"), equipped(P) -> life(Q,"dead"), corpse(Q,P), killed(Q,P), death_news(Q,P), ransom_available(Q), violent_excess(P), event(P,"avenge",Q).
-ready(), kin(P,C), corpse(C,Q), life(P,"alive"), ransom_available(C) -> kin(P,C), corpse(C,Q), life(P,"alive"), ransom_request(P,Q,C), encounter(P,Q,"ransom","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), memory(P,"i_have_lost_my_son"), event(P,"ransom",Q).
+ready(), kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_available(C) -> kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_request(P,Q,C), encounter(P,Q,"ransom","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), memory(P,"i_have_lost_my_son"), event(P,"ransom",Q).
 ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), mourning(Q) -> mourning(Q), returned_body(C,P), event(Q,"release_body",P).
 ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), life(Q,"alive") -> corpse(C,Q), life(Q,"alive"), ransom_available(C), event(Q,"refuse_ransom",P).
 ready(), returned_body(C,P) -> buried(C), event(P,"bury",C).
@@ -142,6 +142,10 @@ priority(P,"return_dead",C,17) :- corpse(C,P), ransom_available(C), life(P,"aliv
 fallen_side(C,S) :- life(C,"dead"), side(C,S).
 ready(), corpse(C,P), ransom_available(C), life(P,"alive"), side(C,S), side(P,T), enemy_side(S,T), kin(Q,C), life(Q,"alive") -> life(P,"alive"), side(C,S), side(P,T), enemy_side(S,T), kin(Q,C), life(Q,"alive"), returned_body(C,Q), event(P,"return_dead",C).
 priority(P,"bury_unclaimed",C,12) :- corpse(C,Q), side(C,S), side(P,S), life(P,"alive"), ransom_available(C).
-ready(), corpse(C,Q), ransom_available(C), side(C,S), side(P,S), life(P,"alive") -> side(C,S), side(P,S), life(P,"alive"), returned_body(C,P), event(P,"bury_unclaimed",C).
+ready(), campaign_finished(), corpse(C,Q), ransom_available(C), side(C,S), side(P,S), life(P,"alive") -> side(C,S), side(P,S), life(P,"alive"), returned_body(C,P), event(P,"bury_unclaimed",C).
 priority("zeus","fulfil_promise","thetis",19) :- favor("zeus","trojan"), front("ships").
 ready(), favor("zeus","trojan"), front("ships") -> favor("zeus","neutral"), front("ships"), promise_fulfilled(), event("zeus","fulfil_promise","thetis").
+
+campaign_finished() :- campaign_ended(S).
+ready(), command_request(P,Q), life(P,"alive"), life(Q,"alive") -> life(P,"alive"), life(Q,"alive"), event(Q,"abort_command",P).
+priority(Q,"abort_command",P,2) :- command_request(P,Q).
