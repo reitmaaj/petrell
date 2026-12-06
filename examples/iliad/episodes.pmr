@@ -50,12 +50,15 @@ ready(), truce_offer(P,Q), truce_state("war") -> truce_state("peace"), event(Q,"
 ready(), truce_offer(P,Q) -> event(Q,"reject_truce",P).
 ready(), truce_breaker(G,S), truce_break_right(G), truce_state("peace") -> truce_breaker(G,S), truce_state("war"), event(G,"break_truce",S).
 ready(), meeting_right(P,Q), hospitality(P,Q), active(P), active(Q) -> hospitality(P,Q), exchanged_gifts(P,Q), event(P,"exchange_gifts",Q).
-ready(), family_visit(P,Q), life(P,"alive"), life(Q,"alive") -> life(P,"alive"), life(Q,"alive"), farewell(P,Q), event(P,"visit_family",Q).
-ready(), farewell(P,Q), life(Q,"alive") -> life(Q,"alive"), family_plea(Q,P), event(Q,"plead",P).
+ready(), family_visit(P,Q), life(P,"alive"), life(Q,"alive") -> life(P,"alive"), life(Q,"alive"), farewell(P,Q), encounter(P,Q,"family","courtyard"), turn(P,Q,Q,P), exchange_pass(P,Q), event(P,"visit_family",Q).
+ready(), farewell(P,Q), exchanged(P,Q,"family"), life(Q,"alive") -> life(Q,"alive"), family_plea(Q,P), event(Q,"plead",P).
 ready(), family_plea(Q,P), active(P), value(P,"duty") -> value(P,"duty"), event(P,"resume_duty",Q).
-ready(), family_plea(Q,P), service(P,"active"), life(P,"alive") -> service(P,"withdrawn"), life(P,"alive"), event(P,"heed_family",Q).
+ready(), family_plea(Q,P), service(P,"active"), life(P,"alive") -> service(P,"withdrawn"), life(P,"alive"), family_leave(P), event(P,"heed_family",Q).
 ready(), inspiration_right(G,P), patron(G,P), active(P) -> patron(G,P), inspired(P), event(G,"inspire",P).
 ready(), inspired(P), victory(P,Q), pressure(N), side(P,"achaean"), shift(N,-2,M) -> side(P,"achaean"), pressure(M), glory(P), event(P,"aristeia",Q).
 ready(), counsellor(P,Q), counsel_token(P), crisis(), life(P,"alive"), life(Q,"alive") -> counsellor(P,Q), life(P,"alive"), life(Q,"alive"), counsel(P,Q), event(P,"advise",Q).
 ready(), counsel(P,Q), active(Q), pressure(N), shift(N,-2,M) -> pressure(M), event(Q,"heed_counsel",P).
 ready(), counsel(P,Q), active(Q) -> event(Q,"reject_counsel",P).
+
+priority(P,"return_to_duty","troy",14) :- family_leave(P), crisis().
+ready(), family_leave(P), service(P,"withdrawn"), life(P,"alive") -> service(P,"active"), life(P,"alive"), event(P,"return_to_duty","troy").
