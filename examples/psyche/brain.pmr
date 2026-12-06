@@ -344,14 +344,14 @@ support("insult",P,"impulse",I) :- other(P), trait("impulsive",I), emotion("ange
 oppose("insult",P,"mercy",I) :- other(P), value("mercy",I).
 oppose("insult",P,"attachment",I) :- other(P), bond(P,"attachment",I).
 support("challenge",P,"glory",I) :- other(P), value("glory",I), emotion("anger",P,J), positive(J).
-support("challenge",P,"recognition",I) :- other(P), need("recognition",I).
+support("challenge",P,"recognition",I) :- other(P), need("recognition",I), emotion("anger",P,J), strong(J).
 support("challenge",P,"anger",I) :- other(P), emotion("anger",P,I).
 oppose("challenge",P,"fear",I) :- other(P), emotion("fear",P,I).
 oppose("challenge",P,"fatigue",I) :- other(P), need("rest",I).
 oppose("challenge",P,"caution",I) :- other(P), trait("cautious",I).
 support("share",P,"commitment",I) :- commitment("help",P,I), positive(I).
 support("apologize",P,"commitment",I) :- commitment("amends",P,I), positive(I).
-support("challenge",P,"commitment",I) :- commitment("confront",P,I), positive(I).
+support("duel",P,"commitment",I) :- commitment("confront",P,I), positive(I).
 oppose("insult",P,"commitment",I) :- commitment("amends",P,I), positive(I).
 support("forgive",P,"mercy",I) :- other(P), value("mercy",I), emotion("anger",P,J), positive(J).
 oppose("forgive",P,"justice",I) :- other(P), value("justice",I), memory("injury",P,J), strong(J).
@@ -501,7 +501,7 @@ table_impact("self","venture","defeat",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,
 table_no_goal_result("self","venture","defeat").
 table_no_value_result("self","venture","defeat").
 table_impact("self","duel","victory",-2,0,0,0,3,1,0,0,0,0,0,0,0,0,0,2,0,-3,-2,0,0,0,2,0).
-table_no_goal_result("self","duel","victory").
+table_goal_result("self","duel","victory","confront").
 table_value_result("self","duel","victory","glory",1).
 table_impact("self","duel","defeat",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
 table_no_goal_result("self","duel","defeat").
@@ -764,7 +764,7 @@ oppose("duel",P,"mercy",I) :- other(P), value("mercy",I).
 oppose("duel",P,"fatigue",I) :- other(P), need("rest",I).
 support("raid",P,"wrath",I) :- other(P), emotion("wrath",P,I).
 support("raid",P,"anger",I) :- other(P), emotion("anger",P,I).
-support("raid",P,"greed",I) :- other(P), my_estate(M,K,W,L), poor(W), value("ambition",I).
+support("raid",P,"greed",I) :- other(P), my_estate(M,K,W,L), low(W), value("ambition",I).
 support("raid",P,"opportunity",3) :- advantage(P).
 support("raid",P,"commitment",I) :- striking("revenge",P,I).
 oppose("raid",P,"mercy",I) :- other(P), value("mercy",I).
@@ -814,3 +814,19 @@ support("comfort",P,"attachment",I) :- distressed(P), bond(P,"attachment",I).
 support("comfort",P,"companionship",I) :- distressed(P), need("companionship",I).
 support("praise",P,"admiration",I) :- other(P), last_event(P,A,T,"victory"), bond(P,"attachment",I).
 support("praise",P,"gratitude",I) :- other(P), emotion("gratitude",P,I).
+
+support("duel",P,"recognition",I) :- other(P), need("recognition",I).
+support("duel",P,"pride",I) :- other(P), emotion("pride",P,I).
+support("duel",P,"hubris",I) :- other(P), emotion("hubris",P,I).
+support("raid",P,"vengeance",I) :- other(P), memory("injury",P,I), strong(I), emotion("wrath",P,J), positive(J).
+support("raid",P,"hubris",I) :- other(P), emotion("hubris",P,I).
+support("raid",P,"plunder",3) :- other(P), rival_estate(P,K,W,L), strong(W), my_estate(M,J,V,R), low(V), advantage(P).
+support("resolve_revenge",P,"injury",I) :- other(P), memory("injury",P,I), strong(I), emotion("wrath",P,J), positive(J).
+support("prepare",M,"retain_crown",I) :- me(M), ruler(M), disadvantage(P), value("ambition",I).
+support("arm",M,"retain_crown",I) :- me(M), ruler(M), disadvantage(P), value("ambition",I).
+support("venture",M,"recognition",I) :- my_estate(M,K,W,L), strong(K), need("recognition",I).
+oppose("raid",P,"guilt",I) :- other(P), emotion("guilt",P,I).
+oppose("duel",P,"doubt",I) :- other(P), emotion("doubt",P,I).
+oppose("claim",P,"despair",I) :- other(P), emotion("despair",P,I).
+oppose("duel",P,"despair",I) :- other(P), emotion("despair",P,I).
+support("rationalize",P,"self_image",I) :- other(P), emotion("guilt",P,J), positive(J), trait("impulsive",I).

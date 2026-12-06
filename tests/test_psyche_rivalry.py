@@ -56,6 +56,19 @@ class RivalryTests(unittest.TestCase):
         self.assertIn(Atom("emotion", ("regret", "mael", 2)), game.state("aino"))
         self.assertIn(Atom("emotion", ("doubt", "mael", 2)), game.state("aino"))
 
+    def test_brooding_and_rationalizing_change_private_affect(self):
+        game = load_game()
+        scripts = waits(game)
+        scripts["mael"] = [("raid", "aino")]
+        round_once(game, scripted(game, scripts))
+        scripts = waits(game)
+        scripts["mael"] = [("rationalize", "aino"), ("wait", "mael")]
+        scripts["aino"] = [("brood", "mael"), ("wait", "aino")]
+        round_once(game, scripted(game, scripts))
+        self.assertIn(Atom("emotion", ("guilt", "aino", 0)), game.state("mael"))
+        self.assertIn(Atom("emotion", ("hubris", "aino", 4)), game.state("mael"))
+        self.assertIn(Atom("emotion", ("wrath", "mael", 5)), game.state("aino"))
+
     def test_seeded_simulation_exhibits_material_action_and_variety(self):
         game = load_game()
         choose = autonomous(game, 7)
