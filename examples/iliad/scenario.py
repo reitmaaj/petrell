@@ -87,7 +87,7 @@ def load_game():
 def decision(transition):
     return next(a.args for a in transition.rhs if a.name == "event")
 
-def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None):
+def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None):
     state, evaluator = load_game()
     policy = Policy(seed)
     history = []
@@ -114,6 +114,9 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None):
         before = state
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
+        value_changes = policy.values.observe(before, state, history[-1])
+        if appraisal is not None:
+            appraisal.append(value_changes)
         if threads is not None:
             changes = threads.advance(len(history), before, state, chosen)
             dramatic.append((changes, tuple(sorted(threads.active.values(), key=lambda t: t.key))))
