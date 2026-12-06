@@ -10,3 +10,13 @@ This branch is an initial experiment using Petrell's positive Horn views and PMR
 The reference arc is sacred insult, plague, compensation, honour grievance, withdrawal, divine petition, military crisis, delegation, loss, revenge, supplication and burial. No chapter counter drives the scenario. The priority and eligibility rules remain deliberately scenario-specific and require calibration. The current model does not establish that the full arc emerges, or that alternatives remain coherent.
 
 Remaining work: independent private brains and beliefs; real bounded planning; geography and contingent logistics; general divine politics rather than bespoke interventions; all secondary episodes of Books 2–23; funeral protocols; scene-based presentation and causal provenance; independent arc evaluator and counterfactual testing. The cast includes agents who are not yet active in substantive mechanics. This is not a completed Iliad replica.
+
+## Planning and geography
+
+The policy now samples an actor, retains a purpose, and searches actual PMR successors with a bounded beam (depth 3, width 4). Predicted moves by other actors are optimistic assumptions, not commitments or private beliefs. Only the chosen live transition is executed. Plans are hints, not mandatory action sequences. The military front can progress from plain to wall to ships; crisis is derived from the ships front. The model still lacks independently simulated contingents and logistics.
+
+Run the independent central-arc benchmark with:
+
+    python3 -m examples.iliad.benchmark --seeds 20 --turns 150
+
+No benchmark result or test execution is claimed for this revision. Full 24-book coverage remains outstanding.
