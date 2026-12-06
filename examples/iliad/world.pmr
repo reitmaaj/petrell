@@ -84,7 +84,7 @@ ready(), grievance(P,Q), service(P,"active"), withdrawal_available(P) -> grievan
 ready(), petition_right(P), patron(G,P) -> patron(G,P), divine_request(P,G), event(P,"petition",G).
 ready(), divine_request(P,G) -> divine_appeal(G), appeal_origin(P,G), event(G,"appeal","zeus").
 ready(), divine_appeal(G), favor("zeus",F) -> favor("zeus","trojan"), divine_rule_pending(), event("zeus","promise",G).
-ready(), divine_rule_pending(), divine_rule("open") -> divine_rule("restricted"), event("zeus","prohibit","gods").
+ready(), divine_rule_pending(), divine_rule("open"), favor("zeus","trojan") -> divine_rule("restricted"), favor("zeus","trojan"), event("zeus","prohibit","gods").
 ready(), divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,"achaean"), trickster(G), bargain_available(G), sleep_power(H) -> divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,"achaean"), trickster(G), sleep_power(H), bargain(G,H), event(G,"seek_aid",H).
 ready(), bargain(G,H), sleep_power(H) -> sleep_power(H), aid(H,G), event(H,"grant_aid",G).
 ready(), aid(H,G), divine_rule("restricted"), favor("zeus","trojan") -> divine_rule("open"), favor("zeus","neutral"), event(G,"distract","zeus").
@@ -106,7 +106,7 @@ ready(), revenge(P,Q), service(P,"withdrawn"), equipped(P) -> revenge(P,Q), serv
 ready(), campaign_live(), war_on(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active"), equipped(P) -> life(Q,"dead"), corpse(Q,P), killed(Q,P), death_news(Q,P), ransom_available(Q), violent_excess(P), event(P,"avenge",Q).
 ready(), kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_available(C) -> kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_request(P,Q,C), encounter(P,Q,"ransom","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), memory(P,"i_have_lost_my_son"), event(P,"ransom",Q).
 ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), mourning(Q) -> mourning(Q), returned_body(C,P), event(Q,"release_body",P).
-ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), life(Q,"alive") -> corpse(C,Q), life(Q,"alive"), ransom_available(C), event(Q,"refuse_ransom",P).
+ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), life(Q,"alive") -> corpse(C,Q), life(Q,"alive"), ransom_declined(C), event(Q,"refuse_ransom",P).
 ready(), returned_body(C,P) -> buried(C), event(P,"bury",C).
 priority(G,"seek_aid",H,12) :- bargain_available(G), divine_rule("restricted"), sleep_power(H).
 priority(H,"grant_aid",G,13) :- bargain(G,H).
@@ -144,8 +144,12 @@ ready(), corpse(C,P), ransom_available(C), life(P,"alive"), side(C,S), side(P,T)
 priority(P,"bury_unclaimed",C,12) :- corpse(C,Q), side(C,S), side(P,S), life(P,"alive"), ransom_available(C).
 ready(), campaign_finished(), corpse(C,Q), ransom_available(C), side(C,S), side(P,S), life(P,"alive") -> side(C,S), side(P,S), life(P,"alive"), returned_body(C,P), event(P,"bury_unclaimed",C).
 priority("zeus","fulfil_promise","thetis",19) :- favor("zeus","trojan"), front("ships").
-ready(), favor("zeus","trojan"), front("ships") -> favor("zeus","neutral"), front("ships"), promise_fulfilled(), event("zeus","fulfil_promise","thetis").
+ready(), favor("zeus","trojan"), front("ships"), divine_rule(R) -> favor("zeus","neutral"), front("ships"), divine_rule("open"), promise_fulfilled(), event("zeus","fulfil_promise","thetis").
 
 campaign_finished() :- campaign_ended(S).
 ready(), command_request(P,Q), life(P,"alive"), life(Q,"alive") -> life(P,"alive"), life(Q,"alive"), event(Q,"abort_command",P).
 priority(Q,"abort_command",P,2) :- command_request(P,Q).
+
+ready(), corpse(C,Q), bond(P,C), active(P), ransom_declined(C) -> bond(P,C), returned_body(C,P), event(P,"recover_body",C).
+ready(), corpse(C,P), ransom_declined(C), life(P,"alive"), side(C,S), side(P,T), enemy_side(S,T), kin(Q,C), life(Q,"alive") -> life(P,"alive"), side(C,S), side(P,T), enemy_side(S,T), kin(Q,C), life(Q,"alive"), returned_body(C,Q), event(P,"return_dead",C).
+ready(), campaign_finished(), corpse(C,Q), ransom_declined(C), side(C,S), side(P,S), life(P,"alive") -> side(C,S), side(P,S), life(P,"alive"), returned_body(C,P), event(P,"bury_unclaimed",C).
