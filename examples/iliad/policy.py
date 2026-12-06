@@ -6,6 +6,8 @@ include steps by other agents, but execution always selects one enabled move.
 from collections import defaultdict
 from dataclasses import dataclass
 from random import Random
+from petrell import Atom
+from petrell.evaluator import Evaluator
 
 @dataclass(frozen=True)
 class Purpose:
@@ -18,7 +20,7 @@ def purposes(state, actor):
     for a in state:
         if a.name == "grievance" and a.args[0] == actor:
             result.append(Purpose("honour", a.args[1], 12))
-        elif a.name == "revenge" and a.args[0] == actor:
+        elif a.name == "revenge" and a.args[0] == actor and not state[Atom("life", (a.args[1], "dead"))]:
             result.append(Purpose("revenge", a.args[1], 20))
         elif a.name == "bereaved" and a.args[0] == actor:
             result.append(Purpose("mourning", a.args[1], 20))
@@ -26,7 +28,7 @@ def purposes(state, actor):
             child = a.args[1]
             if any(x.name == "corpse" and x.args[0] == child for x in state):
                 result.append(Purpose("burial", child, 18))
-            elif any(x.name == "ownership" and x.args[0] == child for x in state):
+            elif any(x.name == "ownership" and x.args[0] == child and x.args[1] != actor for x in state):
                 result.append(Purpose("liberation", child, 14))
         elif a.name == "bond" and a.args[0] == actor:
             if any(x.name == "corpse" and x.args[0] == a.args[1] for x in state):
@@ -48,7 +50,7 @@ def progress(purpose, actor, state):
             return 5
         if not exists("grievance", actor, target):
             return 4
-        if prefix("divine_request", actor) or prefix("divine_appeal", "thetis"):
+        if prefix("divine_request", actor) or any(x.name == "appeal_origin" and x.args[0] == actor for x in state):
             return 3
         if exists("service", actor, "withdrawn"):
             return 2
@@ -96,11 +98,47 @@ def priorities(snapshot):
             weights[a.args[:3]] = max(weights[a.args[:3]], a.args[3])
     return weights
 
+def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4):
+    """Beam search in actual successor states; other actors are predictions."""
+    baseline = progress(purpose, actor, state)
+    frontier = [(state, (), 0.0)]
+    best = (0.0, ())
+    for _ in range(depth):
+        children = []
+        for current, path, _ in frontier:
+            snap = evaluator.evaluate(current)
+            weights = priorities(snap)
+            ranked = sorted(snap.options(), key=lambda t: (
+                -weights[decision(t)], str(t)))
+            # Include own actions even when other agents have urgent business.
+            own = [t for t in ranked if decision(t)[0] == actor][:width]
+            others = [t for t in ranked if decision(t)[0] != actor][:width]
+            for t in own + others:
+                after = snap.apply((t,))
+                ack = evaluator.evaluate(after)
+                cleanup = ack.options()
+                if len(cleanup) != 1:
+                    raise RuntimeError("invalid simulated event acknowledgement")
+                after = ack.apply(cleanup)
+                steps = path + (decision(t),)
+                gain = progress(purpose, actor, after) - baseline
+                value = gain - .12 * len(steps) - .08 * sum(s[0] != actor for s in steps)
+                children.append((after, steps, value))
+                if value > best[0]:
+                    best = value, steps
+        if not children:
+            break
+        children.sort(key=lambda item: (-item[2], item[1]))
+        frontier = children[:width]
+    return best
+
 class Policy:
     def __init__(self, seed):
         self.rng = Random(seed)
         self.focus = {}
         self.last = {}
+        self.plans = {}
+        self.search = None
 
     def choose(self, state, snapshot, evaluator, decision):
         # Select among actors, then among their options. A large number of
@@ -120,6 +158,20 @@ class Policy:
             self.focus.pop(actor, None)
         purpose = self.focus.get(actor)
         options = groups[actor]
+        # Use a separate evaluator so speculative cache updates never replace
+        # the live evaluator's current snapshot.
+        if self.search is None:
+            self.search = Evaluator(evaluator.rules, evaluator.clauses)
+        planned = self.plans.get(actor, ())
+        if planned and planned[0][0] == actor and not any(decision(t) == planned[0] for t in options):
+            planned = ()
+        if purpose and purpose.name != "war":
+            _, candidate = lookahead(state, self.search, decision, actor, purpose)
+            if candidate:
+                planned = candidate
+        else:
+            planned = ()
+        self.plans[actor] = planned
         scores = []
         for t in options:
             score = weights[decision(t)]
@@ -128,9 +180,14 @@ class Policy:
                 after = snapshot.apply((t,))
                 gain = progress(purpose, actor, after)-before
                 score += purpose.strength * gain / 5
+            if planned and decision(t) == planned[0]:
+                score += 6
             if self.last.get(actor) == decision(t):
                 score *= .6
             scores.append(max(.1, score))
         choice = self.rng.choices(options, weights=[s**3 for s in scores])[0]
         self.last[actor] = decision(choice)
+        for p, plan in tuple(self.plans.items()):
+            if plan and plan[0] == decision(choice):
+                self.plans[p] = plan[1:]
         return choice
