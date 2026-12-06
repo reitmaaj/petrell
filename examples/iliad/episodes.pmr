@@ -50,7 +50,7 @@ ready(), truce_offer(P,Q), truce_state("war") -> truce_state("peace"), event(Q,"
 ready(), truce_offer(P,Q) -> event(Q,"reject_truce",P).
 ready(), truce_breaker(G,S), truce_break_right(G), truce_state("peace") -> truce_breaker(G,S), truce_state("war"), event(G,"break_truce",S).
 ready(), meeting_right(P,Q), hospitality(P,Q), active(P), active(Q) -> hospitality(P,Q), exchanged_gifts(P,Q), event(P,"exchange_gifts",Q).
-ready(), family_visit(P,Q), life(P,"alive"), life(Q,"alive") -> life(P,"alive"), life(Q,"alive"), farewell(P,Q), encounter(P,Q,"family","courtyard"), turn(P,Q,Q,P), exchange_pass(P,Q), event(P,"visit_family",Q).
+ready(), family_visit(P,Q), life(P,"alive"), life(Q,"alive") -> life(P,"alive"), life(Q,"alive"), farewell(P,Q), encounter(P,Q,"family","courtyard"), turn(P,Q,Q,P), exchange_pass(P,Q), exchange_idle(P,Q), event(P,"visit_family",Q).
 ready(), farewell(P,Q), exchanged(P,Q,"family"), life(Q,"alive") -> life(Q,"alive"), family_plea(Q,P), event(Q,"plead",P).
 ready(), family_plea(Q,P), active(P), value(P,"duty") -> value(P,"duty"), event(P,"resume_duty",Q).
 ready(), family_plea(Q,P), service(P,"active"), life(P,"alive") -> service(P,"withdrawn"), life(P,"alive"), family_leave(P), event(P,"heed_family",Q).
@@ -62,3 +62,6 @@ ready(), counsel(P,Q), active(Q) -> event(Q,"reject_counsel",P).
 
 priority(P,"return_to_duty","troy",14) :- family_leave(P), crisis().
 ready(), family_leave(P), service(P,"withdrawn"), life(P,"alive") -> service(P,"active"), life(P,"alive"), event(P,"return_to_duty","troy").
+
+ready(), duel(P,Q), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
+priority(P,"interrupt_duel",Q,20) :- duel(P,Q), truce_state("peace").
