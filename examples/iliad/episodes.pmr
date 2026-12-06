@@ -41,10 +41,10 @@ priority(Q,"reject_counsel",P,10) :- counsel(P,Q).
 ready(), duel_right(P,Q), active(P), active(Q), truce_state("war") -> truce_state("war"), challenge(P,Q), event(P,"challenge",Q).
 ready(), challenge(P,Q), active(Q), active(P) -> duel(P,Q), event(Q,"accept_duel",P).
 ready(), challenge(P,Q), life(Q,"alive") -> life(Q,"alive"), event(Q,"decline_duel",P).
-ready(), duel(P,Q), victory(P,Q) -> duel_danger(P,Q), event(P,"prevail",Q).
-ready(), duel(P,Q), victory(Q,P) -> duel_danger(Q,P), event(Q,"prevail",P).
+ready(), war_on(), duel(P,Q), victory(P,Q) -> duel_danger(P,Q), event(P,"prevail",Q).
+ready(), war_on(), duel(P,Q), victory(Q,P) -> duel_danger(Q,P), event(Q,"prevail",P).
 ready(), duel_danger(P,Q), patron(G,Q), rescue_right(G,Q), life(Q,"alive") -> patron(G,Q), life(Q,"alive"), rescued(Q), event(G,"rescue",Q).
-ready(), duel_danger(P,Q), active(P), active(Q) -> duel_winner(P,Q), event(P,"win_duel",Q).
+ready(), war_on(), duel_danger(P,Q), active(P), active(Q) -> duel_winner(P,Q), event(P,"win_duel",Q).
 ready(), duel_winner(P,Q), peace_claim(P,Q), truce_state("war") -> peace_claim(P,Q), truce_state("war"), truce_offer(P,Q), event(P,"offer_truce",Q).
 ready(), truce_offer(P,Q), truce_state("war") -> truce_state("peace"), event(Q,"accept_truce",P).
 ready(), truce_offer(P,Q) -> event(Q,"reject_truce",P).
@@ -65,3 +65,6 @@ ready(), family_leave(P), service(P,"withdrawn"), life(P,"alive") -> service(P,"
 
 ready(), duel(P,Q), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
 priority(P,"interrupt_duel",Q,20) :- duel(P,Q), truce_state("peace").
+
+ready(), challenge(P,Q), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
+ready(), duel_danger(P,Q), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
