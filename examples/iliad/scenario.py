@@ -71,13 +71,14 @@ def source():
             if a != b:
                 lines += [fact("unequal_level", a, b)]
         for delta in (-2, -1, 1, 2):
-            lines += [fact("shift", a, delta, max(0, min(12, a + delta)))]
+            lines += [fact("arithmetic_shift", a, delta, max(0, min(12, a + delta)))]
     for p, (side, strength, _) in CAST.items():
         for q, (other, rival, _) in CAST.items():
             if side != other and side != "neutral" and other != "neutral" and strength >= 5 and rival >= 5:
                 lines += [fact("opponent", p, q)]
                 if strength >= rival:
                     lines += [fact("can_defeat", p, q)]
+    lines.append("shift(N,D,M) :- arithmetic_shift(N,D,M).")
     return "\n".join(lines)
 
 def load_game():
