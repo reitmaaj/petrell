@@ -1,0 +1,9 @@
+announce("alice").
+announce("bob").
+treasure("cave").
+at("alice", "cave").
+at("bob", "cave").
+
+announce(P), at(P,L), treasure(L) -> at(P,L), treasure(L), send(P,"treasure",L).
+recv(P,"take",L), at(P,L), treasure(L) -> at(P,L), empty(L), owns(P,L), send(P,"won",L).
+recv(P,"take",L), at(P,L), empty(L) -> at(P,L), empty(L), send(P,"lost",L).

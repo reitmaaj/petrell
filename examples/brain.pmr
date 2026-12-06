@@ -1,0 +1,6 @@
+ready().
+
+ready(), recv("world","treasure",L) -> send("world","take",L), waiting().
+ready(), recv("world","treasure",L) -> passed().
+waiting(), recv("world","won",L) -> owns(L).
+waiting(), recv("world","lost",L) -> missed(L).
