@@ -135,7 +135,9 @@ def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4, port
         for current, path, _ in frontier:
             snap = evaluator.evaluate(current)
             weights = priorities(snap)
-            ranked = sorted(snap.options(), key=lambda t: (
+            possible = snap.options()
+            local = [t for t in possible if any(a.name in ("encounter","noticed_fear","comfort_ready") for a in t.lhs)]
+            ranked = sorted(local or possible, key=lambda t: (
                 -weights[decision(t)], str(t)))
             # Include own actions even when other agents have urgent business.
             own = [t for t in ranked if decision(t)[0] == actor][:width]
@@ -172,12 +174,12 @@ class Policy:
         self.last_tradeoffs = ()
         self.last_strategy_change = None
 
-    def choose(self, state, snapshot, evaluator, decision):
+    def choose(self, state, snapshot, evaluator, decision, *, options=None):
         # Select among actors, then among their options. A large number of
         # equivalent groundings must not give an actor extra initiative.
         groups = defaultdict(list)
         weights = priorities(snapshot)
-        for t in snapshot.options():
+        for t in snapshot.options() if options is None else options:
             groups[decision(t)[0]].append(t)
         actors = sorted(groups)
         initiative = [max(weights[decision(t)] for t in groups[a])**3 for a in actors]
@@ -206,7 +208,7 @@ class Policy:
         planned = self.plans.get(actor, ())
         if planned and planned[0][0] == actor and not any(decision(t) == planned[0] for t in options):
             planned = ()
-        if purpose and any(p.name != "war" for p in available):
+        if purpose and any(p.name != "war" for p in available) and not any(a.name == "encounter" for a in state):
             _, candidate = lookahead(state, self.search, decision, actor, purpose, portfolio=available)
             if candidate:
                 planned = candidate
