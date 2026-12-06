@@ -1,0 +1,85 @@
+ready().
+pressure(2).
+plague("none").
+ownership("chryseis","agamemnon").
+ownership("briseis","achilles").
+kin("chryses","chryseis").
+kin("priam","hector").
+kin("hector","andromache").
+bond("achilles","patroclus").
+bond("patroclus","achilles").
+patron("apollo","chryses").
+patron("thetis","achilles").
+favor("zeus","neutral").
+divine_rule("open").
+petition_available("chryses").
+prize_claim("agamemnon").
+embassy_available("odysseus").
+delegation_available("achilles").
+counsel_available("polydamas").
+truce_available("menelaus").
+ritual_available("achilles").
+battlefield("plain").
+position("achaean","camp").
+position("trojan","troy").
+active(P) :- life(P,"alive"), service(P,"active").
+enemy(P,Q) :- opponent(P,Q), active(P), active(Q).
+victory(P,Q) :- enemy(P,Q), can_defeat(P,Q).
+crisis() :- pressure(9).
+crisis() :- pressure(10).
+crisis() :- pressure(11).
+crisis() :- pressure(12).
+priority(P,"supplicate",Q,12) :- kin(P,C), ownership(C,Q), petition_available(P).
+priority(Q,"refuse",P,9) :- request(P,Q,C), value(Q,"authority").
+priority(Q,"return",P,13) :- request(P,Q,C), plague("active").
+priority(G,"punish",Q,14) :- refused(P,Q,C), patron(G,P), plague("none").
+priority(Q,"seize",P,12) :- prize_claim(Q), ownership(C,P), compensation_due(Q), warrior(P).
+priority(P,"withdraw",Q,15) :- grievance(P,Q), value(P,"honour"), active(P).
+priority(P,"petition",G,14) :- grievance(P,Q), patron(G,P), service(P,"withdrawn").
+priority(G,"appeal","zeus",14) :- divine_request(P,G).
+priority("zeus","promise",G,14) :- divine_appeal(G).
+priority(P,"advance","camp",8) :- active(P), side(P,"trojan").
+priority(P,"defend","camp",7) :- active(P), side(P,"achaean").
+priority(P,"embassy",Q,14) :- crisis(), embassy_available(P), service(Q,"withdrawn").
+priority(P,"reject",Q,14) :- offer(Q,P), grievance(P,R), value(P,"honour").
+priority(P,"request_command",Q,17) :- crisis(), bond(P,Q), active(P), service(Q,"withdrawn"), delegation_available(Q).
+priority(Q,"delegate",P,18) :- command_request(P,Q), bond(Q,P).
+priority(P,"charge",Q,16) :- delegated(P), victory(Q,P).
+priority(Q,"slay",P,18) :- exposed(P,Q), active(Q).
+priority(P,"mourn",Q,20) :- bereaved(P,Q).
+priority(P,"return_to_battle",Q,20) :- revenge(P,Q), service(P,"withdrawn").
+priority(P,"avenge",Q,22) :- revenge(P,Q), victory(P,Q).
+priority(P,"ransom",Q,22) :- kin(P,C), corpse(C,Q), life(P,"alive").
+priority(Q,"release_body",P,25) :- ransom_request(P,Q,C), mourning(Q).
+priority(P,"bury",C,25) :- returned_body(C,P).
+ready(), petition_available(P), kin(P,C), ownership(C,Q) -> ownership(C,Q), request(P,Q,C), event(P,"supplicate",Q).
+ready(), request(P,Q,C) -> refused(P,Q,C), event(Q,"refuse",P).
+ready(), request(P,Q,C), ownership(C,Q) -> ownership(C,P), compensation_due(Q), event(Q,"return",P).
+ready(), refused(P,Q,C), plague("none"), patron(G,P) -> refused(P,Q,C), patron(G,P), plague("active"), request(P,Q,C), event(G,"punish",Q).
+ready(), request(P,Q,C), ownership(C,Q), plague("active") -> ownership(C,P), plague("ended"), compensation_due(Q), event(Q,"return",P).
+ready(), compensation_due(Q), prize_claim(Q), ownership(C,P), warrior(P), distinct(P,Q) -> ownership(C,Q), warrior(P), distinct(P,Q), grievance(P,Q), event(Q,"seize",P).
+ready(), grievance(P,Q), service(P,"active") -> grievance(P,Q), service(P,"withdrawn"), petition_right(P), event(P,"withdraw",Q).
+ready(), petition_right(P), patron(G,P) -> patron(G,P), divine_request(P,G), event(P,"petition",G).
+ready(), divine_request(P,G) -> divine_appeal(G), event(G,"appeal","zeus").
+ready(), divine_appeal(G), favor("zeus",F) -> favor("zeus","trojan"), divine_rule_pending(), event("zeus","promise",G).
+ready(), divine_rule_pending(), divine_rule("open") -> divine_rule("restricted"), event("zeus","prohibit","gods").
+ready(), divine_rule("restricted"), favor("zeus","trojan"), pressure(N), shift(N,2,M) -> divine_rule("open"), favor("zeus","neutral"), pressure(M), event("hera","distract","zeus").
+ready(), favor("zeus","neutral"), pressure(N), shift(N,-2,M) -> favor("zeus","achaean"), pressure(M), event("poseidon","assist","achaeans").
+ready(), active(P), side(P,"trojan"), pressure(N), shift(N,1,M) -> side(P,"trojan"), pressure(M), event(P,"advance","camp").
+ready(), active(P), side(P,"achaean"), pressure(N), shift(N,-1,M) -> side(P,"achaean"), pressure(M), event(P,"defend","camp").
+ready(), active(P), side(P,"trojan"), favor("zeus","trojan"), pressure(N), shift(N,2,M) -> side(P,"trojan"), favor("zeus","trojan"), pressure(M), event(P,"advance","camp").
+ready(), crisis(), embassy_available(P), service(Q,"withdrawn") -> service(Q,"withdrawn"), offer(P,Q), event(P,"embassy",Q).
+ready(), offer(P,Q), grievance(Q,R) -> grievance(Q,R), event(Q,"reject",P).
+ready(), offer(P,Q), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active"), event(Q,"accept",P).
+ready(), crisis(), active(P), bond(P,Q), service(Q,"withdrawn"), delegation_available(Q) -> bond(P,Q), service(Q,"withdrawn"), command_request(P,Q), event(P,"request_command",Q).
+ready(), command_request(P,Q), bond(Q,P) -> bond(Q,P), delegated(P), event(Q,"delegate",P).
+ready(), delegated(P), victory(Q,P) -> exposed(P,Q), event(P,"charge",Q).
+ready(), exposed(P,Q), life(P,"alive"), service(P,"active"), active(Q) -> life(P,"dead"), corpse(P,Q), killed(P,Q), event(Q,"slay",P).
+ready(), killed(C,Q), bond(P,C), life(P,"alive") -> bond(P,C), life(P,"alive"), bereaved(P,C), loss(P,Q), event(P,"learn_death",C).
+ready(), bereaved(P,C), loss(P,Q) -> mourning(P), revenge(P,Q), event(P,"mourn",C).
+ready(), revenge(P,Q), service(P,"withdrawn") -> revenge(P,Q), service(P,"active"), event(P,"return_to_battle",Q).
+ready(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active") -> life(Q,"dead"), corpse(Q,P), event(P,"avenge",Q).
+ready(), kin(P,C), corpse(C,Q), life(P,"alive") -> kin(P,C), corpse(C,Q), life(P,"alive"), ransom_request(P,Q,C), event(P,"ransom",Q).
+ready(), ransom_request(P,Q,C), corpse(C,Q), mourning(Q) -> mourning(Q), returned_body(C,P), event(Q,"release_body",P).
+ready(), returned_body(C,P) -> buried(C), closure("burial"), event(P,"bury",C).
+event(P,A,T) -> ready().
