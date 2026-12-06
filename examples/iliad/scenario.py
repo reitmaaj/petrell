@@ -87,7 +87,7 @@ def load_game():
 def decision(transition):
     return next(a.args for a in transition.rhs if a.name == "event")
 
-def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None):
+def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None, deliberation=None):
     state, evaluator = load_game()
     policy = Policy(seed)
     history = []
@@ -108,12 +108,16 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
             chosen = choices[int(answer)-1] if answer.isdigit() and 1 <= int(answer) <= len(choices) else None
         else:
             chosen = None
+        policy.last_tradeoffs = ()
+        policy.last_strategy_change = None
         if chosen is None:
             # Positive priorities express local urgency, not chapter order.
             chosen = policy.choose(state, snapshot, evaluator, decision)
         before = state
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
+        if deliberation is not None:
+            deliberation.append((policy.last_tradeoffs, policy.last_strategy_change))
         value_changes = policy.values.observe(before, state, history[-1])
         if appraisal is not None:
             appraisal.append(value_changes)
