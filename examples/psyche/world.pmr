@@ -1,0 +1,96 @@
+table_step(0,-3,0).
+table_step(0,-2,0).
+table_step(0,-1,0).
+table_step(0,0,0).
+table_step(0,1,1).
+table_step(0,2,2).
+table_step(0,3,3).
+table_step(1,-3,0).
+table_step(1,-2,0).
+table_step(1,-1,0).
+table_step(1,0,1).
+table_step(1,1,2).
+table_step(1,2,3).
+table_step(1,3,4).
+table_step(2,-3,0).
+table_step(2,-2,0).
+table_step(2,-1,1).
+table_step(2,0,2).
+table_step(2,1,3).
+table_step(2,2,4).
+table_step(2,3,5).
+table_step(3,-3,0).
+table_step(3,-2,1).
+table_step(3,-1,2).
+table_step(3,0,3).
+table_step(3,1,4).
+table_step(3,2,5).
+table_step(3,3,5).
+table_step(4,-3,1).
+table_step(4,-2,2).
+table_step(4,-1,3).
+table_step(4,0,4).
+table_step(4,1,5).
+table_step(4,2,5).
+table_step(4,3,5).
+table_step(5,-3,2).
+table_step(5,-2,3).
+table_step(5,-1,4).
+table_step(5,0,5).
+table_step(5,1,5).
+table_step(5,2,5).
+table_step(5,3,5).
+step(V0,V1,V2) :- table_step(V0,V1,V2).
+table_positive(1).
+table_positive(2).
+table_positive(3).
+table_positive(4).
+table_positive(5).
+positive(V0) :- table_positive(V0).
+table_room(0).
+table_room(1).
+table_room(2).
+table_room(3).
+table_room(4).
+room(V0) :- table_room(V0).
+actor("hero").
+body("hero",2,2,1).
+last("hero","wait","hero","initial").
+observe("hero").
+distinct("hero","mael").
+distinct("hero","aino").
+actor("mael").
+body("mael",1,2,2).
+last("mael","wait","mael","initial").
+observe("mael").
+distinct("mael","hero").
+distinct("mael","aino").
+actor("aino").
+body("aino",3,2,1).
+last("aino","wait","aino","initial").
+observe("aino").
+distinct("aino","hero").
+distinct("aino","mael").
+stage("observe").
+acting() :- stage("act").
+observing() :- stage("observe").
+body_view(P,F,H,X) :- body(P,F,H,X).
+public_last(P,A,T,R) :- last(P,A,T,R).
+different(P,Q) :- distinct(P,Q).
+observing(), observe(P), body_view(P,F,H,X), public_last("hero",A0,T0,R0), public_last("mael",A1,T1,R1), public_last("aino",A2,T2,R2) -> observed(P), send(P,"view",F,H,X), send(P,"report","hero",A0,T0,R0), send(P,"report","mael",A1,T1,R1), send(P,"report","aino",A2,T2,R2).
+stage("observe"), observed("hero"), observed("mael"), observed("aino") -> stage("act"), ready("hero"), ready("mael"), ready("aino").
+stage("act"), done("hero"), done("mael"), done("aino") -> stage("observe"), observe("hero"), observe("mael"), observe("aino").
+acting(), ready(P), recv(P,"act","wait",P), last(P,OldA,OldT,OldR), body(P,F,H,X), step(H,1,H2) -> done(P), last(P,"wait",P,"done"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","rest",P), last(P,OldA,OldT,OldR), body(P,F,H,X), step(H,1,H2), step(X,-2,X2) -> done(P), last(P,"rest",P,"done"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","forage",P), last(P,OldA,OldT,OldR), body(P,F,H,X), room(F), step(F,1,F2), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"forage",P,"done"), body(P,F2,H2,X2).
+acting(), ready(P), recv(P,"act","forage",P), last(P,OldA,OldT,OldR), body(P,F,H,X), body_view(P,5,H,X), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"forage",P,"full"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","eat",P), last(P,OldA,OldT,OldR), body(P,F,H,X), positive(F), step(F,-1,F2), step(H,-3,H2) -> done(P), last(P,"eat",P,"done"), body(P,F2,H2,X).
+acting(), ready(P), recv(P,"act","eat",P), last(P,OldA,OldT,OldR), body(P,F,H,X), body_view(P,0,H,X), step(H,1,H2) -> done(P), last(P,"eat",P,"empty"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","share",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), positive(F), body(Q,G,J,Y), room(G), step(F,-1,F2), step(G,1,G2), step(H,1,H2) -> done(P), last(P,"share",Q,"done"), body(P,F2,H2,X), body(Q,G2,J,Y).
+acting(), ready(P), recv(P,"act","share",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), positive(F), body_view(Q,5,J,Y), step(H,1,H2) -> done(P), last(P,"share",Q,"full"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","share",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), body_view(P,0,H,X), step(H,1,H2) -> done(P), last(P,"share",Q,"empty"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","insult",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), step(H,1,H2) -> done(P), last(P,"insult",Q,"done"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","apologize",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), step(H,1,H2) -> done(P), last(P,"apologize",Q,"done"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","praise",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), step(H,1,H2) -> done(P), last(P,"praise",Q,"done"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","comfort",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), step(H,1,H2) -> done(P), last(P,"comfort",Q,"done"), body(P,F,H2,X).
+acting(), ready(P), recv(P,"act","challenge",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), body(Q,G,J,Y), step(H,1,H2), step(X,2,X2), step(Y,1,Y2) -> done(P), last(P,"challenge",Q,"done"), body(P,F,H2,X2), body(Q,G,J,Y2).
