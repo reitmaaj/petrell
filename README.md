@@ -85,6 +85,16 @@ seasonal scarcity, gifts, feuds, oaths and travelling songs. The hero's deeds
 produce emergent histories rather than a fixed quest chain. See the [scenario
 and three runthroughs](examples/nine_shores/README.md).
 
+## Shared psychological brain: Psyche
+
+    python -m examples.psyche --human hero
+    python -m examples.psyche --human none --turns 30 --seed 7
+
+Three characters share one PMR brain program with distinct personalities,
+values, memories, beliefs, relationships, emotions and commitments. Humans
+and autonomous selectors choose from the same admissible thoughts and deeds.
+The world remains authoritative. See the [psychological sandbox](examples/psyche/README.md).
+
 ## PMR
 
 Petrell uses a textual multiset-rewriting language: quoted JSON strings and

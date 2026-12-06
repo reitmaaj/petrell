@@ -1,0 +1,467 @@
+table_step(0,-3,0).
+table_step(0,-2,0).
+table_step(0,-1,0).
+table_step(0,0,0).
+table_step(0,1,1).
+table_step(0,2,2).
+table_step(0,3,3).
+table_step(1,-3,0).
+table_step(1,-2,0).
+table_step(1,-1,0).
+table_step(1,0,1).
+table_step(1,1,2).
+table_step(1,2,3).
+table_step(1,3,4).
+table_step(2,-3,0).
+table_step(2,-2,0).
+table_step(2,-1,1).
+table_step(2,0,2).
+table_step(2,1,3).
+table_step(2,2,4).
+table_step(2,3,5).
+table_step(3,-3,0).
+table_step(3,-2,1).
+table_step(3,-1,2).
+table_step(3,0,3).
+table_step(3,1,4).
+table_step(3,2,5).
+table_step(3,3,5).
+table_step(4,-3,1).
+table_step(4,-2,2).
+table_step(4,-1,3).
+table_step(4,0,4).
+table_step(4,1,5).
+table_step(4,2,5).
+table_step(4,3,5).
+table_step(5,-3,2).
+table_step(5,-2,3).
+table_step(5,-1,4).
+table_step(5,0,5).
+table_step(5,1,5).
+table_step(5,2,5).
+table_step(5,3,5).
+step(V0,V1,V2) :- table_step(V0,V1,V2).
+table_positive(1).
+table_positive(2).
+table_positive(3).
+table_positive(4).
+table_positive(5).
+positive(V0) :- table_positive(V0).
+table_strong(3).
+table_strong(4).
+table_strong(5).
+strong(V0) :- table_strong(V0).
+table_low(0).
+table_low(1).
+table_low(2).
+low(V0) :- table_low(V0).
+table_room(0).
+table_room(1).
+table_room(2).
+table_room(3).
+table_room(4).
+room(V0) :- table_room(V0).
+table_next_index(0,1).
+table_next_index(1,2).
+table_next_index(2,3).
+next_index(V0,V1) :- table_next_index(V0,V1).
+table_thought_step(1,0).
+table_thought_step(2,1).
+thought_step(V0,V1) :- table_thought_step(V0,V1).
+table_confidence(0,"no",3).
+table_confidence(1,"no",2).
+table_confidence(2,"unknown",0).
+table_confidence(3,"yes",1).
+table_confidence(4,"yes",2).
+table_confidence(5,"yes",3).
+confidence(V0,V1,V2) :- table_confidence(V0,V1,V2).
+table_toward_neutral(0,1).
+table_toward_neutral(1,2).
+table_toward_neutral(3,2).
+table_toward_neutral(4,3).
+table_toward_neutral(5,4).
+toward_neutral(V0,V1) :- table_toward_neutral(V0,V1).
+table_adoptable("dormant").
+table_adoptable("abandoned").
+table_adoptable("fulfilled").
+adoptable(V0) :- table_adoptable(V0).
+table_adopt_action("help","resolve_help").
+table_adopt_action("amends","resolve_amends").
+table_adopt_action("confront","resolve_confront").
+adopt_action(V0,V1) :- table_adopt_action(V0,V1).
+table_abandon_action("help","abandon_help").
+table_abandon_action("amends","abandon_amends").
+table_abandon_action("confront","abandon_confront").
+abandon_action(V0,V1) :- table_abandon_action(V0,V1).
+table_finish("dormant","dormant").
+table_finish("abandoned","abandoned").
+table_finish("active","fulfilled").
+table_finish("fulfilled","fulfilled").
+finish(V0,V1) :- table_finish(V0,V1).
+table_impact("self","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","rest","done",0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","forage","done",0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0).
+table_impact("self","forage","full",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","eat","done",0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","eat","empty",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","share","done",0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,-1,0).
+table_impact("self","share","full",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","share","empty",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","insult","done",-1,0,0,2,0,0,1,0,0,0,-1,0,0,1,0,0,0,0).
+table_impact("self","apologize","done",0,0,0,-2,0,0,-1,2,0,0,0,0,0,0,2,0,-1,0).
+table_impact("self","praise","done",0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,-1,0).
+table_impact("self","challenge","done",-1,1,0,0,2,0,0,0,0,0,0,0,0,0,0,2,0,-1).
+table_impact("self","comfort","done",0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,-2,0).
+table_impact("self","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","rest","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","forage","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","forage","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","eat","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","eat","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","share","done",0,0,3,0,0,2,0,1,0,1,1,1,2,0,0,0,-1,0).
+table_impact("received","share","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","share","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","insult","done",3,1,0,0,0,0,2,0,0,-2,-1,-2,0,2,0,0,0,1).
+table_impact("received","apologize","done",-2,0,1,0,0,0,0,2,0,1,0,1,0,0,2,0,-1,0).
+table_impact("received","praise","done",0,0,1,0,2,2,0,0,0,0,1,1,1,0,0,0,0,-3).
+table_impact("received","challenge","done",2,2,0,0,0,0,1,0,0,-1,0,-1,0,1,0,0,0,0).
+table_impact("received","comfort","done",-1,-2,2,0,0,1,0,2,0,1,1,1,1,0,0,0,-2,0).
+table_impact("received","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","rest","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","forage","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","forage","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","eat","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","eat","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","share","done",0,0,0,0,0,0,0,1,0,1,0,1,1,0,0,0,0,0).
+table_impact("witness","share","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","share","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","insult","done",0,1,0,0,0,0,0,0,0,-1,0,-1,0,1,0,0,0,0).
+table_impact("witness","apologize","done",0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0).
+table_impact("witness","praise","done",0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0).
+table_impact("witness","challenge","done",0,1,0,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,0).
+table_impact("witness","comfort","done",0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0).
+table_impact("witness","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+impact(V0,V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20) :- table_impact(V0,V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20).
+table_goal_result("self","share","done","help").
+table_goal_result("self","apologize","done","amends").
+table_goal_result("self","challenge","done","confront").
+goal_result(V0,V1,V2,V3) :- table_goal_result(V0,V1,V2,V3).
+table_no_goal_result("self","wait","done").
+table_no_goal_result("self","rest","done").
+table_no_goal_result("self","forage","done").
+table_no_goal_result("self","forage","full").
+table_no_goal_result("self","eat","done").
+table_no_goal_result("self","eat","empty").
+table_no_goal_result("self","share","full").
+table_no_goal_result("self","share","empty").
+table_no_goal_result("self","insult","done").
+table_no_goal_result("self","praise","done").
+table_no_goal_result("self","comfort","done").
+table_no_goal_result("self","wait","initial").
+table_no_goal_result("received","wait","done").
+table_no_goal_result("received","rest","done").
+table_no_goal_result("received","forage","done").
+table_no_goal_result("received","forage","full").
+table_no_goal_result("received","eat","done").
+table_no_goal_result("received","eat","empty").
+table_no_goal_result("received","share","done").
+table_no_goal_result("received","share","full").
+table_no_goal_result("received","share","empty").
+table_no_goal_result("received","insult","done").
+table_no_goal_result("received","apologize","done").
+table_no_goal_result("received","praise","done").
+table_no_goal_result("received","challenge","done").
+table_no_goal_result("received","comfort","done").
+table_no_goal_result("received","wait","initial").
+table_no_goal_result("witness","wait","done").
+table_no_goal_result("witness","rest","done").
+table_no_goal_result("witness","forage","done").
+table_no_goal_result("witness","forage","full").
+table_no_goal_result("witness","eat","done").
+table_no_goal_result("witness","eat","empty").
+table_no_goal_result("witness","share","done").
+table_no_goal_result("witness","share","full").
+table_no_goal_result("witness","share","empty").
+table_no_goal_result("witness","insult","done").
+table_no_goal_result("witness","apologize","done").
+table_no_goal_result("witness","praise","done").
+table_no_goal_result("witness","challenge","done").
+table_no_goal_result("witness","comfort","done").
+table_no_goal_result("witness","wait","initial").
+no_goal_result(V0,V1,V2) :- table_no_goal_result(V0,V1,V2).
+table_value_result("self","share","done","mercy",1).
+table_value_result("self","insult","done","mercy",-1).
+table_value_result("self","apologize","done","justice",1).
+table_value_result("self","praise","done","loyalty",1).
+table_value_result("self","challenge","done","glory",1).
+table_value_result("self","comfort","done","mercy",1).
+value_result(V0,V1,V2,V3,V4) :- table_value_result(V0,V1,V2,V3,V4).
+table_no_value_result("self","wait","done").
+table_no_value_result("self","rest","done").
+table_no_value_result("self","forage","done").
+table_no_value_result("self","forage","full").
+table_no_value_result("self","eat","done").
+table_no_value_result("self","eat","empty").
+table_no_value_result("self","share","full").
+table_no_value_result("self","share","empty").
+table_no_value_result("self","wait","initial").
+table_no_value_result("received","wait","done").
+table_no_value_result("received","rest","done").
+table_no_value_result("received","forage","done").
+table_no_value_result("received","forage","full").
+table_no_value_result("received","eat","done").
+table_no_value_result("received","eat","empty").
+table_no_value_result("received","share","done").
+table_no_value_result("received","share","full").
+table_no_value_result("received","share","empty").
+table_no_value_result("received","insult","done").
+table_no_value_result("received","apologize","done").
+table_no_value_result("received","praise","done").
+table_no_value_result("received","challenge","done").
+table_no_value_result("received","comfort","done").
+table_no_value_result("received","wait","initial").
+table_no_value_result("witness","wait","done").
+table_no_value_result("witness","rest","done").
+table_no_value_result("witness","forage","done").
+table_no_value_result("witness","forage","full").
+table_no_value_result("witness","eat","done").
+table_no_value_result("witness","eat","empty").
+table_no_value_result("witness","share","done").
+table_no_value_result("witness","share","full").
+table_no_value_result("witness","share","empty").
+table_no_value_result("witness","insult","done").
+table_no_value_result("witness","apologize","done").
+table_no_value_result("witness","praise","done").
+table_no_value_result("witness","challenge","done").
+table_no_value_result("witness","comfort","done").
+table_no_value_result("witness","wait","initial").
+no_value_result(V0,V1,V2) :- table_no_value_result(V0,V1,V2).
+table_value_step(0,-2,-1,0,0).
+table_value_step(0,-2,1,0,-1).
+table_value_step(0,-1,-1,0,-2).
+table_value_step(0,-1,1,0,0).
+table_value_step(0,0,-1,0,-1).
+table_value_step(0,0,1,0,1).
+table_value_step(0,1,-1,0,0).
+table_value_step(0,1,1,0,2).
+table_value_step(0,2,-1,0,1).
+table_value_step(0,2,1,1,0).
+table_value_step(1,-2,-1,0,0).
+table_value_step(1,-2,1,1,-1).
+table_value_step(1,-1,-1,1,-2).
+table_value_step(1,-1,1,1,0).
+table_value_step(1,0,-1,1,-1).
+table_value_step(1,0,1,1,1).
+table_value_step(1,1,-1,1,0).
+table_value_step(1,1,1,1,2).
+table_value_step(1,2,-1,1,1).
+table_value_step(1,2,1,2,0).
+table_value_step(2,-2,-1,1,0).
+table_value_step(2,-2,1,2,-1).
+table_value_step(2,-1,-1,2,-2).
+table_value_step(2,-1,1,2,0).
+table_value_step(2,0,-1,2,-1).
+table_value_step(2,0,1,2,1).
+table_value_step(2,1,-1,2,0).
+table_value_step(2,1,1,2,2).
+table_value_step(2,2,-1,2,1).
+table_value_step(2,2,1,3,0).
+table_value_step(3,-2,-1,2,0).
+table_value_step(3,-2,1,3,-1).
+table_value_step(3,-1,-1,3,-2).
+table_value_step(3,-1,1,3,0).
+table_value_step(3,0,-1,3,-1).
+table_value_step(3,0,1,3,1).
+table_value_step(3,1,-1,3,0).
+table_value_step(3,1,1,3,2).
+table_value_step(3,2,-1,3,1).
+table_value_step(3,2,1,4,0).
+table_value_step(4,-2,-1,3,0).
+table_value_step(4,-2,1,4,-1).
+table_value_step(4,-1,-1,4,-2).
+table_value_step(4,-1,1,4,0).
+table_value_step(4,0,-1,4,-1).
+table_value_step(4,0,1,4,1).
+table_value_step(4,1,-1,4,0).
+table_value_step(4,1,1,4,2).
+table_value_step(4,2,-1,4,1).
+table_value_step(4,2,1,5,0).
+table_value_step(5,-2,-1,4,0).
+table_value_step(5,-2,1,5,-1).
+table_value_step(5,-1,-1,5,-2).
+table_value_step(5,-1,1,5,0).
+table_value_step(5,0,-1,5,-1).
+table_value_step(5,0,1,5,1).
+table_value_step(5,1,-1,5,0).
+table_value_step(5,1,1,5,2).
+table_value_step(5,2,-1,5,1).
+table_value_step(5,2,1,5,0).
+value_step(V0,V1,V2,V3,V4) :- table_value_step(V0,V1,V2,V3,V4).
+
+me(P) :- identity(P).
+other(P) :- peer(P).
+ordered(N,P) :- order(N,P).
+different(P,Q) :- distinct(P,Q).
+role(P,T,"self",T) :- me(P), ordered(N,T).
+role(P,T,"received",P) :- other(P), me(T).
+role(P,T,"witness",P) :- other(P), me(M), different(T,M).
+body_view(F,H,X) :- body(F,H,X).
+choosing() :- stage("choose").
+desirable(G,T) :- desire(G,T,I).
+belief("trustworthy",P,V,C) :- credence("trustworthy",P,I), confidence(I,V,C).
+desire("help",P,I) :- other(P), bond(P,"attachment",I), strong(I).
+desire("help",P,I) :- other(P), value("mercy",I), strong(I).
+desire("amends",P,I) :- other(P), emotion("guilt",P,I), positive(I).
+desire("confront",P,I) :- other(P), emotion("anger",P,I), strong(I).
+desire("confront",P,I) :- other(P), value("glory",I), strong(I), emotion("anger",P,J), positive(J).
+legal("wait",P) :- me(P), body_view(F,H,X).
+legal("rest",P) :- me(P), body_view(F,H,X).
+legal("forage",P) :- me(P), body_view(F,H,X), room(F).
+legal("eat",P) :- me(P), body_view(F,H,X), positive(F).
+legal("share",P) :- other(P), body_view(F,H,X), positive(F).
+legal("insult",P) :- other(P), body_view(F,H,X).
+legal("apologize",P) :- other(P), body_view(F,H,X).
+legal("praise",P) :- other(P), body_view(F,H,X).
+legal("challenge",P) :- other(P), body_view(F,H,X).
+legal("comfort",P) :- other(P), body_view(F,H,X).
+support("wait",P,"quiet",1) :- me(P).
+support("rest",P,"fatigue",I) :- me(P), need("rest",I).
+support("eat",P,"hunger",I) :- me(P), need("food",I).
+support("forage",P,"provision",I) :- me(P), need("food",I).
+support("forage",P,"scarcity",3) :- me(P), body_view(0,H,X).
+oppose("forage",P,"fatigue",I) :- me(P), need("rest",I).
+support("share",P,"mercy",I) :- other(P), value("mercy",I).
+support("share",P,"attachment",I) :- other(P), bond(P,"attachment",I).
+oppose("share",P,"hunger",I) :- other(P), need("food",I).
+oppose("share",P,"distrust",I) :- other(P), belief("trustworthy",P,"no",I).
+support("praise",P,"attachment",I) :- other(P), bond(P,"attachment",I).
+support("praise",P,"companionship",I) :- other(P), need("companionship",I).
+support("comfort",P,"loyalty",I) :- other(P), bond(P,"attachment",I).
+support("comfort",P,"companionship",I) :- other(P), need("companionship",I).
+support("comfort",P,"mercy",I) :- other(P), value("mercy",I), memory("injury",P,J), low(J).
+support("apologize",P,"guilt",I) :- other(P), emotion("guilt",P,I).
+support("apologize",P,"attachment",I) :- other(P), bond(P,"attachment",I), emotion("guilt",P,J), positive(J).
+oppose("apologize",P,"pride",I) :- other(P), emotion("pride",P,I).
+support("insult",P,"anger",I) :- other(P), emotion("anger",P,I).
+support("insult",P,"impulse",I) :- other(P), trait("impulsive",I), emotion("anger",P,J), positive(J).
+oppose("insult",P,"mercy",I) :- other(P), value("mercy",I).
+oppose("insult",P,"attachment",I) :- other(P), bond(P,"attachment",I).
+support("challenge",P,"glory",I) :- other(P), value("glory",I).
+support("challenge",P,"recognition",I) :- other(P), need("recognition",I).
+support("challenge",P,"anger",I) :- other(P), emotion("anger",P,I).
+oppose("challenge",P,"fear",I) :- other(P), emotion("fear",P,I).
+oppose("challenge",P,"fatigue",I) :- other(P), need("rest",I).
+oppose("challenge",P,"caution",I) :- other(P), trait("cautious",I).
+support("share",P,"commitment",I) :- commitment("help",P,I), positive(I).
+support("apologize",P,"commitment",I) :- commitment("amends",P,I), positive(I).
+support("challenge",P,"commitment",I) :- commitment("confront",P,I), positive(I).
+oppose("insult",P,"commitment",I) :- commitment("amends",P,I), positive(I).
+support("forgive",P,"mercy",I) :- other(P), value("mercy",I), emotion("anger",P,J), positive(J).
+oppose("forgive",P,"justice",I) :- other(P), value("justice",I), memory("injury",P,J), strong(J).
+support("question",P,"reflection",I) :- other(P), trait("reflective",I).
+support("reflect",P,"guilt",I) :- other(P), emotion("guilt",P,I).
+support("recall",P,"resentment",I) :- other(P), memory("injury",P,I).
+support("recall",P,"justice",I) :- other(P), value("justice",I).
+support(A,P,"desire",I) :- adopt_action(G,A), desire(G,P,I).
+oppose(A,P,"commitment",I) :- abandon_action(G,A), commitment(G,P,I).
+support(A,P,"freedom",I) :- abandon_action(G,A), value("freedom",I), goal(G,P,"active").
+support("resolve_confront",P,"honor",I) :- other(P), value("honor",I), emotion("anger",P,J), positive(J).
+oppose("resolve_confront",P,"fear",I) :- other(P), emotion("fear",P,I).
+
+stage("await"), recv("world","view",F,H,X), need("food",OldH), need("rest",OldX), need("companionship",C), step(C,1,C2), need("recognition",R), step(R,1,R2)
+    -> stage("decay",0), body(F,H,X), need("food",H), need("rest",X), need("companionship",C2), need("recognition",R2).
+
+stage("decay",N), ordered(N,P), next_index(N,J), emotion("anger",P,O0), step(O0,-1,D0), emotion("fear",P,O1), step(O1,-1,D1), emotion("gratitude",P,O2), step(O2,-1,D2), emotion("guilt",P,O3), step(O3,-1,D3), emotion("pride",P,O4), step(O4,-1,D4), emotion("joy",P,O5), step(O5,-1,D5), emotion("shame",P,O6), step(O6,-1,D6), emotion("hope",P,O7), step(O7,-1,D7), emotion("envy",P,O8), step(O8,-1,D8) -> stage("decay",J), emotion("anger",P,D0), emotion("fear",P,D1), emotion("gratitude",P,D2), emotion("guilt",P,D3), emotion("pride",P,D4), emotion("joy",P,D5), emotion("shame",P,D6), emotion("hope",P,D7), emotion("envy",P,D8).
+stage("decay",3) -> stage("report",0).
+stage("report",N),
+    ordered(N,P),
+    recv("world","report",P,A,T,R),
+    role(P,T,Role,S),
+    impact(Role,A,R,D0,D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17),
+    last_event(P,OldA,OldT,OldR),
+    emotion("anger",S,O0),
+    step(O0,D0,V0),
+    emotion("fear",S,O1),
+    step(O1,D1,V1),
+    emotion("gratitude",S,O2),
+    step(O2,D2,V2),
+    emotion("guilt",S,O3),
+    step(O3,D3,V3),
+    emotion("pride",S,O4),
+    step(O4,D4,V4),
+    emotion("joy",S,O5),
+    step(O5,D5,V5),
+    emotion("shame",S,O6),
+    step(O6,D6,V6),
+    emotion("hope",S,O7),
+    step(O7,D7,V7),
+    emotion("envy",S,O8),
+    step(O8,D8,V8),
+    bond(S,"trust",O9),
+    step(O9,D9,V9),
+    bond(S,"attachment",O10),
+    step(O10,D10,V10),
+    credence("trustworthy",S,O11),
+    step(O11,D11,V11),
+    memory("kindness",S,O12),
+    step(O12,D12,V12),
+    memory("injury",S,O13),
+    step(O13,D13,V13),
+    memory("repair",S,O14),
+    step(O14,D14,V14),
+    memory("achievement",S,O15),
+    step(O15,D15,V15),
+    need("companionship",O16),
+    step(O16,D16,V16),
+    need("recognition",O17),
+    step(O17,D17,V17)
+    -> stage("resolve",N),
+       event(P,A,T,R),
+       last_event(P,A,T,R),
+       emotion("anger",S,V0),
+       emotion("fear",S,V1),
+       emotion("gratitude",S,V2),
+       emotion("guilt",S,V3),
+       emotion("pride",S,V4),
+       emotion("joy",S,V5),
+       emotion("shame",S,V6),
+       emotion("hope",S,V7),
+       emotion("envy",S,V8),
+       bond(S,"trust",V9),
+       bond(S,"attachment",V10),
+       credence("trustworthy",S,V11),
+       memory("kindness",S,V12),
+       memory("injury",S,V13),
+       memory("repair",S,V14),
+       memory("achievement",S,V15),
+       need("companionship",V16),
+       need("recognition",V17).
+
+stage("resolve",N), event(P,A,T,R), role(P,T,Role,S), goal_result(Role,A,R,G), goal(G,T,Old), commitment(G,T,C), finish(Old,New)
+    -> stage("value",N), event(P,A,T,R), goal(G,T,New), commitment(G,T,0).
+stage("resolve",N), event(P,A,T,R), role(P,T,Role,S), no_goal_result(Role,A,R)
+    -> stage("value",N), event(P,A,T,R).
+stage("value",N), event(P,A,T,R), role(P,T,Role,S), value_result(Role,A,R,V,D), value(V,I), habit(V,H), value_step(I,H,D,I2,H2), next_index(N,J)
+    -> stage("report",J), value(V,I2), habit(V,H2).
+stage("value",N), event(P,A,T,R), role(P,T,Role,S), no_value_result(Role,A,R), next_index(N,J)
+    -> stage("report",J).
+stage("report",3) -> stage("choose"), thought(2).
+
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), emotion("anger",P,I), positive(I), step(I,-2,K)
+    -> stage("choose"), thought(J), choice("forgive",P), emotion("anger",P,K).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), credence("trustworthy",P,I), toward_neutral(I,K)
+    -> stage("choose"), thought(J), choice("question",P), credence("trustworthy",P,K).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), emotion("guilt",P,I), positive(I), step(I,-1,K)
+    -> stage("choose"), thought(J), choice("reflect",P), emotion("guilt",P,K).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), memory_view("injury",P,M), positive(M), emotion("anger",P,I), room(I), step(I,1,K)
+    -> stage("choose"), thought(J), choice("recall",P), emotion("anger",P,K).
+memory_view(K,P,I) :- memory(K,P,I).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), adopt_action(G,A), desirable(G,P), goal(G,P,S), adoptable(S), commitment(G,P,0)
+    -> stage("choose"), thought(J), choice(A,P), goal(G,P,"active"), commitment(G,P,3).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), abandon_action(G,A), goal(G,P,"active"), commitment(G,P,I)
+    -> stage("choose"), thought(J), choice(A,P), goal(G,P,"abandoned"), commitment(G,P,0).
+stage("choose"), thought(N), choice(Old,Target), body(F,H,X), legal(A,T)
+    -> stage("await"), choice(A,T), send("world","act",A,T).
+
