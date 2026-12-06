@@ -51,6 +51,14 @@ def source():
     for g in GODS:
         lines += [fact("god", g)]
     for p in CAST:
+        lines += [fact("withdrawal_available", p), fact("games_available", p)]
+    for p,c in (("chryses","chryseis"), ("priam","hector"), ("hector","andromache"), ("andromache","hector"), ("hecuba","hector")):
+        lines += [fact("lament_available",p,c)]
+    for g in ("hera","athena","poseidon"):
+        lines += [fact("divine_allegiance",g,"achaean"),fact("intervention_available",g)]
+    lines += [fact("trickster","hera"),fact("bargain_available","hera"),fact("sleep_power","hypnos"),
+              fact("kin","andromache","hector"),fact("kin","hecuba","hector")]
+    for p in CAST:
         for q in CAST:
             if p != q:
                 lines += [fact("distinct", p, q)]
@@ -81,7 +89,11 @@ def run(seed=7, turns=150, human=None):
         options = snapshot.options()
         if not options:
             break
-        weights = {a.args[:3]: a.args[3] for a in snapshot.derived if a.name == "priority"}
+        weights = {}
+        for a in snapshot.derived:
+            if a.name == "priority":
+                key = a.args[:3]
+                weights[key] = max(weights.get(key, 0), a.args[3])
         def rank(t):
             return weights.get(decision(t), 1)
         if human:
@@ -106,6 +118,6 @@ def run(seed=7, turns=150, human=None):
         if len(cleanup) != 1:
             raise RuntimeError("expected one event acknowledgement")
         state = clean.apply(cleanup)
-        if state[Atom("closure", ("burial",))]:
+        if state[Atom("buried", ("hector",))] and state[Atom("buried", ("patroclus",))]:
             break
     return state, history
