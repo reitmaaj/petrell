@@ -1,0 +1,19 @@
+seen(R,S,P,K,L,H,M,A) :- recv("world","unit",R,S,P,K,L,H,M,A).
+commanding(R,S,P,L) :- recv("world","leader",R,S,P,L).
+cart(R,L) :- recv("world","wagon",R,L).
+living(R,S,P,L) :- seen(R,S,P,K,L,H,M,A), alive(H).
+active(R,S,P,L) :- seen(R,S,P,K,L,H,M,A), alive(H), steady(M).
+
+recv("world","command",R,P,S) -> send("world","order",R,S,"wait","self").
+recv("world","command",R,P,S), living(R,S,P,L), adjacent(L,D) -> send("world","order",R,S,"move",D).
+recv("world","command",R,P,S), seen(R,S,P,"scout",L,H,M,A), alive(H), steady(M), two_steps(L,D) -> send("world","order",R,S,"dash",D).
+recv("world","command",R,P,S), active(R,S,P,L) -> send("world","order",R,S,"brace","self").
+recv("world","command",R,P,S), living(R,S,P,L) -> send("world","order",R,S,"regroup","self").
+recv("world","command",R,P,S), seen(R,S,P,"archer",L,H,M,A), alive(H), home_road(P,L) -> send("world","order",R,S,"resupply","self").
+recv("world","command",R,P,S), active(R,S,P,L), active(R,T,Q,L), foe(P,Q) -> send("world","order",R,S,"strike",T).
+recv("world","command",R,P,S), seen(R,S,P,"spear",L,H,M,A), alive(H), steady(M), active(R,T,Q,V), near(L,V), foe(P,Q) -> send("world","order",R,S,"thrust",T).
+recv("world","command",R,P,S), seen(R,S,P,"archer",L,H,M,A), alive(H), steady(M), loaded(A,B), active(R,T,Q,V), range(L,V), foe(P,Q) -> send("world","order",R,S,"volley",T).
+recv("world","command",R,P,S), commanding(R,S,P,L), adjacent(L,D) -> send("world","order",R,S,"move",D).
+recv("world","command",R,P,S), commanding(R,S,P,L), living(R,T,P,V), near(L,V) -> send("world","order",R,S,"rally",T).
+recv("world","command",R,"west",S), commanding(R,S,"west",L), cart(R,V), near(L,V) -> send("world","order",R,S,"escort","wagon").
+recv("world","end",W,R) -> game_over(W,R).

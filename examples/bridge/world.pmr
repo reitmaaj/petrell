@@ -1,0 +1,65 @@
+phase(S) :- stage(S,R).
+observing(R) :- stage("observe",R).
+planning(R) :- stage("plan",R).
+next(R,N) :- next_round(R,N).
+last(R) :- last_round(R).
+position(S,P,L) :- unit(S,P,K,L,H,M,A).
+standing(S) :- unit(S,P,K,L,H,M,A), alive(H), steady(M).
+occupied(P,L) :- position(S,P,L), standing(S).
+absent(S,L) :- position(S,P,K), unequal(L,K).
+absent(S,L) :- unit(S,P,K,X,0,M,A), place(L).
+absent(S,L) :- unit(S,P,K,X,H,0,A), place(L).
+secured(P,L) :- occupied(P,L), clear(P,L).
+blocked(P,L) :- foe(P,Q), occupied(Q,L).
+blocked(P,L) :- empty_of(P,L).
+continue_at(L) :- not_exit(L), empty_of("east",L).
+continue_at(L) :- not_exit(L), occupied("west",L).
+can_continue(L) :- empty_of("east",L).
+can_continue(L) :- occupied("west",L).
+cart_at(L) :- wagon(L).
+road_to(L,D) :- road_next(L,D).
+cover(S,F) :- posture(S,F).
+loss(H,D,J) :- strength_loss(H,D,J).
+shock(M,D,J) :- morale_loss(M,D,J).
+recover(M,R,J) :- morale_gain(M,R,J).
+strike_damage(H,D) :- strike_power(H,D).
+spear_damage(H,D) :- spear_power(H,D).
+bow_damage(H,D) :- bow_power(H,D).
+mitigate(K,F,T,D,J) :- protection(K,F,T,D,J).
+
+observing(R), look(S), unit(S,P,K,L,H,M,A) -> unit(S,P,K,L,H,M,A), done(S), send(P,"command",R,P,S), send("east","unit",R,S,P,K,L,H,M,A), send("west","unit",R,S,P,K,L,H,M,A).
+observing(R), look(S), leader(S,P,L) -> leader(S,P,L), done(S), send(P,"command",R,P,S), send("east","leader",R,S,P,L), send("west","leader",R,S,P,L).
+observing(R), look("wagon"), wagon(L) -> wagon(L), done("wagon"), send("east","wagon",R,L), send("west","wagon",R,L).
+planning(R), awaiting(S), recv(P,"order",R,S,A,T), owner(P,S) -> intent(S,A,T), done(S).
+
+phase("act"), intent(S,"wait","self"), unit(S,P,K,L,H,M,A) -> unit(S,P,K,L,H,M,A), posture(S,"open"), hit(S,"none",0,"none"), aid(S,"none",0), done(S).
+phase("act"), intent(S,"move",D), unit(S,P,K,L,H,M,A), alive(H), adjacent(L,D) -> unit(S,P,K,D,H,M,A), posture(S,"open"), hit(S,"none",0,"none"), aid(S,"none",0), done(S).
+phase("act"), intent(S,"dash",D), unit(S,P,"scout",L,H,M,A), alive(H), steady(M), two_steps(L,D) -> unit(S,P,"scout",D,H,M,A), posture(S,"open"), hit(S,"none",0,"none"), aid(S,"none",0), done(S).
+phase("act"), intent(S,"brace","self"), unit(S,P,K,L,H,M,A), alive(H), steady(M) -> unit(S,P,K,L,H,M,A), posture(S,"brace"), hit(S,"none",0,"none"), aid(S,"none",0), done(S).
+phase("act"), intent(S,"regroup","self"), unit(S,P,K,L,H,M,A), alive(H) -> unit(S,P,K,L,H,M,A), posture(S,"open"), hit(S,"none",0,"none"), aid(S,S,1), done(S).
+phase("act"), intent(S,"resupply","self"), unit(S,P,"archer",L,H,M,A), alive(H), home_road(P,L) -> unit(S,P,"archer",L,H,M,3), posture(S,"open"), hit(S,"none",0,"none"), aid(S,"none",0), done(S).
+phase("act"), intent(S,"strike",T), unit(S,P,K,L,H,M,A), alive(H), steady(M), position(T,Q,L), foe(P,Q), standing(T), strike_damage(H,D) -> unit(S,P,K,L,H,M,A), posture(S,"open"), hit(S,T,D,"steel"), aid(S,"none",0), done(S).
+phase("act"), intent(S,"thrust",T), unit(S,P,"spear",L,H,M,A), alive(H), steady(M), position(T,Q,V), near(L,V), foe(P,Q), standing(T), spear_damage(H,D) -> unit(S,P,"spear",L,H,M,A), posture(S,"open"), hit(S,T,D,"steel"), aid(S,"none",0), done(S).
+phase("act"), intent(S,"volley",T), unit(S,P,"archer",L,H,M,A), alive(H), steady(M), loaded(A,B), position(T,Q,V), range(L,V), foe(P,Q), standing(T), bow_damage(H,D) -> unit(S,P,"archer",L,H,M,B), posture(S,"open"), hit(S,T,D,"arrow"), aid(S,"none",0), done(S).
+
+phase("act"), intent(S,"wait","self"), leader(S,"east",L) -> leader(S,"east",L), aid(S,"none",0), done(S).
+phase("act"), intent(S,"move",D), leader(S,"east",L), adjacent(L,D) -> leader(S,"east",D), aid(S,"none",0), done(S).
+phase("act"), intent(S,"rally",T), leader(S,"east",L), position(T,"east",V), near(L,V) -> leader(S,"east",L), aid(S,T,2), done(S).
+phase("act"), intent(S,"wait","self"), leader(S,"west",L) -> leader(S,"west",L), aid(S,"none",0), cart_order("hold"), done(S).
+phase("act"), intent(S,"move",D), leader(S,"west",L), adjacent(L,D) -> leader(S,"west",D), aid(S,"none",0), cart_order("hold"), done(S).
+phase("act"), intent(S,"rally",T), leader(S,"west",L), position(T,"west",V), near(L,V) -> leader(S,"west",L), aid(S,T,2), cart_order("hold"), done(S).
+phase("act"), intent(S,"escort","wagon"), leader(S,"west",L), cart_at(V), near(L,V) -> leader(S,"west",L), aid(S,"none",0), cart_order("advance"), done(S).
+
+phase("damage"), hit(S,"none",0,"none") -> done(S).
+phase("damage"), hit(S,T,D,K), unit(T,P,C,L,H,M,A), cover(T,F), mitigate(C,F,K,D,J), loss(H,J,H2), shock(M,J,M2) -> unit(T,P,C,L,H2,M2,A), done(S).
+phase("rally"), aid(S,"none",0) -> done(S).
+phase("rally"), aid(S,T,R), unit(T,P,K,L,H,M,A), alive(H), recover(M,R,M2) -> unit(T,P,K,L,H,M2,A), done(S).
+phase("rally"), aid(S,T,R), unit(T,P,K,L,0,M,A) -> unit(T,P,K,L,0,M,A), done(S).
+
+stage("caravan",R), cart_order("hold"), wagon(L) -> wagon(L), stage("finish",R).
+stage("caravan",R), cart_order("advance"), wagon(L), road_to(L,D), clear("west",L), secured("west",D) -> wagon(D), stage("finish",R).
+stage("caravan",R), cart_order("advance"), wagon(L), road_to(L,D), occupied("east",L) -> wagon(L), stage("finish",R).
+stage("caravan",R), cart_order("advance"), wagon(L), road_to(L,D), blocked("west",D) -> wagon(L), stage("finish",R).
+stage("finish",R), wagon(L), secured("east",L) -> wagon(L), winner("east","capture"), send("east","end","east","capture"), send("west","end","east","capture").
+stage("finish",R), wagon("east_road"), can_continue("east_road") -> wagon("east_road"), winner("west","delivery"), send("east","end","west","delivery"), send("west","end","west","delivery").
+stage("finish",R), wagon(L), continue_at(L), last(R) -> wagon(L), winner("east","deadline"), send("east","end","east","deadline"), send("west","end","east","deadline").

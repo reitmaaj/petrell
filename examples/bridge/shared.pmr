@@ -1,0 +1,16 @@
+adjacent(X,Y) :- edge(X,Y).
+adjacent(Y,X) :- edge(X,Y).
+near(X,X) :- place(X).
+near(X,Y) :- adjacent(X,Y).
+unequal(X,Y) :- different(X,Y).
+unequal(Y,X) :- different(X,Y).
+two_steps(X,Z) :- adjacent(X,Y), adjacent(Y,Z), unequal(X,Z).
+range(X,Y) :- near(X,Y).
+range(X,Y) :- two_steps(X,Y).
+foe(P,Q) :- rivals(P,Q).
+alive(H) :- positive(H).
+steady(M) :- morale(M).
+loaded(A,B) :- ammo_step(A,B).
+home_road(P,L) :- home(P,L).
+owner(P,S) :- member(P,S).
+owner(P,S) :- commandant(P,S).

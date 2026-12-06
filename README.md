@@ -58,6 +58,16 @@ The scenario uses simultaneous action submission, damage and healing phases,
 limited class powers, and an uncontested flag objective. See the [scenario
 and recorded runthrough](examples/melee/README.md).
 
+## Two-player battle: The Stone Crossing
+
+    python -m examples.bridge
+    python -m examples.bridge --replay delivery
+    python -m examples.bridge --replay capture
+
+Two bands of thirty fighters, each commanded by a human leader, contest a
+bridge and two fords. Escort or capture a caravan using simultaneous squad
+orders, morale, casualties and supply. See the [scenario and runthroughs](examples/bridge/README.md).
+
 ## PMR
 
 Syntax follows [libpmr89 text v1](https://github.com/reitmaaj/libpmr89/blob/main/spec/pmr89-text-spec.md):
