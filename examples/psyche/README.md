@@ -36,7 +36,7 @@ mechanics, not validated models of human psychology.
 Reasons remain separate positive and negative relations. The NPC policy sums
 each distinct reason, then samples a temperature-controlled softmax; impulse
 changes the temperature. A human can choose any enabled transition, regardless
-of reasons. The launcher shows only the human's private brain; public actions
+of reasons. By default the launcher shows only the human's private brain; public actions
 remain visible to everyone. LLM presentation is optional and cannot change
 admissibility or consequences. In LLM mode every completed turn receives a
 public narrative, even with no human controller. Interactive decisions retain
@@ -50,3 +50,28 @@ psychological pattern; integrating it into Nine Shores requires generalizing
 that example's single-hero world protocol. The roster and message count are fixed
 at three in this demonstration. No core calculus changes or external libraries
 are required for symbolic play.
+
+## Rival holdings and inward conflict
+
+The hall now contains a contested crown, scarce wealth, fighting strength and
+irreplaceable heirlooms. Venture, arm, prepare, duel, raid, claim and protect
+change authoritative resources. A raid may destroy an heirloom; a claim may
+fail or transfer the crown. Admissible requests remain distinct from success.
+Wrath, grief, regret, doubt, hubris and despair supplement the original affect
+slots. Grief and despair persist until processed or relieved. Scheme adopts a
+crown goal; active crown and revenge goals derive gather/strike/obsolete plans
+from the observed state. Preparation and arming can advance a plan across turns.
+Brooding, mourning, reconsideration and rationalization consume thought slots.
+Emotional support and opposition remain independent. Social gestures remain
+possible but receive situational motivations rather than unconditional rewards.
+
+For an explicitly omniscient narrative of chosen thoughts and actual motives:
+
+```sh
+python -m examples.psyche --human none --minds all --presentation llm --turns 30 --seed 7
+```
+
+Use a character name instead of all for a restricted viewpoint. Without
+--minds, the public narrator receives no private decision trace. The narrator
+never selects actions. The plans are small declarative pursuit strategies, not
+a general lookahead planner. The game has material loss and defeat but no death.

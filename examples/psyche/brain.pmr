@@ -98,52 +98,52 @@ table_finish("abandoned","abandoned").
 table_finish("active","fulfilled").
 table_finish("fulfilled","fulfilled").
 finish(V0,V1) :- table_finish(V0,V1).
-table_impact("self","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("self","rest","done",0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("self","forage","done",0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0).
-table_impact("self","forage","full",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
-table_impact("self","eat","done",0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("self","eat","empty",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
-table_impact("self","share","done",0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,-1,0).
-table_impact("self","share","full",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
-table_impact("self","share","empty",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0).
-table_impact("self","insult","done",-1,0,0,2,0,0,1,0,0,0,-1,0,0,1,0,0,0,0).
-table_impact("self","apologize","done",0,0,0,-2,0,0,-1,2,0,0,0,0,0,0,2,0,-1,0).
-table_impact("self","praise","done",0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,-1,0).
-table_impact("self","challenge","done",-1,1,0,0,2,0,0,0,0,0,0,0,0,0,0,2,0,-1).
-table_impact("self","comfort","done",0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,-2,0).
-table_impact("self","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","rest","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","forage","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","forage","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","eat","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","eat","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","share","done",0,0,3,0,0,2,0,1,0,1,1,1,2,0,0,0,-1,0).
-table_impact("received","share","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","share","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("received","insult","done",3,1,0,0,0,0,2,0,0,-2,-1,-2,0,2,0,0,0,1).
-table_impact("received","apologize","done",-2,0,1,0,0,0,0,2,0,1,0,1,0,0,2,0,-1,0).
-table_impact("received","praise","done",0,0,1,0,2,2,0,0,0,0,1,1,1,0,0,0,0,-3).
-table_impact("received","challenge","done",2,2,0,0,0,0,1,0,0,-1,0,-1,0,1,0,0,0,0).
-table_impact("received","comfort","done",-1,-2,2,0,0,1,0,2,0,1,1,1,1,0,0,0,-2,0).
-table_impact("received","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","rest","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","forage","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","forage","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","eat","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","eat","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","share","done",0,0,0,0,0,0,0,1,0,1,0,1,1,0,0,0,0,0).
-table_impact("witness","share","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","share","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-table_impact("witness","insult","done",0,1,0,0,0,0,0,0,0,-1,0,-1,0,1,0,0,0,0).
-table_impact("witness","apologize","done",0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0).
-table_impact("witness","praise","done",0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0).
-table_impact("witness","challenge","done",0,1,0,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,0).
-table_impact("witness","comfort","done",0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0).
-table_impact("witness","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
-impact(V0,V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20) :- table_impact(V0,V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20).
+table_impact("self","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","rest","done",0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","forage","done",0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0).
+table_impact("self","forage","full",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0).
+table_impact("self","eat","done",0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("self","eat","empty",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0).
+table_impact("self","share","done",0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,-1,0,0,0,0,0,0,0).
+table_impact("self","share","full",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0).
+table_impact("self","share","empty",0,0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0).
+table_impact("self","insult","done",-1,0,0,2,0,0,1,0,0,0,-1,0,0,1,0,0,0,0,0,0,1,0,0,0).
+table_impact("self","apologize","done",0,0,0,-2,0,0,-1,2,0,0,0,0,0,0,2,0,-1,0,0,0,0,0,0,0).
+table_impact("self","praise","done",0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,-1,0,0,0,0,0,0,0).
+table_impact("self","challenge","done",-1,1,0,0,2,0,0,0,0,0,0,0,0,0,0,2,0,-1,0,0,0,0,1,0).
+table_impact("self","comfort","done",0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,-2,0,0,0,0,0,0,0).
+table_impact("self","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","rest","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","forage","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","forage","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","eat","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","eat","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","share","done",0,0,3,0,0,2,0,1,0,1,1,1,2,0,0,0,-1,0,0,0,0,0,0,0).
+table_impact("received","share","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","share","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","insult","done",3,1,0,0,0,0,2,0,0,-2,-1,-2,0,2,0,0,0,1,2,0,0,0,0,0).
+table_impact("received","apologize","done",-2,0,1,0,0,0,0,2,0,1,0,1,0,0,2,0,-1,0,-1,0,0,0,0,0).
+table_impact("received","praise","done",0,0,1,0,2,2,0,0,0,0,1,1,1,0,0,0,0,-3,0,0,0,0,0,0).
+table_impact("received","challenge","done",2,2,0,0,0,0,1,0,0,-1,0,-1,0,1,0,0,0,0,0,0,0,0,0,0).
+table_impact("received","comfort","done",-1,-2,2,0,0,1,0,2,0,1,1,1,1,0,0,0,-2,0,0,-1,0,0,0,-1).
+table_impact("received","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","wait","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","rest","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","forage","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","forage","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","eat","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","eat","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","share","done",0,0,0,0,0,0,0,1,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","share","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","share","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","insult","done",0,1,0,0,0,0,0,0,0,-1,0,-1,0,1,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","apologize","done",0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0).
+table_impact("witness","praise","done",0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","challenge","done",0,1,0,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","comfort","done",0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0).
+table_impact("witness","wait","initial",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+impact(V0,V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26) :- table_impact(V0,V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26).
 table_goal_result("self","share","done","help").
 table_goal_result("self","apologize","done","amends").
 table_goal_result("self","challenge","done","confront").
@@ -327,20 +327,15 @@ legal("praise",P) :- other(P), body_view(F,H,X).
 legal("challenge",P) :- other(P), body_view(F,H,X).
 legal("comfort",P) :- other(P), body_view(F,H,X).
 support("wait",P,"quiet",1) :- me(P).
-support("rest",P,"fatigue",I) :- me(P), need("rest",I).
-support("eat",P,"hunger",I) :- me(P), need("food",I).
-support("forage",P,"provision",I) :- me(P), need("food",I).
+support("rest",P,"fatigue",U) :- me(P), need("rest",I), urgent(I,U).
+support("eat",P,"hunger",U) :- me(P), need("food",I), urgent(I,U).
+support("forage",P,"provision",U) :- me(P), need("food",I), urgent(I,U), body_view(F,H,X), poor(F).
 support("forage",P,"scarcity",3) :- me(P), body_view(0,H,X).
 oppose("forage",P,"fatigue",I) :- me(P), need("rest",I).
-support("share",P,"mercy",I) :- other(P), value("mercy",I).
-support("share",P,"attachment",I) :- other(P), bond(P,"attachment",I).
+support("share",P,"mercy",I) :- distressed(P), value("mercy",I).
+support("share",P,"attachment",I) :- distressed(P), bond(P,"attachment",I).
 oppose("share",P,"hunger",I) :- other(P), need("food",I).
 oppose("share",P,"distrust",I) :- other(P), belief("trustworthy",P,"no",I).
-support("praise",P,"attachment",I) :- other(P), bond(P,"attachment",I).
-support("praise",P,"companionship",I) :- other(P), need("companionship",I).
-support("comfort",P,"loyalty",I) :- other(P), bond(P,"attachment",I).
-support("comfort",P,"companionship",I) :- other(P), need("companionship",I).
-support("comfort",P,"mercy",I) :- other(P), value("mercy",I), memory("injury",P,J), low(J).
 support("apologize",P,"guilt",I) :- other(P), emotion("guilt",P,I).
 support("apologize",P,"attachment",I) :- other(P), bond(P,"attachment",I), emotion("guilt",P,J), positive(J).
 oppose("apologize",P,"pride",I) :- other(P), emotion("pride",P,I).
@@ -348,7 +343,7 @@ support("insult",P,"anger",I) :- other(P), emotion("anger",P,I).
 support("insult",P,"impulse",I) :- other(P), trait("impulsive",I), emotion("anger",P,J), positive(J).
 oppose("insult",P,"mercy",I) :- other(P), value("mercy",I).
 oppose("insult",P,"attachment",I) :- other(P), bond(P,"attachment",I).
-support("challenge",P,"glory",I) :- other(P), value("glory",I).
+support("challenge",P,"glory",I) :- other(P), value("glory",I), emotion("anger",P,J), positive(J).
 support("challenge",P,"recognition",I) :- other(P), need("recognition",I).
 support("challenge",P,"anger",I) :- other(P), emotion("anger",P,I).
 oppose("challenge",P,"fear",I) :- other(P), emotion("fear",P,I).
@@ -370,16 +365,16 @@ support(A,P,"freedom",I) :- abandon_action(G,A), value("freedom",I), goal(G,P,"a
 support("resolve_confront",P,"honor",I) :- other(P), value("honor",I), emotion("anger",P,J), positive(J).
 oppose("resolve_confront",P,"fear",I) :- other(P), emotion("fear",P,I).
 
-stage("await"), recv("world","view",F,H,X), need("food",OldH), need("rest",OldX), need("companionship",C), step(C,1,C2), need("recognition",R), step(R,1,R2)
-    -> stage("decay",0), body(F,H,X), need("food",H), need("rest",X), need("companionship",C2), need("recognition",R2).
+stage("await"), recv("world","view",F,H,X,C,K0,W0,L0,K1,W1,L1,K2,W2,L2), need("food",OldH), need("rest",OldX), need("companionship",C), step(C,1,C2), need("recognition",R), step(R,1,R2)
+    -> stage("decay",0), body(F,H,X), scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2), need("food",H), need("rest",X), need("companionship",C2), need("recognition",R2).
 
-stage("decay",N), ordered(N,P), next_index(N,J), emotion("anger",P,O0), step(O0,-1,D0), emotion("fear",P,O1), step(O1,-1,D1), emotion("gratitude",P,O2), step(O2,-1,D2), emotion("guilt",P,O3), step(O3,-1,D3), emotion("pride",P,O4), step(O4,-1,D4), emotion("joy",P,O5), step(O5,-1,D5), emotion("shame",P,O6), step(O6,-1,D6), emotion("hope",P,O7), step(O7,-1,D7), emotion("envy",P,O8), step(O8,-1,D8) -> stage("decay",J), emotion("anger",P,D0), emotion("fear",P,D1), emotion("gratitude",P,D2), emotion("guilt",P,D3), emotion("pride",P,D4), emotion("joy",P,D5), emotion("shame",P,D6), emotion("hope",P,D7), emotion("envy",P,D8).
+stage("decay",N), ordered(N,P), next_index(N,J), emotion("anger",P,O0), step(O0,-1,D0), emotion("fear",P,O1), step(O1,-1,D1), emotion("gratitude",P,O2), step(O2,-1,D2), emotion("guilt",P,O3), step(O3,-1,D3), emotion("pride",P,O4), step(O4,-1,D4), emotion("joy",P,O5), step(O5,-1,D5), emotion("shame",P,O6), step(O6,-1,D6), emotion("hope",P,O7), step(O7,-1,D7), emotion("envy",P,O8), step(O8,-1,D8), emotion("wrath",P,E0), step(E0,-1,E20), emotion("grief",P,E1), step(E1,0,E21), emotion("regret",P,E2), step(E2,-1,E22), emotion("doubt",P,E3), step(E3,-1,E23), emotion("hubris",P,E4), step(E4,-1,E24), emotion("despair",P,E5), step(E5,0,E25) -> stage("decay",J), emotion("anger",P,D0), emotion("fear",P,D1), emotion("gratitude",P,D2), emotion("guilt",P,D3), emotion("pride",P,D4), emotion("joy",P,D5), emotion("shame",P,D6), emotion("hope",P,D7), emotion("envy",P,D8), emotion("wrath",P,E20), emotion("grief",P,E21), emotion("regret",P,E22), emotion("doubt",P,E23), emotion("hubris",P,E24), emotion("despair",P,E25).
 stage("decay",3) -> stage("report",0).
 stage("report",N),
     ordered(N,P),
     recv("world","report",P,A,T,R),
     role(P,T,Role,S),
-    impact(Role,A,R,D0,D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17),
+    impact(Role,A,R,D0,D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17,D18,D19,D20,D21,D22,D23),
     last_event(P,OldA,OldT,OldR),
     emotion("anger",S,O0),
     step(O0,D0,V0),
@@ -416,7 +411,19 @@ stage("report",N),
     need("companionship",O16),
     step(O16,D16,V16),
     need("recognition",O17),
-    step(O17,D17,V17)
+    step(O17,D17,V17),
+    emotion("wrath",S,O18),
+    step(O18,D18,V18),
+    emotion("grief",S,O19),
+    step(O19,D19,V19),
+    emotion("regret",S,O20),
+    step(O20,D20,V20),
+    emotion("doubt",S,O21),
+    step(O21,D21,V21),
+    emotion("hubris",S,O22),
+    step(O22,D22,V22),
+    emotion("despair",S,O23),
+    step(O23,D23,V23)
     -> stage("resolve",N),
        event(P,A,T,R),
        last_event(P,A,T,R),
@@ -437,7 +444,13 @@ stage("report",N),
        memory("repair",S,V14),
        memory("achievement",S,V15),
        need("companionship",V16),
-       need("recognition",V17).
+       need("recognition",V17),
+       emotion("wrath",S,V18),
+       emotion("grief",S,V19),
+       emotion("regret",S,V20),
+       emotion("doubt",S,V21),
+       emotion("hubris",S,V22),
+       emotion("despair",S,V23).
 
 stage("resolve",N), event(P,A,T,R), role(P,T,Role,S), goal_result(Role,A,R,G), goal(G,T,Old), commitment(G,T,C), finish(Old,New)
     -> stage("value",N), event(P,A,T,R), goal(G,T,New), commitment(G,T,0).
@@ -462,6 +475,342 @@ stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), adopt_action
     -> stage("choose"), thought(J), choice(A,P), goal(G,P,"active"), commitment(G,P,3).
 stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), abandon_action(G,A), goal(G,P,"active"), commitment(G,P,I)
     -> stage("choose"), thought(J), choice(A,P), goal(G,P,"abandoned"), commitment(G,P,0).
-stage("choose"), thought(N), choice(Old,Target), body(F,H,X), legal(A,T)
+stage("choose"), thought(N), choice(Old,Target), body(F,H,X), scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2), legal(A,T)
     -> stage("await"), choice(A,T), send("world","act",A,T).
 
+
+table_impact("self","prepare","done",0,-1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0).
+table_no_goal_result("self","prepare","done").
+table_no_value_result("self","prepare","done").
+table_impact("self","prepare","full",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","prepare","full").
+table_no_value_result("self","prepare","full").
+table_impact("self","arm","done",0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0).
+table_no_goal_result("self","arm","done").
+table_no_value_result("self","arm","done").
+table_impact("self","arm","empty",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","arm","empty").
+table_no_value_result("self","arm","empty").
+table_impact("self","arm","full",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","arm","full").
+table_no_value_result("self","arm","full").
+table_impact("self","venture","victory",0,0,0,0,3,2,0,1,0,0,0,0,0,0,0,2,0,-2,0,0,0,0,2,0).
+table_no_goal_result("self","venture","victory").
+table_no_value_result("self","venture","victory").
+table_impact("self","venture","defeat",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","venture","defeat").
+table_no_value_result("self","venture","defeat").
+table_impact("self","duel","victory",-2,0,0,0,3,1,0,0,0,0,0,0,0,0,0,2,0,-3,-2,0,0,0,2,0).
+table_no_goal_result("self","duel","victory").
+table_value_result("self","duel","victory","glory",1).
+table_impact("self","duel","defeat",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","duel","defeat").
+table_no_value_result("self","duel","defeat").
+table_impact("self","raid","burned",-2,0,0,2,2,0,0,0,0,0,0,0,0,0,0,2,0,-2,-3,0,1,0,2,0).
+table_goal_result("self","raid","burned","revenge").
+table_value_result("self","raid","burned","mercy",-1).
+table_impact("self","raid","plundered",0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,1,0,-1,-2,0,0,0,1,0).
+table_goal_result("self","raid","plundered","revenge").
+table_value_result("self","raid","plundered","mercy",-1).
+table_impact("self","raid","defeat",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","raid","defeat").
+table_no_value_result("self","raid","defeat").
+table_impact("self","raid","empty",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","raid","empty").
+table_no_value_result("self","raid","empty").
+table_impact("self","claim","victory",0,0,0,0,3,3,0,2,0,0,0,0,0,0,0,3,0,-3,0,0,0,-2,3,0).
+table_goal_result("self","claim","victory","crown").
+table_value_result("self","claim","victory","glory",1).
+table_impact("self","claim","defeat",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","claim","defeat").
+table_no_value_result("self","claim","defeat").
+table_impact("self","claim","stale",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","claim","stale").
+table_no_value_result("self","claim","stale").
+table_impact("self","protect","done",0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,1,-2,0,0,0,0,0,0,0).
+table_no_goal_result("self","protect","done").
+table_value_result("self","protect","done","loyalty",1).
+table_impact("self","protect","empty",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","protect","empty").
+table_no_value_result("self","protect","empty").
+table_impact("self","protect","full",0,1,0,0,0,0,2,-1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,-2,0).
+table_no_goal_result("self","protect","full").
+table_no_value_result("self","protect","full").
+table_impact("received","prepare","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","prepare","done").
+table_no_value_result("received","prepare","done").
+table_impact("received","prepare","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","prepare","full").
+table_no_value_result("received","prepare","full").
+table_impact("received","arm","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","arm","done").
+table_no_value_result("received","arm","done").
+table_impact("received","arm","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","arm","empty").
+table_no_value_result("received","arm","empty").
+table_impact("received","arm","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","arm","full").
+table_no_value_result("received","arm","full").
+table_impact("received","venture","victory",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","venture","victory").
+table_no_value_result("received","venture","victory").
+table_impact("received","venture","defeat",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","venture","defeat").
+table_no_value_result("received","venture","defeat").
+table_impact("received","duel","victory",2,2,0,0,0,0,3,0,0,-1,0,0,0,2,0,0,0,0,2,0,1,0,0,0).
+table_no_goal_result("received","duel","victory").
+table_no_value_result("received","duel","victory").
+table_impact("received","duel","defeat",1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0).
+table_no_goal_result("received","duel","defeat").
+table_no_value_result("received","duel","defeat").
+table_impact("received","raid","burned",3,2,0,0,0,0,0,0,0,-3,-2,-3,0,3,0,0,0,0,3,3,0,0,0,2).
+table_no_goal_result("received","raid","burned").
+table_no_value_result("received","raid","burned").
+table_impact("received","raid","plundered",3,2,0,0,0,0,0,0,0,-2,0,-2,0,2,0,0,0,0,3,0,0,0,0,0).
+table_no_goal_result("received","raid","plundered").
+table_no_value_result("received","raid","plundered").
+table_impact("received","raid","defeat",1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0).
+table_no_goal_result("received","raid","defeat").
+table_no_value_result("received","raid","defeat").
+table_impact("received","raid","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","raid","empty").
+table_no_value_result("received","raid","empty").
+table_impact("received","claim","victory",3,0,0,0,0,0,3,0,3,-2,0,0,0,2,0,0,0,0,3,2,0,0,0,1).
+table_no_goal_result("received","claim","victory").
+table_no_value_result("received","claim","victory").
+table_impact("received","claim","defeat",1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0).
+table_no_goal_result("received","claim","defeat").
+table_no_value_result("received","claim","defeat").
+table_impact("received","claim","stale",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","claim","stale").
+table_no_value_result("received","claim","stale").
+table_impact("received","protect","done",0,-2,3,0,0,0,0,2,0,2,1,2,2,0,0,0,-2,0,0,0,0,0,0,-1).
+table_no_goal_result("received","protect","done").
+table_no_value_result("received","protect","done").
+table_impact("received","protect","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","protect","empty").
+table_no_value_result("received","protect","empty").
+table_impact("received","protect","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("received","protect","full").
+table_no_value_result("received","protect","full").
+table_impact("witness","prepare","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","prepare","done").
+table_no_value_result("witness","prepare","done").
+table_impact("witness","prepare","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","prepare","full").
+table_no_value_result("witness","prepare","full").
+table_impact("witness","arm","done",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","arm","done").
+table_no_value_result("witness","arm","done").
+table_impact("witness","arm","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","arm","empty").
+table_no_value_result("witness","arm","empty").
+table_impact("witness","arm","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","arm","full").
+table_no_value_result("witness","arm","full").
+table_impact("witness","venture","victory",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","venture","victory").
+table_no_value_result("witness","venture","victory").
+table_impact("witness","venture","defeat",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","venture","defeat").
+table_no_value_result("witness","venture","defeat").
+table_impact("witness","duel","victory",0,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","duel","victory").
+table_no_value_result("witness","duel","victory").
+table_impact("witness","duel","defeat",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","duel","defeat").
+table_no_value_result("witness","duel","defeat").
+table_impact("witness","raid","burned",0,2,0,0,0,0,0,0,1,-2,0,-2,0,1,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","raid","burned").
+table_no_value_result("witness","raid","burned").
+table_impact("witness","raid","plundered",0,1,0,0,0,0,0,0,1,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","raid","plundered").
+table_no_value_result("witness","raid","plundered").
+table_impact("witness","raid","defeat",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","raid","defeat").
+table_no_value_result("witness","raid","defeat").
+table_impact("witness","raid","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","raid","empty").
+table_no_value_result("witness","raid","empty").
+table_impact("witness","claim","victory",0,1,0,0,0,0,0,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","claim","victory").
+table_no_value_result("witness","claim","victory").
+table_impact("witness","claim","defeat",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","claim","defeat").
+table_no_value_result("witness","claim","defeat").
+table_impact("witness","claim","stale",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","claim","stale").
+table_no_value_result("witness","claim","stale").
+table_impact("witness","protect","done",0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","protect","done").
+table_no_value_result("witness","protect","done").
+table_impact("witness","protect","empty",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","protect","empty").
+table_no_value_result("witness","protect","empty").
+table_impact("witness","protect","full",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0).
+table_no_goal_result("witness","protect","full").
+table_no_value_result("witness","protect","full").
+table_beats(1,0).
+table_beats(2,0).
+table_beats(2,1).
+table_beats(3,0).
+table_beats(3,1).
+table_beats(3,2).
+table_beats(4,0).
+table_beats(4,1).
+table_beats(4,2).
+table_beats(4,3).
+table_beats(5,0).
+table_beats(5,1).
+table_beats(5,2).
+table_beats(5,3).
+table_beats(5,4).
+beats(V0,V1) :- table_beats(V0,V1).
+table_notbeats(0,0).
+table_notbeats(0,1).
+table_notbeats(0,2).
+table_notbeats(0,3).
+table_notbeats(0,4).
+table_notbeats(0,5).
+table_notbeats(1,1).
+table_notbeats(1,2).
+table_notbeats(1,3).
+table_notbeats(1,4).
+table_notbeats(1,5).
+table_notbeats(2,2).
+table_notbeats(2,3).
+table_notbeats(2,4).
+table_notbeats(2,5).
+table_notbeats(3,3).
+table_notbeats(3,4).
+table_notbeats(3,5).
+table_notbeats(4,4).
+table_notbeats(4,5).
+table_notbeats(5,5).
+notbeats(V0,V1) :- table_notbeats(V0,V1).
+table_urgent(0,0).
+table_urgent(1,1).
+table_urgent(2,2).
+table_urgent(3,4).
+table_urgent(4,7).
+table_urgent(5,10).
+urgent(V0,V1) :- table_urgent(V0,V1).
+table_poor(0).
+table_poor(1).
+poor(V0) :- table_poor(V0).
+table_ample(3).
+table_ample(4).
+table_ample(5).
+ample(V0) :- table_ample(V0).
+
+table_adopt_action("crown","scheme").
+table_abandon_action("crown","abandon_crown").
+table_adopt_action("revenge","resolve_revenge").
+table_abandon_action("revenge","abandon_revenge").
+ruler(C) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+estate_view("hero",K0,W0,L0) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+estate_view("mael",K1,W1,L1) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+estate_view("aino",K2,W2,L2) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+my_estate(P,K,W,L) :- me(P), estate_view(P,K,W,L).
+rival_estate(P,K,W,L) :- other(P), estate_view(P,K,W,L).
+vulnerable(P) :- rival_estate(P,K,W,"intact").
+vulnerable(P) :- rival_estate(P,K,W,"lost"), positive(W).
+advantage(P) :- my_estate(M,K,W,L), rival_estate(P,J,V,R), beats(K,J).
+disadvantage(P) :- my_estate(M,K,W,L), rival_estate(P,J,V,R), notbeats(K,J).
+legal("prepare",P) :- my_estate(P,K,W,L), room(K).
+legal("arm",P) :- my_estate(P,K,W,L), positive(W), room(K).
+legal("venture",P) :- my_estate(P,K,W,L), room(W).
+legal("duel",P) :- rival_estate(P,J,V,R).
+legal("raid",P) :- vulnerable(P).
+legal("claim",P) :- ruler(P), other(P).
+legal("protect",P) :- my_estate(M,K,W,L), positive(K), rival_estate(P,J,V,R), room(J).
+desire("crown",P,I) :- ruler(P), other(P), value("ambition",I), strong(I).
+desire("crown",P,I) :- ruler(P), other(P), emotion("envy",P,I), positive(I).
+desire("revenge",P,I) :- other(P), emotion("wrath",P,I), strong(I), vulnerable(P).
+plan("crown",P,"gather") :- goal("crown",P,"active"), ruler(P), disadvantage(P).
+plan("crown",P,"strike") :- goal("crown",P,"active"), ruler(P), advantage(P).
+plan("crown",P,"obsolete") :- goal("crown",P,"active"), ruler(Q), different(P,Q).
+plan("revenge",P,"gather") :- goal("revenge",P,"active"), disadvantage(P), vulnerable(P).
+plan("revenge",P,"strike") :- goal("revenge",P,"active"), advantage(P), vulnerable(P).
+plan("revenge",P,"obsolete") :- goal("revenge",P,"active"), rival_estate(P,K,0,"lost").
+gathering(P) :- plan(G,P,"gather").
+striking(G,P,I) :- plan(G,P,"strike"), commitment(G,P,I).
+support("prepare",M,"plan",4) :- me(M), gathering(P).
+support("arm",M,"plan",5) :- me(M), gathering(P).
+support("prepare",M,"security",I) :- my_estate(M,K,W,L), low(K), value("security",I).
+support("arm",M,"security",I) :- my_estate(M,K,W,L), low(K), value("security",I).
+support("venture",M,"ambition",I) :- my_estate(M,K,W,L), value("ambition",I), poor(W).
+support("venture",M,"fortune",4) :- my_estate(M,K,W,L), poor(W), strong(K).
+oppose("venture",M,"danger",4) :- my_estate(M,K,W,L), low(K).
+oppose("venture",M,"fatigue",I) :- me(M), need("rest",I).
+oppose("prepare",M,"fatigue",I) :- me(M), need("rest",I).
+support("scheme",P,"ambition",I) :- ruler(P), other(P), value("ambition",I).
+support("scheme",P,"envy",I) :- ruler(P), other(P), emotion("envy",P,I).
+support("claim",P,"ambition",I) :- ruler(P), other(P), value("ambition",I).
+support("claim",P,"envy",I) :- other(P), emotion("envy",P,I).
+support("claim",P,"hubris",I) :- other(P), emotion("hubris",P,I).
+support("claim",P,"commitment",I) :- striking("crown",P,I).
+support("claim",P,"opportunity",4) :- advantage(P).
+oppose("claim",P,"risk",6) :- disadvantage(P).
+oppose("claim",P,"doubt",I) :- other(P), emotion("doubt",P,I).
+oppose("claim",P,"fear",I) :- other(P), emotion("fear",P,I).
+oppose("claim",P,"fatigue",I) :- other(P), need("rest",I).
+support("duel",P,"glory",I) :- other(P), value("glory",I).
+support("duel",P,"wrath",I) :- other(P), emotion("wrath",P,I).
+support("duel",P,"opportunity",3) :- advantage(P).
+oppose("duel",P,"risk",5) :- disadvantage(P).
+oppose("duel",P,"fear",I) :- other(P), emotion("fear",P,I).
+oppose("duel",P,"mercy",I) :- other(P), value("mercy",I).
+oppose("duel",P,"fatigue",I) :- other(P), need("rest",I).
+support("raid",P,"wrath",I) :- other(P), emotion("wrath",P,I).
+support("raid",P,"anger",I) :- other(P), emotion("anger",P,I).
+support("raid",P,"greed",I) :- other(P), my_estate(M,K,W,L), poor(W), value("ambition",I).
+support("raid",P,"opportunity",3) :- advantage(P).
+support("raid",P,"commitment",I) :- striking("revenge",P,I).
+oppose("raid",P,"mercy",I) :- other(P), value("mercy",I).
+oppose("raid",P,"attachment",I) :- other(P), bond(P,"attachment",I).
+oppose("raid",P,"risk",6) :- disadvantage(P).
+oppose("raid",P,"regret",I) :- other(P), emotion("regret",P,I).
+support("resolve_revenge",P,"wrath",I) :- other(P), emotion("wrath",P,I).
+support("resolve_revenge",P,"justice",I) :- other(P), value("justice",I), emotion("wrath",P,J), strong(J).
+support("protect",P,"loyalty",I) :- other(P), value("loyalty",I), bond(P,"attachment",J), strong(J), rival_estate(P,K,W,L), low(K).
+support("protect",P,"attachment",I) :- other(P), bond(P,"attachment",I), strong(I), rival_estate(P,K,W,L), low(K).
+oppose("protect",P,"security",I) :- other(P), my_estate(M,K,W,L), low(K), value("security",I).
+support("abandon_crown",P,"obsolete",8) :- plan("crown",P,"obsolete").
+support("abandon_revenge",P,"obsolete",8) :- plan("revenge",P,"obsolete").
+support("abandon_crown",P,"doubt",I) :- other(P), emotion("doubt",P,I).
+support("abandon_revenge",P,"regret",I) :- other(P), emotion("regret",P,I).
+support("brood",P,"wrath",I) :- other(P), emotion("anger",P,I).
+support("brood",P,"injury",I) :- other(P), memory("injury",P,I).
+oppose("brood",P,"mercy",I) :- other(P), value("mercy",I).
+support("rationalize",P,"guilt",I) :- other(P), emotion("guilt",P,I).
+support("rationalize",P,"hubris",I) :- other(P), emotion("hubris",P,I).
+oppose("rationalize",P,"honor",I) :- other(P), value("honor",I).
+support("mourn",P,"grief",I) :- ordered(N,P), emotion("grief",P,I).
+support("mourn",P,"despair",I) :- ordered(N,P), emotion("despair",P,I).
+support("reconsider",P,"doubt",I) :- other(P), emotion("doubt",P,I).
+support("reconsider",P,"regret",I) :- other(P), emotion("regret",P,I).
+support("reconsider",P,"reflection",I) :- other(P), trait("reflective",I), emotion("hubris",P,J), strong(J).
+support("reflect",P,"regret",I) :- other(P), emotion("regret",P,I), emotion("guilt",P,J), positive(J).
+oppose(A,T,"habituation",3) :- me(P), last_event(P,A,T,R).
+distressed(P) :- last_event(Q,"raid",P,"burned"), other(P).
+distressed(P) :- last_event(Q,"claim",P,"victory"), other(P).
+distressed(P) :- last_event(P,A,T,"defeat"), other(P).
+distressed(P) :- last_event(Q,"insult",P,"done"), other(P).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), emotion("anger",P,I), positive(I), emotion("wrath",P,W), room(W), step(W,2,W2)
+    -> stage("choose"), thought(J), choice("brood",P), emotion("anger",P,I), emotion("wrath",P,W2).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), emotion("guilt",P,I), positive(I), step(I,-2,K), emotion("hubris",P,H), step(H,2,H2)
+    -> stage("choose"), thought(J), choice("rationalize",P), emotion("guilt",P,K), emotion("hubris",P,H2).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), ordered(O,P), emotion("grief",P,I), positive(I), step(I,-1,K), emotion("despair",P,D), step(D,-1,D2), emotion("hope",P,H), step(H,1,H2)
+    -> stage("choose"), thought(J), choice("mourn",P), emotion("grief",P,K), emotion("despair",P,D2), emotion("hope",P,H2).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), emotion("doubt",P,D), emotion("hubris",P,H), emotion("regret",P,R), step(D,-1,D2), step(H,-2,H2), step(R,-1,R2), unsettled(P)
+    -> stage("choose"), thought(J), choice("reconsider",P), emotion("doubt",P,D2), emotion("hubris",P,H2), emotion("regret",P,R2).
+unsettled(P) :- emotion("doubt",P,D), positive(D).
+unsettled(P) :- emotion("hubris",P,H), positive(H).
+unsettled(P) :- emotion("regret",P,R), positive(R).
+
+support("comfort",P,"mercy",I) :- distressed(P), value("mercy",I).
+support("comfort",P,"attachment",I) :- distressed(P), bond(P,"attachment",I).
+support("comfort",P,"companionship",I) :- distressed(P), need("companionship",I).
+support("praise",P,"admiration",I) :- other(P), last_event(P,A,T,"victory"), bond(P,"attachment",I).
+support("praise",P,"gratitude",I) :- other(P), emotion("gratitude",P,I).

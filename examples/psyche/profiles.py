@@ -6,15 +6,15 @@ from petrell import parse
 
 ROOT = Path(__file__).resolve().parent
 ACTORS = ("hero", "mael", "aino")
-EMOTIONS = ("anger","fear","gratitude","guilt","pride","joy","shame","hope","envy")
+EMOTIONS = ("anger","fear","gratitude","guilt","pride","joy","shame","hope","envy","wrath","grief","regret","doubt","hubris","despair")
 MEMORIES = ("kindness","injury","repair","achievement")
-GOALS = ("help", "amends", "confront")
+GOALS = ("help", "amends", "confront", "crown", "revenge")
 TRAITS = ("impulsive", "reflective", "cautious")
-VALUES = ("honor", "mercy", "loyalty", "glory", "freedom", "justice")
+VALUES = ("honor", "mercy", "loyalty", "glory", "freedom", "justice", "ambition", "security")
 PROFILES = {
-    "hero": ((3, 4, 2), (5, 4, 4, 4, 4, 4)),
-    "mael": ((5, 1, 1), (5, 1, 2, 5, 3, 4)),
-    "aino": ((1, 5, 4), (3, 5, 5, 1, 3, 4)),
+    "hero": ((3, 4, 2), (5, 4, 4, 4, 4, 4, 5, 3)),
+    "mael": ((5, 1, 1), (5, 1, 2, 5, 3, 4, 5, 2)),
+    "aino": ((1, 5, 4), (3, 5, 5, 1, 3, 4, 2, 5)),
 }
 
 

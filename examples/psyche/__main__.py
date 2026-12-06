@@ -11,8 +11,8 @@ from .scenario import load_game, round_once, seeded_world, public_actions
 
 PRIVATE = frozenset(("identity", "trait", "value", "need", "emotion", "bond",
                      "credence", "memory", "goal", "commitment", "last_event",
-                     "body", "choice", "thought"))
-VIEWS = frozenset(("belief", "desire", "support", "oppose", "legal"))
+                     "body", "choice", "thought", "scene"))
+VIEWS = frozenset(("belief", "desire", "support", "oppose", "legal", "plan", "estate_view", "ruler"))
 
 
 def public_state(game):
@@ -20,15 +20,44 @@ def public_state(game):
     return Counter(Atom("last", row) for row in public_actions(game))
 
 
-def display_turn(game, session, turn, previous, write=print):
+def decision_record(game, name, state, transition, index):
+    """Trace a chosen option using only its pre-choice local snapshot."""
+    action, target = decision_key(transition)
+    view = game.network.derived_at(name, state)
+    bucket = reasons(view)[action, target]
+    rows = [Atom("decision", (name, index, action, target))]
+    rows.extend(Atom("reason", (name, index, kind, reason, intensity))
+                for (kind, reason), intensity in sorted(bucket.items()) if intensity)
+    if index == 1:
+        rows.extend(Atom("feeling", (name, *a.args))
+                    for a in state if a.name == "emotion" and a.args[-1] >= 2)
+        rows.extend(Atom("intention", (name, *a.args))
+                    for a in state if a.name == "commitment" and a.args[-1] > 0)
+    rows.extend(Atom("plan_view", (name, index, *a.args))
+                for a in view if a.name == "plan")
+    return rows
+
+
+def display_turn(game, session, turn, previous, write=print, *, minds=(), trace=()):
     """Narrate every completed turn, even when no human selects actions."""
     current = public_state(game)
     write(f"\nTurn {turn}")
     if session is not None:
-        frame = make_frame("hall", game.network.epoch, "round",
-                           current, previous=previous)
+        frame = make_frame("hall_minds" if minds else "hall",
+                           game.network.epoch, "round", current + Counter(trace),
+                           previous=previous)
         session.display(frame, write)
     else:
+        if minds:
+            for atom in trace:
+                if atom.name == "decision":
+                    p, i, a, t = atom.args
+                    write(f"  {p} decides {a} {t}")
+                elif atom.name == "reason":
+                    p, i, k, r, v = atom.args
+                    write(f"    {k} {r}: {v}")
+                else:
+                    write("    " + str(atom.args))
         for p, action, target, result in public_actions(game):
             write(f"{p}: {action} {target} — {result}")
     return current
@@ -39,10 +68,14 @@ def main():
     parser.add_argument("--human", choices=(*ACTORS, "none"), default="hero")
     parser.add_argument("--turns", type=int, default=20)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--minds", choices=(*ACTORS, "all"),
+                        help="include selected private decisions and motives in autonomous narration")
     add_arguments(parser)
     args = parser.parse_args()
     if args.turns < 0:
         parser.error("negative turn count")
+    if args.minds and args.human != "none":
+        parser.error("--minds requires --human none")
     if args.spectator:
         parser.error("psyche does not expose NPC private state")
     game = load_game()
@@ -50,12 +83,20 @@ def main():
     world = seeded_world(args.seed)
 
     with configured_session(args, parser, ROOT) as session:
+        trace = []
+        counts = Counter()
+        minds = ACTORS if args.minds == "all" else (args.minds,) if args.minds else ()
+
         def select(name, state, options):
             forced = compulsory(options)
             if forced is not None:
                 return forced
             if name != args.human:
-                return npc(name, state, options)
+                chosen = npc(name, state, options)
+                if name in minds:
+                    counts[name] += 1
+                    trace.extend(decision_record(game, name, state, chosen, counts[name]))
+                return chosen
             view = game.network.derived_at(name, state)
             why = reasons(view)
             if session:
@@ -86,8 +127,11 @@ def main():
         previous = public_state(game)
         try:
             for n in range(args.turns):
+                trace.clear()
+                counts.clear()
                 round_once(game, select, world)
-                previous = display_turn(game, session, n + 1, previous)
+                previous = display_turn(game, session, n + 1, previous,
+                                        minds=minds, trace=trace)
         except (KeyboardInterrupt, EOFError):
             return
 

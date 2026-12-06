@@ -77,7 +77,7 @@ observing() :- stage("observe").
 body_view(P,F,H,X) :- body(P,F,H,X).
 public_last(P,A,T,R) :- last(P,A,T,R).
 different(P,Q) :- distinct(P,Q).
-observing(), observe(P), body_view(P,F,H,X), public_last("hero",A0,T0,R0), public_last("mael",A1,T1,R1), public_last("aino",A2,T2,R2) -> observed(P), send(P,"view",F,H,X), send(P,"report","hero",A0,T0,R0), send(P,"report","mael",A1,T1,R1), send(P,"report","aino",A2,T2,R2).
+observing(), observe(P), body_view(P,F,H,X), public_last("hero",A0,T0,R0), public_last("mael",A1,T1,R1), public_last("aino",A2,T2,R2), ruler(C), estate_view("hero",K0,W0,L0), estate_view("mael",K1,W1,L1), estate_view("aino",K2,W2,L2) -> observed(P), send(P,"view",F,H,X,C,K0,W0,L0,K1,W1,L1,K2,W2,L2), send(P,"report","hero",A0,T0,R0), send(P,"report","mael",A1,T1,R1), send(P,"report","aino",A2,T2,R2).
 stage("observe"), observed("hero"), observed("mael"), observed("aino") -> stage("act"), ready("hero"), ready("mael"), ready("aino").
 stage("act"), done("hero"), done("mael"), done("aino") -> stage("observe"), observe("hero"), observe("mael"), observe("aino").
 acting(), ready(P), recv(P,"act","wait",P), last(P,OldA,OldT,OldR), body(P,F,H,X), step(H,1,H2) -> done(P), last(P,"wait",P,"done"), body(P,F,H2,X).
@@ -94,3 +94,78 @@ acting(), ready(P), recv(P,"act","apologize",Q), last(P,OldA,OldT,OldR), body(P,
 acting(), ready(P), recv(P,"act","praise",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), step(H,1,H2) -> done(P), last(P,"praise",Q,"done"), body(P,F,H2,X).
 acting(), ready(P), recv(P,"act","comfort",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), step(H,1,H2) -> done(P), last(P,"comfort",Q,"done"), body(P,F,H2,X).
 acting(), ready(P), recv(P,"act","challenge",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), body(Q,G,J,Y), step(H,1,H2), step(X,2,X2), step(Y,1,Y2) -> done(P), last(P,"challenge",Q,"done"), body(P,F,H2,X2), body(Q,G,J,Y2).
+
+estate("hero",2,1,"intact").
+estate("mael",3,2,"intact").
+estate("aino",1,3,"intact").
+crown("mael").
+table_beats(1,0).
+table_beats(2,0).
+table_beats(2,1).
+table_beats(3,0).
+table_beats(3,1).
+table_beats(3,2).
+table_beats(4,0).
+table_beats(4,1).
+table_beats(4,2).
+table_beats(4,3).
+table_beats(5,0).
+table_beats(5,1).
+table_beats(5,2).
+table_beats(5,3).
+table_beats(5,4).
+beats(V0,V1) :- table_beats(V0,V1).
+table_notbeats(0,0).
+table_notbeats(0,1).
+table_notbeats(0,2).
+table_notbeats(0,3).
+table_notbeats(0,4).
+table_notbeats(0,5).
+table_notbeats(1,1).
+table_notbeats(1,2).
+table_notbeats(1,3).
+table_notbeats(1,4).
+table_notbeats(1,5).
+table_notbeats(2,2).
+table_notbeats(2,3).
+table_notbeats(2,4).
+table_notbeats(2,5).
+table_notbeats(3,3).
+table_notbeats(3,4).
+table_notbeats(3,5).
+table_notbeats(4,4).
+table_notbeats(4,5).
+table_notbeats(5,5).
+notbeats(V0,V1) :- table_notbeats(V0,V1).
+table_rich(2).
+table_rich(3).
+table_rich(4).
+table_rich(5).
+rich(V0) :- table_rich(V0).
+table_lowpower(0).
+table_lowpower(1).
+lowpower(V0) :- table_lowpower(V0).
+estate_view(P,K,W,L) :- estate(P,K,W,L).
+ruler(P) :- crown(P).
+vulnerable(P) :- estate_view(P,K,W,"intact").
+vulnerable(P) :- estate_view(P,K,W,"lost"), positive(W).
+exhausted_estate(P) :- estate_view(P,K,0,"lost").
+acting(), ready(P), recv(P,"act","prepare",P), last(P,OldA,OldT,OldR), body(P,F,H,X), estate(P,K,W,L), room(K), step(K,1,K2), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"prepare",P,"done"), body(P,F,H2,X2), estate(P,K2,W,L).
+acting(), ready(P), recv(P,"act","prepare",P), last(P,OldA,OldT,OldR), body(P,F,H,X), estate_view(P,5,W,L), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"prepare",P,"full"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","arm",P), last(P,OldA,OldT,OldR), body(P,F,H,X), estate(P,K,W,L), positive(W), room(K), step(W,-1,W2), step(K,2,K2), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"arm",P,"done"), body(P,F,H2,X2), estate(P,K2,W2,L).
+acting(), ready(P), recv(P,"act","arm",P), last(P,OldA,OldT,OldR), body(P,F,H,X), estate_view(P,K,0,L), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"arm",P,"empty"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","arm",P), last(P,OldA,OldT,OldR), body(P,F,H,X), estate_view(P,5,W,L), positive(W), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"arm",P,"full"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","venture",P), last(P,OldA,OldT,OldR), body(P,F,H,X), estate(P,K,W,L), rich(K), step(K,-1,K2), step(W,2,W2), step(H,1,H2), step(X,2,X2) -> done(P), last(P,"venture",P,"victory"), body(P,F,H2,X2), estate(P,K2,W2,L).
+acting(), ready(P), recv(P,"act","venture",P), last(P,OldA,OldT,OldR), body(P,F,H,X), estate(P,K,W,L), lowpower(K), step(K,-1,K2), step(H,1,H2), step(X,2,X2) -> done(P), last(P,"venture",P,"defeat"), body(P,F,H2,X2), estate(P,K2,W,L).
+acting(), ready(P), recv(P,"act","duel",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), estate(P,K,W,L), estate(Q,J,V,M), beats(K,J), step(K,-1,K2), step(J,-1,J2), step(H,1,H2), step(X,2,X2) -> done(P), last(P,"duel",Q,"victory"), body(P,F,H2,X2), estate(P,K2,W,L), estate(Q,J2,V,M).
+acting(), ready(P), recv(P,"act","duel",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), estate(P,K,W,L), estate_view(Q,J,V,M), notbeats(K,J), step(K,-1,K2), step(H,1,H2), step(X,2,X2) -> done(P), last(P,"duel",Q,"defeat"), body(P,F,H2,X2), estate(P,K2,W,L).
+acting(), ready(P), recv(P,"act","raid",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), estate(P,K,W,L), estate(Q,J,V,"intact"), beats(K,J), step(K,-1,K2), step(J,-1,J2), step(H,1,H2), step(X,2,X2), step(W,2,W2), step(V,-2,V2) -> done(P), last(P,"raid",Q,"burned"), body(P,F,H2,X2), estate(P,K2,W2,L), estate(Q,J2,V2,"lost").
+acting(), ready(P), recv(P,"act","raid",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), estate(P,K,W,L), estate(Q,J,V,"lost"), beats(K,J), step(K,-1,K2), step(J,-1,J2), step(H,1,H2), step(X,2,X2), positive(V), step(W,2,W2), step(V,-2,V2) -> done(P), last(P,"raid",Q,"plundered"), body(P,F,H2,X2), estate(P,K2,W2,L), estate(Q,J2,V2,"lost").
+acting(), ready(P), recv(P,"act","raid",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), vulnerable(Q), different(P,Q), estate(P,K,W,L), estate_view(Q,J,V,M), notbeats(K,J), step(K,-1,K2), step(H,1,H2), step(X,2,X2) -> done(P), last(P,"raid",Q,"defeat"), body(P,F,H2,X2), estate(P,K2,W,L).
+acting(), ready(P), recv(P,"act","raid",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), exhausted_estate(Q), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"raid",Q,"empty"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","claim",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), crown(Q), different(P,Q), estate(P,K,W,L), estate(Q,J,V,M), beats(K,J), step(K,-1,K2), step(J,-1,J2), step(H,1,H2), step(X,2,X2) -> done(P), last(P,"claim",Q,"victory"), body(P,F,H2,X2), estate(P,K2,W,L), estate(Q,J2,V,M), crown(P).
+acting(), ready(P), recv(P,"act","claim",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), ruler(Q), different(P,Q), estate(P,K,W,L), estate_view(Q,J,V,M), notbeats(K,J), step(K,-1,K2), step(H,1,H2), step(X,2,X2) -> done(P), last(P,"claim",Q,"defeat"), body(P,F,H2,X2), estate(P,K2,W,L).
+acting(), ready(P), recv(P,"act","claim",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), ruler(C), different(C,Q), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"claim",Q,"stale"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","protect",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), estate(P,K,W,L), estate(Q,J,V,M), positive(K), room(J), step(K,-1,K2), step(J,1,J2), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"protect",Q,"done"), body(P,F,H2,X2), estate(P,K2,W,L), estate(Q,J2,V,M).
+acting(), ready(P), recv(P,"act","protect",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), estate_view(P,0,W,L), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"protect",Q,"empty"), body(P,F,H2,X2).
+acting(), ready(P), recv(P,"act","protect",Q), last(P,OldA,OldT,OldR), body(P,F,H,X), different(P,Q), estate_view(P,K,W,L), positive(K), estate_view(Q,5,V,M), step(H,1,H2), step(X,1,X2) -> done(P), last(P,"protect",Q,"full"), body(P,F,H2,X2).
