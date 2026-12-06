@@ -1,0 +1,5 @@
+Two adventurers explore a ruined observatory. A lens and battery must be installed
+before a player with the archive code can unlock the vault. Views contain the
+player's own location, carried item, knowledge and last reported result. A request
+may fail due to a rival's action. Only a reported winner has claimed the relic.
+Do not disclose any undiscovered code or location of a rival from your imagination.

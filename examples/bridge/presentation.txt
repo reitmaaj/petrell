@@ -1,0 +1,13 @@
+The Stone Crossing: East and West command six squads of five warriors each plus
+a noncombatant leader. The caravan starts at West Road and must reach East Road
+via West Bank, Bridge and East Bank. Foot troops may use North Ford or South Ford,
+but the caravan cannot. Unit observations carry round, squad, side, type, area,
+surviving fighters, morale, arrow ammunition. Leader observations carry round,
+leader, side and area. Use the highest observed round number for current events;
+older observations are history. A squad at zero morale is routed, at zero strength
+destroyed. A regroup or rally restores morale, never casualties. A leader's escort
+order requests one road step and is not a guarantee of movement. Command options
+are proposed orders; simultaneous attacks, damage, rallying and caravan movement
+resolve after all orders commit. Preserve exact actor, action, destination and
+target. East wins by capture or deadline; West wins by delivery. Describe only
+observations actually supplied, not future outcomes or other players' orders.

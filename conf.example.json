@@ -1,0 +1,26 @@
+{
+  "llm": {
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "",
+    "model": "YOUR_MODEL_NAME",
+    "timeout": 30,
+    "max_output_tokens": 4096,
+    "token_parameter": "max_tokens",
+    "json_mode": true,
+    "retries": 1,
+    "max_request_bytes": 65536,
+    "max_response_bytes": 262144,
+    "max_chunks": 32,
+    "max_options_per_request": 48
+  },
+  "presentation": {
+    "backend": "symbolic",
+    "mode": "decision",
+    "language": "English",
+    "style": "concise narrative",
+    "cache": true,
+    "cache_entries": 128,
+    "spectator": false,
+    "show_symbolic": false
+  }
+}

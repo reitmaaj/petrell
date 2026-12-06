@@ -230,6 +230,16 @@ The initial world phase runs before the first player turn. Semantic simultaneity
 does not require threads: the hot-seat UI collects choices sequentially, but
 earlier choices cannot affect later brains' local options within the round.
 
+## Natural-language presentation
+
+    python -m pip install -r requirements-llm.txt
+    python -m petrell --presentation llm
+
+The optional HTTPX presenter translates player-local states and legal menus
+using an OpenAI-compatible model. Configure via environment variables or
+conf.json; see [configuration, presentation modes and tests](docs/presentation.md).
+The default remains symbolic and dependency-free.
+
 ## Benchmarks
 
     python -m benchmarks --repeat 3

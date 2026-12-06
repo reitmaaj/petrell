@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from random import Random
+from petrell.presentation.session import add_arguments, configured_session
 from .scenario import ACTORS, PLAYERS, ROOT, load_game, world_source, brain_source
 
 
@@ -60,20 +61,36 @@ def read_replay(path):
     return rounds
 
 
-def play(game, *, replay=None, seed=0, read=input, write=print, on_round=None):
+def play(game, *, replay=None, seed=0, read=input, write=print, on_round=None, presentation=None):
     """Select legal named transitions; no rules are implemented here."""
+    if presentation is not None:
+        presentation.attach(game)
+    try:
+        return _play(game, replay=replay, seed=seed, read=read, write=write,
+                     on_round=on_round, presentation=presentation)
+    finally:
+        if presentation is not None:
+            presentation.detach()
+
+
+def _play(game, *, replay, seed, read, write, on_round, presentation):
     rng = Random(seed)
     game.world_phase(100, rng.choice)
+    if presentation is not None:
+        presentation.committed(game, write)
     rnd = 0
     try:
         while any(game.options(p) for p in game.players):
             if battlefield(game)[3] is not None:
                 game.round(lambda p, s, opts: opts[0], select_world=rng.choice)
+                if presentation is not None:
+                    presentation.committed(game, write)
                 break
             if replay is not None and rnd >= len(replay):
                 raise ValueError('replay ended before victory')
             write(f'\nROUND {rnd+1}')
-            show(game, write)
+            if presentation is None or presentation.config.show_symbolic:
+                show(game, write)
             orders = replay[rnd] if replay is not None else None
             chosen = {}
 
@@ -81,17 +98,26 @@ def play(game, *, replay=None, seed=0, read=input, write=print, on_round=None):
                 menus = order_menus(options)
                 actor = min(menus)
                 menu = menus[actor]
+                frame = None
+                if presentation is not None:
+                    write(f'{player.upper()} / {actor}')
+                    frame = presentation.menu(game, player, state, tuple(menu.values()), write, indent='  ')
+                    write('s. show exact symbolic representation')
                 if orders is not None:
                     choice = tuple(orders.get(actor, ('wait', 'self')))
                     if choice not in menu:
                         raise ValueError(f'round {rnd+1}: illegal order {actor} {choice}; legal: {tuple(menu)}')
                 else:
                     items = list(menu)
-                    write(f'{player.upper()} / {actor}')
-                    for i, (action, target) in enumerate(items, 1):
-                        write(f'  {i}. {action} {target}')
+                    if presentation is None:
+                        write(f'{player.upper()} / {actor}')
+                        for i, (action, target) in enumerate(items, 1):
+                            write(f'  {i}. {action} {target}')
                     while True:
                         value = read('Order (q quits)> ').strip()
+                        if value == 's' and frame is not None:
+                            presentation.exact(frame, write)
+                            continue
                         if value in ('q', 'quit'):
                             raise Quit
                         try:
@@ -113,6 +139,8 @@ def play(game, *, replay=None, seed=0, read=input, write=print, on_round=None):
             if set(chosen) != set(ACTORS):
                 raise RuntimeError('incomplete command round')
             rnd += 1
+            if presentation is not None:
+                presentation.committed(game, write)
             if on_round is not None:
                 on_round(rnd, game, chosen)
         if replay is not None and rnd != len(replay):
@@ -121,7 +149,12 @@ def play(game, *, replay=None, seed=0, read=input, write=print, on_round=None):
         write('Stopped; incomplete command rounds are not committed.')
         return rnd
     write(f'\nAFTER {rnd} ROUNDS')
-    show(game, write)
+    if presentation is None or presentation.config.show_symbolic:
+        show(game, write)
+    else:
+        result = battlefield(game)[3]
+        if result:
+            write(f'Winner: {result[0]} ({result[1]})')
     return rnd
 
 
@@ -130,6 +163,7 @@ def main():
     parser.add_argument('--replay', nargs='?', const='delivery', choices=('delivery', 'capture'))
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--export', type=Path, help='write complete standalone PMR documents to this directory')
+    add_arguments(parser)
     args = parser.parse_args()
     if args.export is not None:
         args.export.mkdir(parents=True, exist_ok=True)
@@ -137,7 +171,8 @@ def main():
         (args.export / 'brain.pmr').write_text(brain_source(), encoding='utf-8')
         return
     replay = read_replay(ROOT / (args.replay + '.json')) if args.replay else None
-    play(load_game(), replay=replay, seed=args.seed)
+    with configured_session(args, parser, ROOT) as presentation:
+        play(load_game(), replay=replay, seed=args.seed, presentation=presentation)
 
 
 if __name__ == '__main__':

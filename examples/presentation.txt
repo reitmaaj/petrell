@@ -1,0 +1,4 @@
+A small adventure about rival treasure hunters. A ready token permits an action;
+recv is an observation received from another component, send is a proposed request.
+A passed token means the player deliberately declined to act. Never describe a
+request to take treasure as success until the corresponding observation arrives.

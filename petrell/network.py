@@ -61,6 +61,16 @@ class Component:
     policy: Policy = Policy()
 
 
+@dataclass(frozen=True)
+class WaveEvent:
+    """Immutable local wave published only when its enclosing barrier commits."""
+    component: str
+    epoch: int
+    before: tuple
+    after: tuple
+    transitions: tuple
+
+
 class Network:
     """All committed states advance together at a communication barrier.
 
@@ -93,6 +103,31 @@ class Network:
                             for n, c in self._components.items()}
         self._phase = None
         self.epoch = 0
+        self._trace_names = frozenset()
+        self._committed_trace = []
+
+    def configure_trace(self, components=()):
+        """Opt into local-wave capture for selected components; discard old events."""
+        names = frozenset(components)
+        if names - set(self.names):
+            raise ValueError('invalid trace component')
+        if self._phase is not None:
+            if names or self._phase._busy:
+                raise ValueError('cannot enable trace during an open phase')
+            # Stopping an observer must not retain an unpublished trace.
+            self._phase._trace.clear()
+        self._trace_names = names
+        self._committed_trace.clear()
+
+    def drain_trace(self):
+        """Take committed events only. An open phase remains private."""
+        events = tuple(self._committed_trace)
+        self._committed_trace.clear()
+        return events
+
+    def derived_at(self, name, state):
+        """Evaluate a caller-owned local snapshot, including staged selector state."""
+        return self._evaluators[name].evaluate(state).derived
 
     def state(self, name):
         return self._states[name].copy()
@@ -157,6 +192,7 @@ class Phase:
         self._states = {n: network._states[n] for n in active}
         self._outbox = {}
         self._busy = False
+        self._trace = []
 
     def _check(self):
         if self._network._phase is not self or self._busy:
@@ -196,7 +232,11 @@ class Phase:
                 enabled = set(options)
                 if any(t not in enabled for t in batch):
                     raise ValueError('not an enabled local transition')
+                before = state
                 state, outgoing = self._network._rewrite(name, state, batch)
+                if name in self._network._trace_names:
+                    self._trace.append(WaveEvent(name, self._network.epoch + 1,
+                                                 tuple(before.items()), tuple(state.items()), batch))
                 self._states[name] = state
                 for dest, inbox in outgoing.items():
                     self._outbox.setdefault(dest, Counter()).update(inbox)
@@ -216,6 +256,7 @@ class Phase:
             states[dest].update(inbox)
         net._states = states
         net.epoch += 1
+        net._committed_trace.extend(self._trace)
         net._phase = None
 
     def abort(self):

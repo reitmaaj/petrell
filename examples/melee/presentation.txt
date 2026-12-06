@@ -1,0 +1,7 @@
+Banner of the Hill: eight rival adventurers compete for a ruined hilltop tower.
+A turn observation contains round, player, class, area, HP and remaining class
+ability charges. Status observations are public and tagged by round; use the
+latest for current conditions. Zero HP means downed. Wait spends a physical turn.
+Attacks are intentions; damage resolves simultaneously, then healing, then flag
+claims. Raising the flag requires a living uncontested occupant of the tower.
+Use concise tactical descriptions; preserve exact targets and destinations.
