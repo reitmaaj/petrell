@@ -7,6 +7,7 @@ from .policy import Policy
 from .provenance import Provenance
 from .threads import Threads
 from .scheduling import Scheduler
+from .participation import compile_participation
 from petrell import Atom, parse
 from petrell.evaluator import Evaluator
 
@@ -51,11 +52,11 @@ def source():
     for p, (side, prowess, value) in CAST.items():
         lines += [fact("person", p), fact("side", p, side),
                   fact("prowess", p, prowess), fact("value", p, value),
-                  fact("life", p, "alive")]
+                  fact("life", p, "alive"), fact("available", p)]
         if prowess >= 5:
             lines += [fact("warrior", p), fact("service", p, "active")]
     for g in GODS:
-        lines += [fact("god", g)]
+        lines += [fact("god", g), fact("available", g)]
     for p in CAST:
         lines += [fact("withdrawal_available", p), fact("games_available", p)]
     for p,c in (("chryses","chryseis"), ("priam","hector"), ("hector","andromache"), ("andromache","hector"), ("hecuba","hector")):
@@ -92,7 +93,7 @@ def source():
     return "\n".join(lines)
 
 def load_game():
-    doc = parse(source())
+    doc = parse(compile_participation(source()))
     return Counter(doc.facts), Evaluator(doc.rules, doc.clauses)
 
 def decision(transition):
