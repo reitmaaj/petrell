@@ -64,6 +64,9 @@ def source():
             if p != q:
                 lines += [fact("distinct", p, q)]
     for a in range(13):
+        for b in range(13):
+            if a != b:
+                lines += [fact("unequal_level", a, b)]
         for delta in (-2, -1, 1, 2):
             lines += [fact("shift", a, delta, max(0, min(12, a + delta)))]
     for p, (side, strength, _) in CAST.items():
