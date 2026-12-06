@@ -332,7 +332,7 @@ support("eat",P,"hunger",U) :- me(P), need("food",I), urgent(I,U).
 support("forage",P,"provision",U) :- me(P), need("food",I), urgent(I,U), body_view(F,H,X), poor(F).
 support("forage",P,"scarcity",3) :- me(P), body_view(0,H,X).
 oppose("forage",P,"fatigue",I) :- me(P), need("rest",I).
-support("share",P,"mercy",I) :- distressed(P), value("mercy",I).
+support("share",P,"mercy",I) :- other(P), value("mercy",I).
 support("share",P,"attachment",I) :- distressed(P), bond(P,"attachment",I).
 oppose("share",P,"hunger",I) :- other(P), need("food",I).
 oppose("share",P,"distrust",I) :- other(P), belief("trustworthy",P,"no",I).
@@ -365,8 +365,8 @@ support(A,P,"freedom",I) :- abandon_action(G,A), value("freedom",I), goal(G,P,"a
 support("resolve_confront",P,"honor",I) :- other(P), value("honor",I), emotion("anger",P,J), positive(J).
 oppose("resolve_confront",P,"fear",I) :- other(P), emotion("fear",P,I).
 
-stage("await"), recv("world","view",F,H,X,C,K0,W0,L0,K1,W1,L1,K2,W2,L2), need("food",OldH), need("rest",OldX), need("companionship",C), step(C,1,C2), need("recognition",R), step(R,1,R2)
-    -> stage("decay",0), body(F,H,X), scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2), need("food",H), need("rest",X), need("companionship",C2), need("recognition",R2).
+stage("await"), recv("world","view",F,H,X,Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2), need("food",OldH), need("rest",OldX), need("companionship",C), step(C,1,C2), need("recognition",R), step(R,1,R2)
+    -> stage("decay",0), body(F,H,X), scene(Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2), need("food",H), need("rest",X), need("companionship",C2), need("recognition",R2).
 
 stage("decay",N), ordered(N,P), next_index(N,J), emotion("anger",P,O0), step(O0,-1,D0), emotion("fear",P,O1), step(O1,-1,D1), emotion("gratitude",P,O2), step(O2,-1,D2), emotion("guilt",P,O3), step(O3,-1,D3), emotion("pride",P,O4), step(O4,-1,D4), emotion("joy",P,O5), step(O5,-1,D5), emotion("shame",P,O6), step(O6,-1,D6), emotion("hope",P,O7), step(O7,-1,D7), emotion("envy",P,O8), step(O8,-1,D8), emotion("wrath",P,E0), step(E0,-1,E20), emotion("grief",P,E1), step(E1,0,E21), emotion("regret",P,E2), step(E2,-1,E22), emotion("doubt",P,E3), step(E3,-1,E23), emotion("hubris",P,E4), step(E4,-1,E24), emotion("despair",P,E5), step(E5,0,E25) -> stage("decay",J), emotion("anger",P,D0), emotion("fear",P,D1), emotion("gratitude",P,D2), emotion("guilt",P,D3), emotion("pride",P,D4), emotion("joy",P,D5), emotion("shame",P,D6), emotion("hope",P,D7), emotion("envy",P,D8), emotion("wrath",P,E20), emotion("grief",P,E21), emotion("regret",P,E22), emotion("doubt",P,E23), emotion("hubris",P,E24), emotion("despair",P,E25).
 stage("decay",3) -> stage("report",0).
@@ -475,7 +475,7 @@ stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), adopt_action
     -> stage("choose"), thought(J), choice(A,P), goal(G,P,"active"), commitment(G,P,3).
 stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), abandon_action(G,A), goal(G,P,"active"), commitment(G,P,I)
     -> stage("choose"), thought(J), choice(A,P), goal(G,P,"abandoned"), commitment(G,P,0).
-stage("choose"), thought(N), choice(Old,Target), body(F,H,X), scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2), legal(A,T)
+stage("choose"), thought(N), choice(Old,Target), body(F,H,X), scene(Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2), legal(A,T)
     -> stage("await"), choice(A,T), send("world","act",A,T).
 
 
@@ -707,10 +707,10 @@ table_adopt_action("crown","scheme").
 table_abandon_action("crown","abandon_crown").
 table_adopt_action("revenge","resolve_revenge").
 table_abandon_action("revenge","abandon_revenge").
-ruler(C) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
-estate_view("hero",K0,W0,L0) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
-estate_view("mael",K1,W1,L1) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
-estate_view("aino",K2,W2,L2) :- scene(C,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+ruler(Crown) :- scene(Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+estate_view("hero",K0,W0,L0) :- scene(Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+estate_view("mael",K1,W1,L1) :- scene(Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2).
+estate_view("aino",K2,W2,L2) :- scene(Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2).
 my_estate(P,K,W,L) :- me(P), estate_view(P,K,W,L).
 rival_estate(P,K,W,L) :- other(P), estate_view(P,K,W,L).
 vulnerable(P) :- rival_estate(P,K,W,"intact").

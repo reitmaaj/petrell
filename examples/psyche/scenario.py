@@ -32,9 +32,19 @@ def verify_boundary(game):
 def round_once(game, select, world_select=None):
     if world_select is None:
         world_select = lambda options: options[0]
-    game.round(select, world_budget=WORLD_BUDGET,
+    sent = set()
+    def checked(name, state, options):
+        chosen = select(name, state, options)
+        if chosen is not None and any(a.name == "send" for a in chosen.rhs):
+            if name in sent:
+                raise RuntimeError("duplicate outward decision: " + name)
+            sent.add(name)
+        return chosen
+    game.round(checked, world_budget=WORLD_BUDGET,
                select_world=world_select, brain_budget=BRAIN_BUDGET)
     verify_boundary(game)
+    if sent != set(ACTORS):
+        raise RuntimeError("missing outward decision")
 
 
 def scripted(game, scripts, seed=0):
