@@ -34,7 +34,7 @@ priority(Q,"refuse",P,9) :- request(P,Q,C), value(Q,"authority").
 priority(Q,"return",P,13) :- request(P,Q,C), plague("active").
 priority(G,"punish",Q,14) :- refused(P,Q,C), patron(G,P), plague("none").
 priority(Q,"seize",P,12) :- prize_claim(Q), ownership(C,P), compensation_due(Q), warrior(P).
-priority(P,"withdraw",Q,15) :- grievance(P,Q), value(P,"honour"), active(P).
+priority(P,"withdraw",Q,15) :- grievance(P,Q), value(P,"honour"), active(P), withdrawal_available(P).
 priority(P,"petition",G,14) :- grievance(P,Q), patron(G,P), service(P,"withdrawn").
 priority(G,"appeal","zeus",14) :- divine_request(P,G).
 priority("zeus","promise",G,14) :- divine_appeal(G).
@@ -60,28 +60,42 @@ ready(), request(P,Q,C), ownership(C,Q), plague("none") -> ownership(C,P), plagu
 ready(), refused(P,Q,C), plague("none"), patron(G,P) -> refused(P,Q,C), patron(G,P), plague("active"), request(P,Q,C), event(G,"punish",Q).
 ready(), request(P,Q,C), ownership(C,Q), plague("active") -> ownership(C,P), plague("ended"), compensation_due(Q), event(Q,"return",P).
 ready(), compensation_due(Q), prize_claim(Q), ownership(C,P), warrior(P), distinct(P,Q) -> ownership(C,Q), warrior(P), distinct(P,Q), grievance(P,Q), event(Q,"seize",P).
-ready(), grievance(P,Q), service(P,"active") -> grievance(P,Q), service(P,"withdrawn"), petition_right(P), event(P,"withdraw",Q).
+ready(), grievance(P,Q), service(P,"active"), withdrawal_available(P) -> grievance(P,Q), service(P,"withdrawn"), petition_right(P), event(P,"withdraw",Q).
 ready(), petition_right(P), patron(G,P) -> patron(G,P), divine_request(P,G), event(P,"petition",G).
 ready(), divine_request(P,G) -> divine_appeal(G), event(G,"appeal","zeus").
 ready(), divine_appeal(G), favor("zeus",F) -> favor("zeus","trojan"), divine_rule_pending(), event("zeus","promise",G).
 ready(), divine_rule_pending(), divine_rule("open") -> divine_rule("restricted"), event("zeus","prohibit","gods").
-ready(), divine_rule("restricted"), favor("zeus","trojan"), pressure(N), shift(N,2,M) -> divine_rule("open"), favor("zeus","neutral"), pressure(M), event("hera","distract","zeus").
-ready(), favor("zeus","neutral"), pressure(N), shift(N,-2,M) -> favor("zeus","achaean"), pressure(M), event("poseidon","assist","achaeans").
+ready(), divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,"achaean"), trickster(G), bargain_available(G), sleep_power(H) -> divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,"achaean"), trickster(G), sleep_power(H), bargain(G,H), event(G,"seek_aid",H).
+ready(), bargain(G,H), sleep_power(H) -> sleep_power(H), aid(H,G), event(H,"grant_aid",G).
+ready(), aid(H,G), divine_rule("restricted"), favor("zeus","trojan") -> divine_rule("open"), favor("zeus","neutral"), event(G,"distract","zeus").
+ready(), divine_rule("open"), divine_allegiance(G,"achaean"), intervention_available(G), pressure(N), shift(N,-2,M) -> divine_rule("open"), divine_allegiance(G,"achaean"), pressure(M), event(G,"assist","achaeans").
 ready(), active(P), side(P,"trojan"), pressure(N), shift(N,1,M) -> side(P,"trojan"), pressure(M), event(P,"advance","camp").
 ready(), active(P), side(P,"achaean"), pressure(N), shift(N,-1,M) -> side(P,"achaean"), pressure(M), event(P,"defend","camp").
 ready(), active(P), side(P,"trojan"), favor("zeus","trojan"), pressure(N), shift(N,2,M) -> side(P,"trojan"), favor("zeus","trojan"), pressure(M), event(P,"advance","camp").
 ready(), crisis(), embassy_available(P), service(Q,"withdrawn") -> service(Q,"withdrawn"), offer(P,Q), event(P,"embassy",Q).
 ready(), offer(P,Q), grievance(Q,R) -> grievance(Q,R), event(Q,"reject",P).
-ready(), offer(P,Q), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active"), event(Q,"accept",P).
+ready(), offer(P,Q), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active"), reconciled(Q,R), event(Q,"accept",P).
 ready(), crisis(), active(P), bond(P,Q), service(Q,"withdrawn"), delegation_available(Q) -> bond(P,Q), service(Q,"withdrawn"), command_request(P,Q), event(P,"request_command",Q).
 ready(), command_request(P,Q), bond(Q,P) -> bond(Q,P), delegated(P), event(Q,"delegate",P).
-ready(), delegated(P), victory(Q,P) -> exposed(P,Q), event(P,"charge",Q).
-ready(), exposed(P,Q), life(P,"alive"), service(P,"active"), active(Q) -> life(P,"dead"), corpse(P,Q), killed(P,Q), event(Q,"slay",P).
+ready(), delegated(P), victory(Q,P), pressure(N), shift(N,-2,M) -> exposed(P,Q), pressure(M), event(P,"charge",Q).
+ready(), delegated(P), active(P), pressure(N), shift(N,-2,M) -> pressure(M), event(P,"relieve","camp").
+ready(), exposed(P,Q), life(P,"alive"), service(P,"active"), active(Q) -> life(P,"dead"), corpse(P,Q), killed(P,Q), ransom_available(P), event(Q,"slay",P).
 ready(), killed(C,Q), bond(P,C), life(P,"alive") -> bond(P,C), life(P,"alive"), bereaved(P,C), loss(P,Q), event(P,"learn_death",C).
 ready(), bereaved(P,C), loss(P,Q) -> mourning(P), revenge(P,Q), event(P,"mourn",C).
 ready(), revenge(P,Q), service(P,"withdrawn") -> revenge(P,Q), service(P,"active"), event(P,"return_to_battle",Q).
-ready(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active") -> life(Q,"dead"), corpse(Q,P), event(P,"avenge",Q).
-ready(), kin(P,C), corpse(C,Q), life(P,"alive") -> kin(P,C), corpse(C,Q), life(P,"alive"), ransom_request(P,Q,C), event(P,"ransom",Q).
+ready(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active") -> life(Q,"dead"), corpse(Q,P), killed(Q,P), ransom_available(Q), event(P,"avenge",Q).
+ready(), kin(P,C), corpse(C,Q), life(P,"alive"), ransom_available(C) -> kin(P,C), corpse(C,Q), life(P,"alive"), ransom_request(P,Q,C), event(P,"ransom",Q).
 ready(), ransom_request(P,Q,C), corpse(C,Q), mourning(Q) -> mourning(Q), returned_body(C,P), event(Q,"release_body",P).
-ready(), returned_body(C,P) -> buried(C), closure("burial"), event(P,"bury",C).
+ready(), returned_body(C,P) -> buried(C), event(P,"bury",C).
+priority(G,"seek_aid",H,12) :- bargain_available(G), divine_rule("restricted"), sleep_power(H).
+priority(H,"grant_aid",G,13) :- bargain(G,H).
+priority(G,"distract","zeus",14) :- aid(H,G).
+priority(G,"assist","achaeans",10) :- divine_allegiance(G,"achaean"), crisis().
+priority(P,"relieve","camp",8) :- delegated(P).
+priority(P,"recover_body",C,15) :- corpse(C,Q), bond(P,C), active(P).
+ready(), corpse(C,Q), bond(P,C), active(P), ransom_available(C) -> bond(P,C), returned_body(C,P), event(P,"recover_body",C).
+priority(P,"lament",C,13) :- kin(P,C), life(C,"dead"), lament_available(P,C).
+ready(), kin(P,C), life(C,"dead"), lament_available(P,C), life(P,"alive") -> kin(P,C), life(C,"dead"), life(P,"alive"), event(P,"lament",C).
+priority(P,"funeral_games",C,12) :- buried(C), bond(P,C), games_available(P).
+ready(), buried(C), bond(P,C), games_available(P) -> buried(C), bond(P,C), event(P,"funeral_games",C).
 event(P,A,T) -> ready().
