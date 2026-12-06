@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from random import Random
 from petrell import Atom
 from petrell.evaluator import Evaluator
+from .strategy import choose_strategy, adjustment
 
 @dataclass(frozen=True)
 class Purpose:
@@ -138,6 +139,7 @@ class Policy:
         self.focus = {}
         self.last = {}
         self.plans = {}
+        self.strategies = {}
         self.search = None
 
     def choose(self, state, snapshot, evaluator, decision):
@@ -157,6 +159,10 @@ class Policy:
         elif not available:
             self.focus.pop(actor, None)
         purpose = self.focus.get(actor)
+        strategy = choose_strategy(state, actor, purpose, self.strategies.get(actor))
+        self.strategies[actor] = strategy
+        if old != purpose:
+            self.plans.pop(actor, None)
         options = groups[actor]
         # Use a separate evaluator so speculative cache updates never replace
         # the live evaluator's current snapshot.
@@ -174,7 +180,7 @@ class Policy:
         self.plans[actor] = planned
         scores = []
         for t in options:
-            score = weights[decision(t)]
+            score = weights[decision(t)] + adjustment(strategy, actor, state, decision(t))
             if purpose:
                 before = progress(purpose, actor, state)
                 after = snapshot.apply((t,))
