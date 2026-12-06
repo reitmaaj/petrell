@@ -170,6 +170,7 @@ class Policy:
         self.values = Values()
         self.portfolio = Portfolio()
         self.last_tradeoffs = ()
+        self.last_strategy_change = None
 
     def choose(self, state, snapshot, evaluator, decision):
         # Select among actors, then among their options. A large number of
@@ -191,9 +192,11 @@ class Policy:
         elif not available:
             self.focus.pop(actor, None)
         purpose = self.focus.get(actor)
-        strategy = choose_strategy(state, actor, purpose, self.strategies.get(actor))
+        previous_strategy = self.strategies.get(actor)
+        strategy = choose_strategy(state, actor, purpose, previous_strategy, available, self.values)
         self.strategies[actor] = strategy
-        if (identity(old) if old else None) != (identity(purpose) if purpose else None):
+        self.last_strategy_change = (actor,previous_strategy,strategy) if previous_strategy != strategy else None
+        if previous_strategy != strategy or (identity(old) if old else None) != (identity(purpose) if purpose else None):
             self.plans.pop(actor, None)
         options = groups[actor]
         # Use a separate evaluator so speculative cache updates never replace
@@ -203,7 +206,7 @@ class Policy:
         planned = self.plans.get(actor, ())
         if planned and planned[0][0] == actor and not any(decision(t) == planned[0] for t in options):
             planned = ()
-        if purpose and purpose.name != "war":
+        if purpose and any(p.name != "war" for p in available):
             _, candidate = lookahead(state, self.search, decision, actor, purpose, portfolio=available)
             if candidate:
                 planned = candidate
