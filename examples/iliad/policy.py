@@ -9,6 +9,7 @@ from random import Random
 from petrell import Atom
 from petrell.evaluator import Evaluator
 from .strategy import choose_strategy, adjustment
+from .values import Values
 
 @dataclass(frozen=True)
 class Purpose:
@@ -141,6 +142,7 @@ class Policy:
         self.plans = {}
         self.strategies = {}
         self.search = None
+        self.values = Values()
 
     def choose(self, state, snapshot, evaluator, decision):
         # Select among actors, then among their options. A large number of
@@ -152,7 +154,9 @@ class Policy:
         actors = sorted(groups)
         initiative = [max(weights[decision(t)] for t in groups[a])**3 for a in actors]
         actor = self.rng.choices(actors, weights=initiative)[0]
-        available = purposes(state, actor)
+        available = [Purpose(p.name, p.target, max(1,p.strength+self.values.weight(actor,p.name)))
+                     for p in purposes(state, actor)]
+        available.sort(key=lambda p: (-p.strength,p.name,p.target))
         old = self.focus.get(actor)
         if available and (old not in available or available[0].strength > old.strength):
             self.focus[actor] = available[0]
@@ -180,7 +184,7 @@ class Policy:
         self.plans[actor] = planned
         scores = []
         for t in options:
-            score = weights[decision(t)] + adjustment(strategy, actor, state, decision(t))
+            score = weights[decision(t)] + adjustment(strategy, actor, state, decision(t)) + self.values.adjustment(decision(t))
             if purpose:
                 before = progress(purpose, actor, state)
                 after = snapshot.apply((t,))
