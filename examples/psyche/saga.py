@@ -35,6 +35,12 @@ THOUGHTS = {
     "abandon_help": "abandons the aim of helping {target}",
     "abandon_amends": "abandons the aim of making amends to {target}",
     "abandon_confront": "abandons the aim of confronting {target}",
+    "resolve_secure": "resolves to make {target} secure",
+    "resolve_reign": "resolves to consolidate their reign through wealth and strength",
+    "resolve_rebuild": "resolves to rebuild their own holding",
+    "abandon_secure": "abandons the aim of securing {target}",
+    "abandon_reign": "abandons the aim of consolidating their reign",
+    "abandon_rebuild": "abandons the aim of rebuilding their holding",
 }
 
 
@@ -115,7 +121,7 @@ def private_evidence(turn, trace):
             feelings[a.args[0]].append(a.args[1:])
         elif a.name == "intention":
             intentions[a.args[0]].append(a.args[1:])
-        elif a.name in ("decision", "reason", "plan_view", "mental_change"):
+        elif a.name in ("decision", "reason", "plan_view", "mental_change", "purpose_view", "purpose_step"):
             groups[a.args[:2]].append(a)
     out = []
     for p in sorted(feelings.keys() | intentions.keys()):
@@ -132,6 +138,10 @@ def private_evidence(turn, trace):
     for (p, index), records in sorted(groups.items()):
         selected, = (a for a in records if a.name == "decision")
         _, _, action, target = selected.args
+        purpose = [a.args[2:] for a in records if a.name == "purpose_view"]
+        if index == 1 and purpose:
+            out.extend(Atom("purpose", (turn, p, goal, target, status))
+                       for goal, target, status in purpose)
         if action in UPKEEP:
             continue
         if action in OUTWARD:
@@ -140,7 +150,7 @@ def private_evidence(turn, trace):
         else:
             verb = THOUGHTS.get(action, action.replace("_", " ") + " concerning {target}").format(
                 target=name(target))
-        support, oppose, changes, plans = [], [], [], []
+        support, oppose, changes, plans, steps = [], [], [], [], []
         for a in records:
             if a.name == "reason":
                 _, _, kind, reason, intensity = a.args
@@ -149,6 +159,9 @@ def private_evidence(turn, trace):
             elif a.name == "mental_change":
                 _, _, predicate, *subject, old, new = a.args
                 changes.append(f"{predicate} {' '.join(map(str, subject))}: {old} to {new}")
+            elif a.name == "purpose_step":
+                _, _, goal, target, rank = a.args
+                steps.append(f"{goal} concerning {name(target)}")
             elif a.name == "plan_view":
                 _, _, goal, target, stage = a.args
                 plans.append(f"{goal} concerning {name(target)}: {stage}")
@@ -162,6 +175,8 @@ def private_evidence(turn, trace):
             parts.append("pressures against: " + ranked(oppose))
         if changes:
             parts.append("actual inward changes: " + "; ".join(sorted(changes)))
+        if steps:
+            parts.append("this choice is a pursuit or review step for: " + "; ".join(sorted(set(steps))))
         if plans:
             parts.append("plans before the choice: " + "; ".join(sorted(plans)))
         out.append(Atom("choice_in_scene", (turn, p, index, " | ".join(parts))))

@@ -460,7 +460,7 @@ stage("value",N), event(P,A,T,R), role(P,T,Role,S), value_result(Role,A,R,V,D), 
     -> stage("report",J), value(V,I2), habit(V,H2).
 stage("value",N), event(P,A,T,R), role(P,T,Role,S), no_value_result(Role,A,R), next_index(N,J)
     -> stage("report",J).
-stage("report",3) -> stage("choose"), thought(2).
+stage("report",3) -> stage("settle").
 
 stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), emotion("anger",P,I), positive(I), step(I,-2,K)
     -> stage("choose"), thought(J), choice("forgive",P), emotion("anger",P,K).
@@ -471,8 +471,8 @@ stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), em
 stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), other(P), memory_view("injury",P,M), positive(M), emotion("anger",P,I), room(I), step(I,1,K)
     -> stage("choose"), thought(J), choice("recall",P), emotion("anger",P,K).
 memory_view(K,P,I) :- memory(K,P,I).
-stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), adopt_action(G,A), desirable(G,P), goal(G,P,S), adoptable(S), commitment(G,P,0)
-    -> stage("choose"), thought(J), choice(A,P), goal(G,P,"active"), commitment(G,P,3).
+stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), focus(F,Q), available_focus(), adopt_action(G,A), desirable(G,P), goal(G,P,S), adoptable(S), commitment(G,P,0)
+    -> stage("choose"), thought(J), choice(A,P), focus(G,P), goal(G,P,"active"), commitment(G,P,3).
 stage("choose"), thought(N), thought_step(N,J), choice(Old,Target), abandon_action(G,A), goal(G,P,"active"), commitment(G,P,I)
     -> stage("choose"), thought(J), choice(A,P), goal(G,P,"abandoned"), commitment(G,P,0).
 stage("choose"), thought(N), choice(Old,Target), body(F,H,X), scene(Crown,K0,W0,L0,K1,W1,L1,K2,W2,L2), legal(A,T)
@@ -727,11 +727,11 @@ legal("protect",P) :- my_estate(M,K,W,L), positive(K), rival_estate(P,J,V,R), ro
 desire("crown",P,I) :- ruler(P), other(P), value("ambition",I), strong(I).
 desire("crown",P,I) :- ruler(P), other(P), emotion("envy",P,I), positive(I).
 desire("revenge",P,I) :- other(P), emotion("wrath",P,I), strong(I), vulnerable(P).
-plan("crown",P,"gather") :- goal("crown",P,"active"), ruler(P), disadvantage(P).
-plan("crown",P,"strike") :- goal("crown",P,"active"), ruler(P), advantage(P).
+plan("crown",P,"gather") :- goal("crown",P,"active"), ruler(P), unfavorable(P).
+plan("crown",P,"strike") :- goal("crown",P,"active"), ruler(P), favorable(P).
 plan("crown",P,"obsolete") :- goal("crown",P,"active"), ruler(Q), different(P,Q).
-plan("revenge",P,"gather") :- goal("revenge",P,"active"), disadvantage(P), vulnerable(P).
-plan("revenge",P,"strike") :- goal("revenge",P,"active"), advantage(P), vulnerable(P).
+plan("revenge",P,"gather") :- goal("revenge",P,"active"), unfavorable(P), vulnerable(P).
+plan("revenge",P,"strike") :- goal("revenge",P,"active"), favorable(P), vulnerable(P).
 plan("revenge",P,"obsolete") :- goal("revenge",P,"active"), rival_estate(P,K,0,"lost").
 gathering(P) :- plan(G,P,"gather").
 striking(G,P,I) :- plan(G,P,"strike"), commitment(G,P,I).
@@ -830,3 +830,132 @@ oppose("duel",P,"doubt",I) :- other(P), emotion("doubt",P,I).
 oppose("claim",P,"despair",I) :- other(P), emotion("despair",P,I).
 oppose("duel",P,"despair",I) :- other(P), emotion("despair",P,I).
 support("rationalize",P,"self_image",I) :- other(P), emotion("guilt",P,J), positive(J), trait("impulsive",I).
+
+table_adopt_action("secure","resolve_secure").
+table_adopt_action("reign","resolve_reign").
+table_adopt_action("rebuild","resolve_rebuild").
+table_abandon_action("secure","abandon_secure").
+table_abandon_action("reign","abandon_reign").
+table_abandon_action("rebuild","abandon_rebuild").
+deed_goal("help").
+deed_goal("amends").
+deed_goal("confront").
+deed_goal("crown").
+deed_goal("revenge").
+state_goal("secure").
+state_goal("reign").
+state_goal("rebuild").
+focus_view(G,P) :- focus(G,P).
+engaged(G,P) :- focus_view(G,P), goal(G,P,"active").
+available_focus() :- focus_view("none",P).
+available_focus() :- focus_view(G,P), goal(G,P,S), adoptable(S).
+purpose_status(G,P,S) :- focus_view(G,P), goal(G,P,S).
+at_least_four(4).
+at_least_four(5).
+under_four(0).
+under_four(1).
+under_four(2).
+under_four(3).
+ready_strength(2).
+ready_strength(3).
+ready_strength(4).
+ready_strength(5).
+too_weak(0).
+too_weak(1).
+wealth_poor(0).
+wealth_poor(1).
+wealth_poor(2).
+wealth_enough(3).
+wealth_enough(4).
+wealth_enough(5).
+critical(4).
+critical(5).
+severe(3).
+severe(4).
+severe(5).
+favorable(P) :- advantage(P).
+favorable(P) :- my_estate(M,5,W,L), rival_estate(P,5,V,R).
+unfavorable(P) :- disadvantage(P), my_estate(M,K,W,L), room(K).
+achieved("secure",P) :- rival_estate(P,K,W,L), at_least_four(K).
+unfinished("secure",P) :- rival_estate(P,K,W,L), under_four(K).
+achieved("reign",P) :- me(P), ruler(P), my_estate(P,K,W,L), at_least_four(K), wealth_enough(W).
+unfinished("reign",P) :- me(P), ruler(P), my_estate(P,K,W,L), under_four(K).
+unfinished("reign",P) :- me(P), ruler(P), my_estate(P,K,W,L), wealth_poor(W).
+unfinished("reign",P) :- me(P), ruler(Q), different(P,Q).
+achieved("rebuild",P) :- my_estate(P,K,W,L), strong(K), wealth_enough(W).
+unfinished("rebuild",P) :- my_estate(P,K,W,L), low(K).
+unfinished("rebuild",P) :- my_estate(P,K,W,L), wealth_poor(W).
+stage("settle"), available_focus() -> stage("choose"), thought(2).
+stage("settle"), engaged(G,P), deed_goal(G) -> stage("choose"), thought(2).
+stage("settle"), engaged(G,P), state_goal(G), unfinished(G,P) -> stage("choose"), thought(2).
+stage("settle"), engaged(G,P), state_goal(G), achieved(G,P), goal(G,P,"active"), commitment(G,P,I)
+    -> stage("choose"), thought(2), goal(G,P,"fulfilled"), commitment(G,P,0).
+desire("secure",P,I) :- rival_estate(P,K,W,L), under_four(K), bond(P,"attachment",B), strong(B), value("loyalty",I), strong(I).
+desire("reign",P,I) :- me(P), ruler(P), unfinished("reign",P), value("ambition",I), strong(I).
+desire("rebuild",P,I) :- my_estate(P,K,W,L), unfinished("rebuild",P), value("security",I), strong(I).
+desire("rebuild",P,I) :- my_estate(P,K,W,"lost"), unfinished("rebuild",P), value("justice",I), strong(I).
+priority("crown",P,8) :- desire("crown",P,I), strong(I).
+priority("crown",P,6) :- desire("crown",P,I), positive(I).
+priority("reign",P,8) :- desire("reign",P,I).
+priority("secure",P,8) :- desire("secure",P,I).
+priority("rebuild",P,6) :- desire("rebuild",P,I).
+priority("revenge",P,10) :- desire("revenge",P,I), critical(I).
+priority("revenge",P,9) :- desire("revenge",P,I), strong(I).
+priority("amends",P,8) :- desire("amends",P,I), critical(I).
+priority("amends",P,6) :- desire("amends",P,I), strong(I).
+priority("confront",P,6) :- desire("confront",P,I), strong(I).
+priority("help",P,5) :- desire("help",P,I), distressed(P).
+proposal(A,P,I) :- adopt_action(G,A), priority(G,P,I), available_focus().
+support("resolve_secure",P,"loyalty",I) :- desire("secure",P,I).
+support("resolve_reign",P,"ambition",I) :- desire("reign",P,I).
+support("resolve_rebuild",P,"security",I) :- desire("rebuild",P,I).
+gather_for(G,P) :- engaged(G,P), plan(G,P,"gather"), unfavorable(P).
+gather_for("confront",P) :- engaged("confront",P), unfavorable(P).
+pursuit(G,P,"prepare",M,60) :- gather_for(G,P), me(M).
+pursuit(G,P,"arm",M,65) :- gather_for(G,P), me(M), my_estate(M,K,W,L), low(K), positive(W).
+pursuit(G,P,"arm",M,65) :- gather_for(G,P), me(M), my_estate(M,3,W,L), positive(W).
+pursuit("crown",P,"claim",P,70) :- engaged("crown",P), ruler(P), favorable(P).
+pursuit("revenge",P,"raid",P,70) :- engaged("revenge",P), vulnerable(P), favorable(P).
+pursuit("confront",P,"duel",P,70) :- engaged("confront",P), favorable(P).
+pursuit("help",P,"share",P,70) :- engaged("help",P), body_view(F,H,X), positive(F).
+pursuit("help",P,"forage",M,60) :- engaged("help",P), body_view(0,H,X), me(M).
+pursuit("amends",P,"apologize",P,70) :- engaged("amends",P).
+pursuit("secure",P,"protect",P,70) :- engaged("secure",P), unfinished("secure",P), my_estate(M,K,W,L), ready_strength(K).
+pursuit("secure",P,"prepare",M,60) :- engaged("secure",P), unfinished("secure",P), my_estate(M,K,W,L), too_weak(K).
+pursuit("secure",P,"arm",M,65) :- engaged("secure",P), unfinished("secure",P), my_estate(M,K,W,L), too_weak(K), positive(W).
+prosperity_goal("reign").
+prosperity_goal("rebuild").
+pursuit(G,P,"venture",P,70) :- engaged(G,P), prosperity_goal(G), my_estate(P,K,W,L), ready_strength(K), wealth_poor(W).
+pursuit(G,P,"prepare",P,60) :- engaged(G,P), prosperity_goal(G), my_estate(P,K,W,L), too_weak(K).
+pursuit(G,P,"prepare",P,65) :- engaged(G,P), prosperity_goal(G), my_estate(P,K,W,L), wealth_enough(W), under_four(K).
+pursuit(G,P,"arm",P,65) :- engaged(G,P), prosperity_goal(G), my_estate(P,K,W,L), too_weak(K), positive(W).
+obsolete_goal(G,P) :- engaged(G,P), plan(G,P,"obsolete").
+obsolete_goal("reign",P) :- engaged("reign",P), ruler(Q), different(P,Q).
+obsolete_goal("help",P) :- engaged("help",P), me(M), last_event(M,"share",P,"full").
+reversal("secure",P) :- engaged("secure",P), me(M), last_event(P,"raid",M,"burned").
+reversal("secure",P) :- engaged("secure",P), me(M), last_event(P,"raid",M,"plundered").
+reversal("secure",P) :- engaged("secure",P), me(M), last_event(P,"duel",M,"victory").
+reversal(G,P) :- engaged(G,P), other(P), emotion("doubt",P,D), critical(D), emotion("despair",P,J), severe(J).
+pursuit(G,P,A,P,120) :- obsolete_goal(G,P), abandon_action(G,A).
+pursuit(G,P,A,P,120) :- reversal(G,P), abandon_action(G,A).
+support(A,P,"changed circumstances",5) :- obsolete_goal(G,P), abandon_action(G,A).
+support(A,P,"betrayal or despair",5) :- reversal(G,P), abandon_action(G,A).
+pursuit(G,P,"reconsider",P,85) :- engaged(G,P), other(P), emotion("doubt",P,I), critical(I).
+pursuit(G,P,"reconsider",P,85) :- engaged(G,P), other(P), emotion("regret",P,I), critical(I).
+pursuit(G,P,"mourn",Q,80) :- engaged(G,P), ordered(N,Q), emotion("grief",Q,I), critical(I).
+pursuit(G,P,"rationalize",Q,80) :- engaged(G,P), other(Q), emotion("guilt",Q,I), severe(I), trait("impulsive",J), strong(J).
+pursuit(G,P,"reflect",Q,80) :- engaged(G,P), other(Q), emotion("guilt",Q,I), severe(I), trait("reflective",J), strong(J).
+pursuit("revenge",P,"brood",P,75) :- engaged("revenge",P), emotion("anger",P,I), strong(I), emotion("wrath",P,J), low(J).
+maintenance("eat",P,100) :- me(P), body_view(F,H,X), positive(F), critical(H).
+maintenance("forage",P,100) :- me(P), body_view(0,H,X), critical(H).
+maintenance("rest",P,95) :- me(P), need("rest",I), critical(I).
+maintenance("eat",P,50) :- me(P), body_view(F,H,X), positive(F), severe(H).
+maintenance("forage",P,50) :- me(P), body_view(0,H,X), severe(H).
+maintenance("rest",P,50) :- me(P), need("rest",I), severe(I).
+idle_step("wait",P,1) :- me(P).
+idle_step("rest",P,5) :- me(P), need("rest",I), positive(I).
+idle_step("eat",P,5) :- me(P), body_view(F,H,X), positive(F), strong(H).
+idle_step("forage",P,5) :- me(P), body_view(F,H,X), poor(F).
+idle_step("mourn",P,15) :- ordered(N,P), emotion("grief",P,I), critical(I).
+idle_step("rationalize",P,15) :- other(P), emotion("guilt",P,I), critical(I), trait("impulsive",J), strong(J).
+idle_step("reflect",P,15) :- other(P), emotion("guilt",P,I), critical(I), trait("reflective",J), strong(J).

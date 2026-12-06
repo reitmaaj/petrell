@@ -34,7 +34,12 @@ the Eddas, the Kalevala and oral heroic poetry: consequential deeds, tensions
 between loyalty and ambition, reversals, memorable concrete images, restrained
 parallelism, alliteration and recurring motifs. Compose original prose or
 rhythmic prose-poetry, not quotations or pastiche of a particular passage.
-Let a decisive deed or inner conflict organize the passage. Combine connected
+Let an enduring purpose and its obstacles organize the passage. Show an aim,
+the steps taken toward it, setbacks, attainment or deliberate abandonment.
+Use the actual purpose status and pursuit links as the narrative spine.
+Do not treat every passing emotion as a change of purpose; omit redundant
+affective inventories. Contrast competing characters' aims when they intersect.
+Do not assert a completed purpose from a mere attempted deed. Combine connected
 events across the scene into a coherent arc; use earlier_deed only to make
 new events intelligible, not to retell the previous scene. Respect turn order,
 but do not invent an ordering among simultaneous public deeds.

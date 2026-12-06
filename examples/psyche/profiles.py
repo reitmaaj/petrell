@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 ACTORS = ("hero", "mael", "aino")
 EMOTIONS = ("anger","fear","gratitude","guilt","pride","joy","shame","hope","envy","wrath","grief","regret","doubt","hubris","despair")
 MEMORIES = ("kindness","injury","repair","achievement")
-GOALS = ("help", "amends", "confront", "crown", "revenge")
+GOALS = ("help", "amends", "confront", "crown", "revenge", "secure", "reign", "rebuild")
 TRAITS = ("impulsive", "reflective", "cautious")
 VALUES = ("honor", "mercy", "loyalty", "glory", "freedom", "justice", "ambition", "security")
 PROFILES = {
@@ -26,7 +26,7 @@ def profile_source(name):
     if name not in PROFILES:
         raise ValueError("unknown character")
     rows = [fact("identity", name), fact("stage", "await"),
-            fact("choice", "begin", name)]
+            fact("choice", "begin", name), fact("focus", "none", name)]
     def add(predicate, *args):
         rows.append(fact(predicate, *args))
 

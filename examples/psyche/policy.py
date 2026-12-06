@@ -37,6 +37,28 @@ def compulsory(options):
     return None
 
 
+def decision_tiers(view):
+    """Rank decisions using only the private brain's declarative pursuit view."""
+    ranks = defaultdict(int)
+    engaged = {a.args for a in view if a.name == "engaged"}
+    for a in view:
+        if a.name == "pursuit":
+            goal, target, action, actor_target, rank = a.args
+            if (goal, target) in engaged:
+                key = action, actor_target
+                ranks[key] = max(ranks[key], rank)
+        elif a.name == "maintenance":
+            action, target, rank = a.args
+            ranks[action, target] = max(ranks[action, target], rank)
+        elif a.name == "proposal" and not engaged:
+            action, target, rank = a.args
+            ranks[action, target] = max(ranks[action, target], 101 + rank)
+        elif a.name == "idle_step" and not engaged:
+            action, target, rank = a.args
+            ranks[action, target] = max(ranks[action, target], rank)
+    return ranks
+
+
 def autonomous(game, seed=0):
     rng = {name: Random(seed + 1009 * i)
            for i, name in enumerate(game.players)}
@@ -47,11 +69,19 @@ def autonomous(game, seed=0):
             return forced
         view = game.network.derived_at(name, state)
         why = reasons(view)
-        scores = [score(why[decision_key(t)]) for t in options]
+        ranks = decision_tiers(view)
+        best = max(ranks[decision_key(t)] for t in options)
+        if best == 0:
+            quiet = [t for t in options if decision_key(t)[0] in
+                     ("wait", "eat", "rest", "forage")]
+            candidates = quiet or list(options)
+        else:
+            candidates = [t for t in options if ranks[decision_key(t)] == best]
+        scores = [score(why[decision_key(t)]) for t in candidates]
         top = max(scores)
         impulse = next(a.args[1] for a in state
                        if a.name == "trait" and a.args[0] == "impulsive")
-        temperature = 1.0 + impulse / 2.0
+        temperature = 1.0 + impulse / 5.0
         weights = [exp((s - top) / temperature) for s in scores]
-        return rng[name].choices(options, weights=weights, k=1)[0]
+        return rng[name].choices(candidates, weights=weights, k=1)[0]
     return select

@@ -27,3 +27,14 @@ Zero means absence of that pressure rather than its opposite. Need food means
 hunger, need rest means fatigue. Choice identifies an exact admissible
 transition. Internal thoughts change only the mind. Outward choices request
 a world action; they are not yet completed deeds.
+
+A purpose(turn,character,goal,target,status) identifies the foreground objective
+at the beginning of deliberation. Its active, fulfilled or abandoned status
+comes from the actual brain. A pursuit or review step in choice_in_scene links
+a choice to that objective. Secure seeks the ally's sufficient strength;
+reign seeks sufficient strength and wealth while holding the crown; rebuild
+seeks recovery of one's holding. These are measurable conditions, not just
+single acts. Crown acquisition, vengeance, confrontation and amends likewise
+persist across turns until a confirmed result or a deliberate abandonment.
+Bodily needs interrupt action, not commitment. A change of allegiance or
+overwhelming doubt may provoke explicit review.

@@ -12,8 +12,8 @@ from .saga import Saga
 
 PRIVATE = frozenset(("identity", "trait", "value", "need", "emotion", "bond",
                      "credence", "memory", "goal", "commitment", "last_event",
-                     "body", "choice", "thought", "scene"))
-VIEWS = frozenset(("belief", "desire", "support", "oppose", "legal", "plan", "estate_view", "ruler"))
+                     "body", "choice", "thought", "scene", "focus"))
+VIEWS = frozenset(("belief", "desire", "support", "oppose", "legal", "plan", "estate_view", "ruler", "purpose_status", "proposal", "pursuit"))
 
 
 def public_state(game):
@@ -36,6 +36,12 @@ def decision_record(game, name, state, transition, index):
                     for a in state if a.name == "commitment" and a.args[-1] > 0)
     rows.extend(Atom("plan_view", (name, index, *a.args))
                 for a in view if a.name == "plan")
+    rows.extend(Atom("purpose_view", (name, index, *a.args))
+                for a in view if a.name == "purpose_status")
+    rows.extend(Atom("purpose_step", (name, index, g, p, rank))
+                for a in view if a.name == "pursuit"
+                for g, p, act, target, rank in (a.args,)
+                if (act, target) == (action, decision_key(transition)[1]))
     # A chosen internal rewrite supplies exact before/after mental changes.
     mutable = {"emotion", "credence", "goal", "commitment"}
     before = {(a.name, *a.args[:-1]): a.args[-1]

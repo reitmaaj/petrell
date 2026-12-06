@@ -33,8 +33,8 @@ deed fulfills the corresponding goal. An apology is an attempt at amends, not
 automatic reconciliation. All figures and effect tables are authored game
 mechanics, not validated models of human psychology.
 
-Reasons remain separate positive and negative relations. The NPC policy sums
-each distinct reason, then samples a temperature-controlled softmax; impulse
+Reasons remain separate positive and negative relations. The NPC policy ranks proposed purposes and their pursuit steps, then sums
+each distinct reason and samples within the highest applicable tier; impulse
 changes the temperature. A human can choose any enabled transition, regardless
 of reasons. The interactive launcher shows only the human's private brain; public actions
 remain visible to everyone. LLM presentation is optional and cannot change
@@ -80,3 +80,19 @@ default and individual turns remain unchanged. Set `--scene-turns 1` for a
 per-turn LLM passage, or choose 2–10 to change scene length. The narrator never
 selects actions. The plans are small declarative pursuit strategies, not
 a general lookahead planner. The game has material loss and defeat but no death.
+
+## Purpose-directed deliberation
+
+Each brain has one foreground focus. Adopting a goal occupies that focus;
+fulfillment or explicit abandonment frees it. New goals include consolidating
+a reign, rebuilding a holding and securing an ally. These finish on observed
+state conditions rather than the mere performance of a deed. Datalog derives
+proposal priorities, pursuit steps, maintenance and reconsideration triggers.
+NPCs select the highest applicable tier, using bounded stochastic preference
+only among equal-tier admissible options. Severe needs interrupt action, not
+commitment; obsolete or contradicted goals can be explicitly abandoned.
+Equal nonzero strength permits either contest result (world scheduler choice);
+NPCs prepare until stronger or maximally equipped. No plot director or
+narrator selects outcomes. Human players use the same transitions and can
+choose an unrelated action or abandon their purpose. The purpose planner is a
+small declarative policy, not arbitrary search over future worlds.
