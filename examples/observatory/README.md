@@ -57,3 +57,8 @@ The hot-seat interface does not conceal earlier players' terminal output.
 
 This game intentionally allows unproductive strategies: a player can hoard
 a component or refuse to cooperate. There is no forced turn timer or AI.
+
+## Recorded playthroughs
+
+See [runthroughs](runthroughs/README.md) for two complete, reproducible games
+with numbered input scripts, round-by-round commentary, and alternate winners.

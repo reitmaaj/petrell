@@ -44,7 +44,8 @@ core are unchanged.
 
 A six-room adventure for Alice and Bob featuring private discoveries, scarce
 components, repair, a locked vault and competition for a unique relic.
-All mechanics use vanilla PMR. See [the scenario guide](examples/observatory/README.md).
+All mechanics use vanilla PMR. See [the scenario guide](examples/observatory/README.md)
+and [recorded playthroughs](examples/observatory/runthroughs/README.md).
 
 ## PMR
 
