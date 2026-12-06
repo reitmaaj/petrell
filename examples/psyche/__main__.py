@@ -8,6 +8,7 @@ from petrell.presentation.session import add_arguments, configured_session
 from .profiles import ACTORS, ROOT
 from .policy import autonomous, compulsory, decision_key, reasons, score
 from .scenario import load_game, round_once, seeded_world, public_actions
+from .saga import Saga
 
 PRIVATE = frozenset(("identity", "trait", "value", "need", "emotion", "bond",
                      "credence", "memory", "goal", "commitment", "last_event",
@@ -77,13 +78,17 @@ def main():
     parser.add_argument("--human", choices=(*ACTORS, "none"), default="hero")
     parser.add_argument("--turns", type=int, default=20)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--minds", choices=(*ACTORS, "all"),
-                        help="include selected private decisions and motives in autonomous narration")
+    parser.add_argument("--minds", choices=(*ACTORS, "all", "none"),
+                        help="autonomous narrative viewpoint (LLM default: all; none: public only)")
+    parser.add_argument("--scene-turns", type=int, default=5,
+                        help="turns per autonomous LLM scene, 1–10 (default 5)")
     add_arguments(parser)
     args = parser.parse_args()
     if args.turns < 0:
         parser.error("negative turn count")
-    if args.minds and args.human != "none":
+    if not 1 <= args.scene_turns <= 10:
+        parser.error("--scene-turns must be between 1 and 10")
+    if args.minds not in (None, "none") and args.human != "none":
         parser.error("--minds requires --human none")
     if args.spectator:
         parser.error("psyche does not expose NPC private state")
@@ -94,7 +99,9 @@ def main():
     with configured_session(args, parser, ROOT) as session:
         trace = []
         counts = Counter()
-        minds = ACTORS if args.minds == "all" else (args.minds,) if args.minds else ()
+        viewpoint = args.minds or ("all" if session is not None and args.human == "none" else "none")
+        minds = ACTORS if viewpoint == "all" else () if viewpoint == "none" else (viewpoint,)
+        saga = Saga(args.scene_turns if args.human == "none" else 1, minds)
 
         def select(name, state, options):
             forced = compulsory(options)
@@ -139,8 +146,13 @@ def main():
                 trace.clear()
                 counts.clear()
                 round_once(game, select, world)
-                previous = display_turn(game, session, n + 1, previous,
-                                        minds=minds, trace=trace)
+                if session is None:
+                    previous = display_turn(game, None, n + 1, previous,
+                                            minds=minds, trace=trace)
+                elif saga.append(n + 1, public_actions(game), trace):
+                    saga.display(session, game.network.epoch)
+            if session is not None:
+                saga.display(session, game.network.epoch)
         except (KeyboardInterrupt, EOFError):
             return
 

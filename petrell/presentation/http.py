@@ -25,6 +25,43 @@ Include every supplied option ID once, with concise, accurate one-line text, no 
 Applied transitions are not options. No Markdown fences, tools, or extra keys.'''
 
 
+# This mode is selected by the application, not by arbitrary scenario text.
+# It changes editorial emphasis, not the factual grounding contract.
+SAGA_SYSTEM = '''
+For a frame whose kind is saga, write the next passage of a continuous heroic
+saga, not a simulation report. Think of the concentrated narrative force of
+the Eddas, the Kalevala and oral heroic poetry: consequential deeds, tensions
+between loyalty and ambition, reversals, memorable concrete images, restrained
+parallelism, alliteration and recurring motifs. Compose original prose or
+rhythmic prose-poetry, not quotations or pastiche of a particular passage.
+Let a decisive deed or inner conflict organize the passage. Combine connected
+events across the scene into a coherent arc; use earlier_deed only to make
+new events intelligible, not to retell the previous scene. Respect turn order,
+but do not invent an ordering among simultaneous public deeds.
+
+You may omit incidental events and compress spans of routine activity; you
+need not mention every record. Omit meals, rest, waiting and gathering supplies
+unless their significance to a consequential deed is supported by the evidence.
+If nothing of consequence occurs, a single quiet sentence suffices. Do not
+list characters in turn, paraphrase success codes, narrate that an action was
+recorded or completed, announce state changes, or explain what the record
+does not establish. Never mention turns, stages, counters, records, facts,
+mechanics, payloads, the simulation, or the absence of a death in the passage.
+
+Write about motive and doubt only for characters whose inner evidence is
+provided. Use the actual chosen thoughts, conflicting pressures, and confirmed
+outcomes. You may juxtapose deeds and motives; do not make unsupported causal
+claims or invent dialogue, setting details, actions, relationships, injuries,
+promises, or feelings. Original figurative language is encouraged, but must
+not imply invented literal events. A gift or apology can matter dramatically
+without proving gratitude or forgiveness. A request can end in failure.
+Avoid explicit numbers and mechanical jargon. Aim for roughly one to three
+paragraphs or stanzas, with a quiet ending if warranted. The default concise
+narrative style in this mode means concise epic narration, not a terse report.
+Return the same JSON schema as above, with an empty options array.
+'''
+
+
 def json_bytes(value):
     return json.dumps(value, ensure_ascii=True, separators=(',', ':'), allow_nan=False).encode('ascii')
 
@@ -43,8 +80,9 @@ class HTTPModel:
                                     trust_env=False, transport=transport)
 
     def encode(self, payload):
+        system = SYSTEM + SAGA_SYSTEM if payload.get('kind') == 'saga' else SYSTEM
         body = {'model': self.config.model, 'messages': [
-            {'role': 'system', 'content': SYSTEM},
+            {'role': 'system', 'content': system},
             {'role': 'user', 'content': json_bytes(payload).decode('ascii')},
         ], self.config.token_parameter: self.config.max_output_tokens}
         if self.config.json_mode:

@@ -36,13 +36,15 @@ mechanics, not validated models of human psychology.
 Reasons remain separate positive and negative relations. The NPC policy sums
 each distinct reason, then samples a temperature-controlled softmax; impulse
 changes the temperature. A human can choose any enabled transition, regardless
-of reasons. By default the launcher shows only the human's private brain; public actions
+of reasons. The interactive launcher shows only the human's private brain; public actions
 remain visible to everyone. LLM presentation is optional and cannot change
-admissibility or consequences. In LLM mode every completed turn receives a
-public narrative, even with no human controller. Interactive decisions retain
-private, character-local narration. Public turn frames contain only confirmed
-public action reports; no private NPC state or hidden body facts are sent.
-If the LLM fails, the standard presenter displays an exact symbolic fallback.
+admissibility or consequences. In autonomous LLM mode, five turns form one narrative scene by default. The
+editorial projection uses confirmed deeds, selected thoughts, actual mental
+changes and a bounded history of earlier pivotal deeds. Routine upkeep is
+aggregated, not narrated as a checklist. No generated narration feeds back
+into the game. Interactive decisions retain private, character-local
+presentation; their outcomes use single-turn public scenes. If the LLM fails,
+the standard presenter displays the symbolic scene evidence.
 
 This small sandbox deliberately lacks geography, death, dialogue generation,
 multi-step planning and hidden public actions. It establishes a reusable
@@ -65,13 +67,16 @@ Brooding, mourning, reconsideration and rationalization consume thought slots.
 Emotional support and opposition remain independent. Social gestures remain
 possible but receive situational motivations rather than unconditional rewards.
 
-For an explicitly omniscient narrative of chosen thoughts and actual motives:
+For an omniscient saga of chosen thoughts and actual motives (the default
+when no human controls a character and LLM presentation is selected):
 
 ```sh
 python -m examples.psyche --human none --minds all --presentation llm --turns 30 --seed 7
 ```
 
-Use a character name instead of all for a restricted viewpoint. Without
---minds, the public narrator receives no private decision trace. The narrator
-never selects actions. The plans are small declarative pursuit strategies, not
+Use a character name instead of all for a restricted viewpoint, or
+`--minds none` for public deeds only. In symbolic mode, minds are omitted by
+default and individual turns remain unchanged. Set `--scene-turns 1` for a
+per-turn LLM passage, or choose 2–10 to change scene length. The narrator never
+selects actions. The plans are small declarative pursuit strategies, not
 a general lookahead planner. The game has material loss and defeat but no death.
