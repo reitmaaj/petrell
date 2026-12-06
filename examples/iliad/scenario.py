@@ -5,6 +5,7 @@ A first vertical slice, not yet a full 24-book simulation.
 from collections import Counter
 from .policy import Policy
 from .provenance import Provenance
+from .threads import Threads
 from petrell import Atom, parse
 from petrell.evaluator import Evaluator
 
@@ -86,11 +87,12 @@ def load_game():
 def decision(transition):
     return next(a.args for a in transition.rhs if a.name == "event")
 
-def run(seed=7, turns=150, human=None, *, trace=None):
+def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None):
     state, evaluator = load_game()
     policy = Policy(seed)
     history = []
     provenance = Provenance(state) if trace is not None else None
+    threads = Threads(state) if dramatic is not None else None
     for _ in range(turns):
         snapshot = evaluator.evaluate(state)
         options = snapshot.options()
@@ -109,8 +111,12 @@ def run(seed=7, turns=150, human=None, *, trace=None):
         if chosen is None:
             # Positive priorities express local urgency, not chapter order.
             chosen = policy.choose(state, snapshot, evaluator, decision)
+        before = state
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
+        if threads is not None:
+            changes = threads.advance(len(history), before, state, chosen)
+            dramatic.append((changes, tuple(sorted(threads.active.values(), key=lambda t: t.key))))
         if provenance is not None:
             provenance.record(2 * len(history)-1, chosen, history[-1])
         # Events are transient output; the authoritative state retains their effects.
