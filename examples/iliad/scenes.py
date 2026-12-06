@@ -1,0 +1,80 @@
+"""Read-only scene construction from committed events.
+
+This is a deterministic symbolic presentation, not an LLM narrator.
+"""
+from dataclasses import dataclass
+
+DOMAINS = {
+    "supplicate":"sacred", "refuse":"sacred", "punish":"sacred", "return":"sacred",
+    "seize":"honour", "withdraw":"honour", "embassy":"honour", "reject":"honour",
+    "accept":"honour", "petition":"divine", "appeal":"divine", "promise":"divine",
+    "prohibit":"divine", "seek_aid":"divine", "grant_aid":"divine",
+    "distract":"divine", "assist":"divine", "inspire":"divine", "rescue":"divine",
+    "break_truce":"diplomacy", "offer_truce":"diplomacy", "accept_truce":"diplomacy",
+    "reject_truce":"diplomacy", "challenge":"duel", "accept_duel":"duel",
+    "decline_duel":"duel", "prevail":"duel", "win_duel":"duel",
+    "visit_family":"family", "plead":"family", "heed_family":"family",
+    "resume_duty":"family", "exchange_gifts":"hospitality", "advise":"council",
+    "heed_counsel":"council", "reject_counsel":"council",
+    "learn_death":"grief", "mourn":"grief", "lament":"grief",
+    "ransom":"rites", "release_body":"rites", "refuse_ransom":"rites",
+    "recover_body":"rites", "bury":"rites", "funeral_games":"rites",
+    "return_to_battle":"revenge", "avenge":"revenge",
+}
+QUESTIONS = {
+    "sacred":"Will sacred obligations prevail over royal authority?",
+    "honour":"Can honour and collective duty be reconciled?",
+    "divine":"Whose purposes will prevail among the gods?",
+    "diplomacy":"Can the opponents end their conflict?",
+    "duel":"How will the challenge be resolved?",
+    "family":"Will family or public duty prevail?",
+    "hospitality":"Will inherited obligations overcome enmity?",
+    "council":"Will the commander accept counsel?",
+    "grief":"How will loss transform the survivors?",
+    "rites":"Will the dead receive their due?",
+    "revenge":"What will vengeance cost?",
+    "war":"How will the fortunes of battle change?",
+}
+
+@dataclass(frozen=True)
+class Scene:
+    start: int
+    end: int
+    domain: str
+    events: tuple
+    callbacks: tuple
+
+def scenes(history, limit=8):
+    if limit < 1:
+        raise ValueError("positive scene limit required")
+    last = {}
+    pending = []
+    domain = None
+    start = 0
+    callbacks = set()
+    for i, event in enumerate(history, 1):
+        actor, verb, target = event
+        kind = DOMAINS.get(verb, "war")
+        if pending and (kind != domain or len(pending) >= limit):
+            yield Scene(start, i-1, domain, tuple(pending), tuple(sorted(callbacks)))
+            pending, callbacks = [], set()
+        if not pending:
+            start, domain = i, kind
+        for person in (actor, target):
+            previous = last.get(person)
+            if previous is not None and previous < start:
+                callbacks.add(previous)
+            last[person] = i
+        pending.append(event)
+    if pending:
+        yield Scene(start, len(history), domain, tuple(pending), tuple(sorted(callbacks)))
+
+def render(history, write=print):
+    write("In the tenth year of the war, the Achaeans lay before Troy.")
+    for i, scene in enumerate(scenes(history), 1):
+        write(f"\nScene {i}: {scene.domain} ({scene.start}–{scene.end})")
+        write(QUESTIONS[scene.domain])
+        if scene.callbacks:
+            write("Earlier appearances: " + ", ".join(map(str, scene.callbacks)))
+        for actor, verb, target in scene.events:
+            write(f"  {actor}: {verb.replace('_', ' ')} {target}")
