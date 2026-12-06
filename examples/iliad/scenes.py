@@ -116,3 +116,37 @@ def scene_threads(scene, dramatic):
                     for t in dramatic[i-1][0])
     active = dramatic[scene.end-1][1]
     return changes, active
+
+
+def activity_scenes(history, dramatic, trace, activities, limit=12):
+    """Preserve chronology and never merge distinct located activities.
+
+    Explicit start/end boundaries dominate resource-level causal linkage.
+    A resumed interval receives its earlier activity as context, not as
+    another occurrence of the earlier events.
+    """
+    if not len(history)==len(dramatic)==len(trace)==len(activities):
+        raise ValueError("incomplete activity observations")
+    if limit < 1:
+        raise ValueError("positive scene limit required")
+    start = 1
+    last = {}
+    def make(lo,hi):
+        base = build_scene(history,dramatic,trace,lo,hi)
+        first = activities[lo-1]
+        callbacks = set(base.callbacks)
+        if first.key in last and last[first.key] < lo:
+            callbacks.add(last[first.key])
+        last[first.key] = hi
+        return Scene(lo,hi,first.domain,base.events,tuple(sorted(callbacks)))
+    for i in range(2,len(history)+1):
+        previous,current = activities[i-2:i]
+        same = previous.key == current.key
+        # A semantic phase boundary wins over an arbitrary size limit.
+        # Long active meetings can exceed the normal scene size.
+        if (not same or previous.phase=="end" or current.phase=="start"
+                or (i-start>=limit and current.key[0]=="initiative")):
+            yield make(start,i-1)
+            start = i
+    if history:
+        yield make(start,len(history))
