@@ -1,7 +1,8 @@
 # Petrell
 
 Proof-of-concept multiplayer adventure engine using communicating parameterized
-multiset rewriting (PMR) instances. Python 3.9+, standard library only.
+multiset rewriting (PMR) instances. Python 3.9+, with no mandatory third-party
+dependencies.
 
 ## Run
 
@@ -16,6 +17,12 @@ The example world explicitly names Alice and Bob; custom player names require
 a corresponding world document. Use --world, --brain, --players, --rounds,
 --world-budget, --brain-budget and --seed to customize the demo. This is a local CLI, not a
 secure multiplayer UI.
+
+## Create your own game
+
+Start with the [game-authoring HOWTO](docs/game-howto.md): build a complete
+two-player game from scratch using world rules, player brains, Datalog guards,
+message passing and optional natural-language presentation.
 
 ## REPL
 
@@ -70,8 +77,8 @@ orders, morale, casualties and supply. See the [scenario and runthroughs](exampl
 
 ## PMR
 
-Syntax follows [libpmr89 text v1](https://github.com/reitmaaj/libpmr89/blob/main/spec/pmr89-text-spec.md):
-quoted JSON strings and signed decimal integers are constants; identifiers in
+Petrell uses a textual multiset-rewriting language: quoted JSON strings and
+signed decimal integers are constants; identifiers in
 term position are variables. Nullary predicates require parentheses. Repeated
 facts and patterns express multiplicity. Empty rule sides are permitted.
 No comments, negation, arithmetic or fresh variables. Positive Horn clauses
@@ -256,8 +263,7 @@ security boundary; the host and game rules are trusted. Repeated rules can
 accumulate facts or loop. Enumeration can grow combinatorially. Matching uses an explicit DFS stack
 rather than Python recursion. Python API states require nonnegative integer
 counts and valid ground atoms; program validation enforces the text term domain. The parser uses Python's
-Unicode tables and character-based diagnostics rather than libpmr89's byte
-offsets. Rule options and printed multiplicities are materialized by the CLI.
+Unicode tables and character-based diagnostics. Rule options and printed multiplicities are materialized by the CLI.
 
 The Horn evaluator compiles dependency groups and uses semi-naive fixed-point
 iteration, cached relation supports and lazy argument indexes. Changed groups
