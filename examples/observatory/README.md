@@ -50,8 +50,10 @@ message is consumed by a decision, and the world sends a replacement view
 after resolving it. A pass leaves that view in place, so information can
 become stale. The world validates requests against its authoritative state.
 
-The stock, cargo and socket facts conserve unique components. The running
-token prevents physical actions after the relic has been claimed. The
+The stock, cargo and socket facts conserve unique components. The derived running() guard holds while relic() exists, avoiding a shared
+exclusive token. It disappears after a winning wave; independent actions in
+that same wave may still complete. Adjacency, gate status, stock observations
+and readiness to unlock are derived Horn relations, recomputed per wave. The
 example assumes trusted brain rules, not adversarial network clients.
 The hot-seat interface does not conceal earlier players' terminal output.
 
@@ -62,3 +64,7 @@ a component or refuse to cooperate. There is no forced turn timer or AI.
 
 See [runthroughs](runthroughs/README.md) for two complete, reproducible games
 with numbered input scripts, round-by-round commentary, and alternate winners.
+
+Independent world actions can now execute in the same wave. All player requests
+are staged until the round barrier, and all world responses are delivered at
+quiescence. The recorded input scripts and their original seeds still work.

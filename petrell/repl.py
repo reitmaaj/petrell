@@ -6,9 +6,9 @@ class _Quit(Exception):
 
 
 def run_repl(game, *, read=input, write=print, rounds=None, world_budget=100,
-             select_world=lambda options: options[0]):
+             select_world=lambda options: options[0], brain_budget=1):
     """Run until quiescence, quit, EOF, a round limit or world budget exhaustion."""
-    if (rounds is not None and rounds < 0) or world_budget <= 0:
+    if (rounds is not None and rounds < 0) or world_budget <= 0 or brain_budget <= 0:
         raise ValueError('invalid round or world budget')
 
     def select(player, state, options):
@@ -43,7 +43,7 @@ def run_repl(game, *, read=input, write=print, rounds=None, world_budget=100,
             if not any(game.options(p) for p in game.players):
                 write('No available actions.')
                 return
-            if exhausted(game.round(select, world_budget, select_world)):
+            if exhausted(game.round(select, world_budget, select_world, brain_budget=brain_budget)):
                 return
             completed += 1
     except (_Quit, EOFError, KeyboardInterrupt):

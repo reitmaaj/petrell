@@ -1,6 +1,28 @@
-"""Single-threaded communicating PMR instances; no shared fact store."""
+"""Barrier-synchronized communicating PMR instances; semantic parallelism."""
 from collections import Counter
-from .pmr import Atom, apply, infer
+from .pmr import Atom, apply, closure, infer
+
+
+def first(options):
+    return options[0]
+
+
+def maximal_batch(state, options, select=first):
+    """Select a maximal compatible subset of distinct instances, not a maximum."""
+    remaining = state.copy()
+    candidates = list(dict.fromkeys(options))
+    selected = []
+    while candidates:
+        eligible = tuple(t for t in candidates if all(remaining[a] >= n for a, n in Counter(t.lhs).items()))
+        if not eligible:
+            break
+        chosen = select(eligible)
+        if chosen not in eligible:
+            raise ValueError('world selector returned an ineligible transition')
+        selected.append(chosen)
+        remaining -= Counter(chosen.lhs)
+        candidates.remove(chosen)
+    return tuple(selected)
 
 
 class Game:
@@ -11,19 +33,28 @@ class Game:
         self.players = tuple(sorted(brains))
         self._states = {p: Counter(d.facts) for p, d in docs.items()}
         self._rules = {p: d.rules for p, d in docs.items()}
+        self._clauses = {p: d.clauses for p, d in docs.items()}
+        if any(c.head.name in ('send', 'recv') for d in docs.values() for c in d.clauses):
+            raise ValueError('message predicates cannot be derived')
         if any(a.name == 'send' for s in self._states.values() for a in s):
             raise ValueError('initial send facts are not supported')
+        self._pending = {}
+        self._resolving = False
 
     def state(self, component):
         return self._states[component].copy()
 
-    def options(self, component):
-        return tuple(infer(self._states[component], self._rules[component]))
+    def derived(self, component):
+        return closure(self._states[component], self._clauses[component])
 
-    def step(self, component, transition):
-        if transition not in self.options(component):
-            raise ValueError('not an enabled local transition')
-        local = apply(self._states[component], transition)
+    def _options(self, component, state):
+        return tuple(infer(state, self._rules[component], self._clauses[component]))
+
+    def options(self, component):
+        return self._options(component, self._states[component])
+
+    def _rewrite(self, component, state, transitions):
+        local = apply(state, *transitions, clauses=self._clauses[component])
         deliveries = {}
         for atom, count in list(local.items()):
             if atom.name != 'send':
@@ -38,28 +69,75 @@ class Game:
             inbox = deliveries.setdefault(dest, Counter())
             inbox[Atom('recv', (component, topic, *payload))] += count
             del local[atom]
-        # Validate all outgoing messages before committing any changes.
-        self._states[component] = local
-        for dest, inbox in deliveries.items():
-            self._states[dest].update(inbox)
+        return local, deliveries
 
-    def world_phase(self, budget, select=lambda options: options[0]):
-        """Bounded resolution. Return number of world transitions executed."""
+    @staticmethod
+    def _merge(outbox, deliveries):
+        for dest, inbox in deliveries.items():
+            outbox.setdefault(dest, Counter()).update(inbox)
+
+    @staticmethod
+    def _deliver(states, outbox):
+        for dest, inbox in outbox.items():
+            states[dest].update(inbox)
+
+    def step(self, component, transition):
+        """Manual immediate step, outside the synchronized game scheduler."""
+        if self._resolving:
+            raise ValueError('resume world resolution before manual steps')
+        if transition not in self.options(component):
+            raise ValueError('not an enabled local transition')
+        local, deliveries = self._rewrite(component, self._states[component], (transition,))
+        self._states[component] = local
+        self._deliver(self._states, deliveries)
+
+    def world_phase(self, budget, select=first):
+        """Execute parallel waves; publish responses only at world quiescence.
+
+        Return the number of waves. On budget exhaustion, retain the world
+        and unpublished outbox; resume with world_phase before another round.
+        """
         if budget < 0:
             raise ValueError('negative budget')
-        for i in range(budget):
+        self._resolving = True
+        for i in range(budget + 1):
             options = self.options('world')
             if not options:
+                self._deliver(self._states, self._pending)
+                self._pending = {}
+                self._resolving = False
                 return i
-            self.step('world', select(options))
-        return budget
+            if i == budget:
+                return budget
+            batch = maximal_batch(self._states['world'], options, select)
+            local, deliveries = self._rewrite('world', self._states['world'], batch)
+            self._states['world'] = local
+            self._merge(self._pending, deliveries)
 
-    def round(self, select_player, world_budget=100, select_world=lambda opts: opts[0]):
-        """Each player chooses once from a private menu, then resolve world."""
+    def round(self, select_player, world_budget=100, select_world=first, *, brain_budget=1):
+        """Stage independent brain turns, commit together, then resolve world.
+
+        A selector may return None to commit its turn. Exceptions before the
+        barrier discard all staged brain changes and outgoing messages.
+        """
+        if brain_budget <= 0 or world_budget < 0:
+            raise ValueError('invalid brain or world budget')
+        if self._resolving or self.options('world'):
+            raise ValueError('world must quiesce before brain turns')
+        staged = {p: s.copy() for p, s in self._states.items()}
+        outbox = {}
         for p in self.players:
-            options = self.options(p)
-            if options:
-                chosen = select_player(p, self.state(p), options)
-                if chosen is not None:
-                    self.step(p, chosen)
+            for _ in range(brain_budget):
+                options = self._options(p, staged[p])
+                if not options:
+                    break
+                chosen = select_player(p, staged[p].copy(), options)
+                if chosen is None:
+                    break
+                if chosen not in options:
+                    raise ValueError('not an enabled local transition')
+                staged[p], deliveries = self._rewrite(p, staged[p], (chosen,))
+                self._merge(outbox, deliveries)
+        self._deliver(staged, outbox)
+        self._states = staged
         return self.world_phase(world_budget, select_world)

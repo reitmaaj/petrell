@@ -17,14 +17,17 @@ class StubGame:
         self.phases += 1
         return 0
 
-    def round(self, select_player, world_budget, select_world):
+    def round(self, select_player, world_budget, select_world, *, brain_budget=1):
+        staged = []
         for player in self.players:
             options = self.options(player)
             if options:
                 choice = select_player(player, {}, options)
                 if choice is not None:
-                    self.applied.append((player, choice))
-                    self.menus[player] = ()
+                    staged.append((player, choice))
+        for player, choice in staged:
+            self.applied.append((player, choice))
+            self.menus[player] = ()
         return self.world_phase(world_budget, select_world)
 
 
@@ -64,7 +67,7 @@ class ReplTests(unittest.TestCase):
         g = StubGame()
         prompts, _ = self.run_script(g, ['1'])
         self.assertEqual(prompts, ['alice> ', 'bob> '])
-        self.assertEqual(g.applied, [('alice', 'a1')])
+        self.assertEqual(g.applied, [])
         self.assertEqual(g.phases, 1)
 
     def test_skip_empty_brain(self):
