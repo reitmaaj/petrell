@@ -5,6 +5,7 @@ scout_right("odysseus").
 scout_right("dolon").
 craftsman("hephaestus").
 craft_right("hephaestus").
+armour_request_right("achilles").
 armour("achilles","original").
 river_domain("scamander").
 river_right("scamander").
@@ -31,7 +32,7 @@ ready(), dream(P,G), life(P,"alive") -> life(P,"alive"), doubted_dream(P,G), eve
 ready(), scout_right(P), side(P,T), enemy_side(T,S), life(P,"alive"), war_on() -> side(P,T), enemy_side(T,S), life(P,"alive"), intelligence(P,S), event(P,"reconnoitre",S).
 ready(), intelligence(P,S), life(P,"alive"), side(P,T) -> life(P,"alive"), side(P,T), intelligence_report(T,S), event(P,"report_intelligence",S).
 ready(), intelligence_report("achaean","trojan"), active(P), side(P,"achaean"), pressure(N), shift(N,-2,M), changed(N,M), war_on() -> side(P,"achaean"), pressure(M), event(P,"exploit_intelligence","trojan").
-ready(), mourning(P), armour(P,"lost"), patron(G,P) -> mourning(P), armour(P,"lost"), patron(G,P), armour_request(P,G), event(P,"request_armour",G).
+ready(), armour_request_right(P), mourning(P), armour(P,"lost"), patron(G,P) -> mourning(P), armour(P,"lost"), patron(G,P), armour_request(P,G), event(P,"request_armour",G).
 ready(), armour_request(P,G), craftsman(H), craft_right(H) -> craftsman(H), commission(H,P), event(G,"commission_armour",H).
 ready(), commission(H,P), craftsman(H) -> craftsman(H), forged(H,P), event(H,"forge_armour",P).
 ready(), forged(H,P), armour(P,"lost"), life(P,"alive") -> armour(P,"divine"), life(P,"alive"), event(P,"receive_armour",H).
