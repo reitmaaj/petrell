@@ -1,7 +1,8 @@
 """Bulk-synchronous networks of local PMR + Datalog components."""
-from collections import Counter
+from collections import Counter, OrderedDict
 from dataclasses import dataclass
-from .pmr import Atom, Document, Transition, apply, closure, infer
+from .pmr import Atom, Document, Transition
+from .evaluator import Evaluator
 
 
 def first(options):
@@ -11,18 +12,27 @@ def first(options):
 def maximal_batch(state, options, select=first):
     """Greedy maximal compatible subset of distinct instances."""
     remaining = state.copy()
-    candidates = list(dict.fromkeys(options))
+    demands = {t: Counter(t.lhs) for t in dict.fromkeys(options)}
+    eligible = OrderedDict((t, d) for t, d in demands.items()
+                           if all(remaining[a] >= n for a, n in d.items()))
+    dependents = {}
+    for t, demand in eligible.items():
+        for a, n in demand.items():
+            dependents.setdefault(a, []).append((n, t))
+    for entries in dependents.values():
+        entries.sort(key=lambda item: item[0])
     selected = []
-    while candidates:
-        eligible = tuple(t for t in candidates if all(remaining[a] >= n for a, n in Counter(t.lhs).items()))
-        if not eligible:
-            break
-        chosen = select(eligible)
+    while eligible:
+        chosen = next(iter(eligible)) if select is first else select(tuple(eligible))
         if chosen not in eligible:
             raise ValueError('selector returned an ineligible transition')
         selected.append(chosen)
-        remaining -= Counter(chosen.lhs)
-        candidates.remove(chosen)
+        for a, n in eligible.pop(chosen).items():
+            remaining[a] -= n
+            entries = dependents[a]
+            while entries and entries[-1][0] > remaining[a]:
+                _, t = entries.pop()
+                eligible.pop(t, None)
     return tuple(selected)
 
 
@@ -74,6 +84,8 @@ class Network:
         if any(not isinstance(edge, tuple) or len(edge) != 2 or any(n not in self._components for n in edge)
                for edge in self.channels):
             raise ValueError('invalid channel')
+        self._evaluators = {n: Evaluator(c.document.rules, c.document.clauses)
+                            for n, c in self._components.items()}
         self._phase = None
         self.epoch = 0
 
@@ -81,24 +93,22 @@ class Network:
         return self._states[name].copy()
 
     def _derived(self, name, state):
-        return closure(state, self._components[name].document.clauses)
+        return self._evaluators[name].evaluate(state, trusted=True).derived
 
     def derived(self, name):
         return self._derived(name, self._states[name])
 
     def _options(self, name, state):
-        doc = self._components[name].document
-        return tuple(infer(state, doc.rules, doc.clauses))
+        return self._evaluators[name].evaluate(state, trusted=True).options()
 
     def options(self, name):
         return self._options(name, self._states[name])
 
     def _rewrite(self, name, state, batch):
-        local = apply(state, *batch, clauses=self._components[name].document.clauses)
+        local = self._evaluators[name].evaluate(state, trusted=True).apply(batch)
         outgoing = {}
-        for atom, count in list(local.items()):
-            if atom.name != 'send':
-                continue
+        for atom in dict.fromkeys(a for t in batch for a in t.rhs if a.name == 'send'):
+            count = local[atom]
             if len(atom.args) < 2:
                 raise ValueError('send requires destination and topic')
             dest, topic, *payload = atom.args
@@ -139,7 +149,7 @@ class Phase:
     def __init__(self, network, active):
         self._network = network
         self.active = active
-        self._states = {n: network.state(n) for n in active}
+        self._states = {n: network._states[n] for n in active}
         self._outbox = {}
         self._busy = False
 
@@ -178,7 +188,8 @@ class Phase:
                 batch = (chosen,) if isinstance(chosen, Transition) else tuple(chosen)
                 if not batch:
                     break
-                if any(t not in options for t in batch):
+                enabled = set(options)
+                if any(t not in enabled for t in batch):
                     raise ValueError('not an enabled local transition')
                 state, outgoing = self._network._rewrite(name, state, batch)
                 self._states[name] = state
@@ -193,8 +204,10 @@ class Phase:
         """Publish local states and all routed messages as one barrier."""
         self._check()
         net = self._network
-        states = {n: self._states.get(n, s).copy() for n, s in net._states.items()}
+        states = dict(net._states)
+        states.update(self._states)
         for dest, inbox in self._outbox.items():
+            states[dest] = states[dest].copy()
             states[dest].update(inbox)
         net._states = states
         net.epoch += 1

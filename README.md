@@ -97,8 +97,9 @@ and no head-only variables. An IDB atom on a rewrite's left side is a shared,
 nonconsuming guard. Guards may also bind variables. Repeating a guard does not
 require another resource; repeating an EDB atom does.
 
-The evaluator recomputes the least fixed point for each snapshot, including
-the initial one and every world wave. Removing the last supporting resource
+The evaluator maintains the least fixed point for each snapshot, including
+the initial one and every world wave. Unchanged dependency groups reuse their
+closure and indexes; affected recursive groups use semi-naive evaluation. Removing the last supporting resource
 automatically invalidates dependent conclusions; derived atoms never enter the
 authoritative multiset. No separate retraction rules or persistence semantics
 are required. The same optional Horn fragment is available to each brain.
@@ -237,5 +238,8 @@ matching is bounded by the Python recursion limit. The parser uses Python's
 Unicode tables and character-based diagnostics rather than libpmr89's byte
 offsets. Rule options and printed multiplicities are materialized by the CLI.
 
-The Horn evaluator uses naive finite fixed-point iteration; there is no incremental
-view maintenance or join optimizer. Parallelism is semantic, not multithreaded.
+The Horn evaluator compiles dependency groups and uses semi-naive fixed-point
+iteration, cached relation supports and lazy argument indexes. Changed groups
+recompute from scratch; full cross-snapshot incremental maintenance and a
+cost-based join optimizer remain future work. Parallelism is semantic, not
+multithreaded. See [optimization results](benchmarks/OPTIMIZATION.md).

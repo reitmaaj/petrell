@@ -1,5 +1,5 @@
 """Finite, function-free parameterized multiset rewriting with positive Horn views."""
-from collections import Counter, defaultdict
+from collections import Counter
 from dataclasses import dataclass
 import json
 import re
@@ -243,53 +243,10 @@ def ground(atom, binding):
     return Atom(atom.name, tuple(binding[t] if isinstance(t, Var) else t for t in atom.args))
 
 
-def make_index(atoms):
-    index = defaultdict(list)
-    for atom in sorted(atoms, key=format_atom):
-        index[atom.signature].append(atom)
-    return index
-
-
-def bindings(patterns, index, remaining=None, observed=frozenset()):
-    """Join set-valued observations and optionally reserve linear resources."""
-    def match(pos, binding):
-        if pos == len(patterns):
-            yield binding
-            return
-        pattern = patterns[pos]
-        linear = remaining is not None and pattern.signature not in observed
-        for fact in index[pattern.signature]:
-            if linear and remaining[fact] <= 0:
-                continue
-            bound = binding.copy()
-            for x, y in zip(pattern.args, fact.args):
-                if isinstance(x, Var):
-                    if bound.setdefault(x, y) != y:
-                        break
-                elif x != y:
-                    break
-            else:
-                if linear:
-                    remaining[fact] -= 1
-                yield from match(pos + 1, bound)
-                if linear:
-                    remaining[fact] += 1
-    yield from match(0, {})
-
-
 def closure(state, clauses):
     """Least fixed point of positive Horn clauses; return IDB atoms only."""
-    clauses = tuple(clauses)
-    base = {a for a, count in state.items() if count > 0}
-    validate(base, (), clauses)
-    derived = set()
-    while clauses:
-        index = make_index(base | derived)
-        new = {ground(c.head, b) for c in clauses for b in bindings(c.body, index)} - derived
-        if not new:
-            break
-        derived.update(new)
-    return frozenset(derived)
+    from .evaluator import Evaluator
+    return Evaluator((), clauses).evaluate(state).derived
 
 
 @dataclass(frozen=True)
@@ -305,28 +262,11 @@ class Transition:
 
 def infer(state, rules, clauses=()):
     """Enumerate ground instances; derived LHS atoms are shared guards."""
-    rules, clauses = tuple(rules), tuple(clauses)
-    base = {a for a, count in state.items() if count > 0}
-    idb = validate(base, rules, clauses)
-    index = make_index(base | closure(state, clauses))
-    for number, rule in enumerate(rules):
-        for binding in bindings(rule.lhs, index, Counter(state), idb):
-            lhs = tuple(ground(a, binding) for a in rule.lhs if a.signature not in idb)
-            guards = tuple(ground(a, binding) for a in rule.lhs if a.signature in idb)
-            rhs = tuple(ground(a, binding) for a in rule.rhs)
-            yield Transition(number, lhs, rhs, guards)
+    from .evaluator import Evaluator
+    yield from Evaluator(rules, clauses).evaluate(state)._infer()
 
 
 def apply(state, *transitions, clauses=()):
     """Atomic batch; every guard and resource is checked in the pre-state."""
-    clauses = tuple(clauses)
-    lhs = Counter(a for t in transitions for a in t.lhs)
-    rhs = Counter(a for t in transitions for a in t.rhs)
-    guards = {a for t in transitions for a in t.guards}
-    idb = validate((a for a, n in state.items() if n > 0), (), clauses)
-    if (variables(lhs) or variables(rhs) or variables(guards)
-            or any(a.signature in idb for a in lhs.keys() | rhs.keys())
-            or any(state[a] < n for a, n in lhs.items())
-            or not guards <= closure(state, clauses)):
-        raise ValueError('invalid or conflicting transition')
-    return (Counter(state) - lhs) + rhs
+    from .evaluator import Evaluator
+    return Evaluator((), clauses).evaluate(state).apply(transitions)
