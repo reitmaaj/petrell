@@ -16,7 +16,7 @@ START = {
 }
 CONTINUE = frozenset(("recall","acknowledge","pass","notice_fear","remove",
     "embrace","end_exchange","plead","accept_duel","prevail",
-    "press_assault","press_counterattack","suffer_losses"))
+    "press_assault","press_counterattack","suffer_losses","damage_wall"))
 END = {
     "refuse": ("P","Q"), "reject": ("P","Q"), "accept": ("P","Q"),
     "resume_duty": ("P","Q"), "heed_family": ("P","Q"),
