@@ -47,6 +47,50 @@ class Horn:
             raise ValueError('unbound Horn head variable')
 
 
+def validate_identifier(name):
+    if (type(name) is not str or not name.isidentifier() or name.startswith('_')
+            or unicodedata.normalize('NFC', name) != name):
+        raise ValueError('invalid identifier')
+
+
+def validate_atoms(atoms):
+    """Check the Python representation against the text term domain."""
+    for atom in atoms:
+        if not isinstance(atom, Atom) or not isinstance(atom.args, tuple):
+            raise ValueError('invalid atom')
+        validate_identifier(atom.name)
+        for term in atom.args:
+            if isinstance(term, Var):
+                validate_identifier(term.name)
+            elif type(term) is str:
+                try:
+                    term.encode('utf-8')
+                except UnicodeError as exc:
+                    raise ValueError('invalid string') from exc
+            elif type(term) is not int:
+                raise ValueError('invalid constant')
+
+
+def validate_program(facts, rules, clauses):
+    validate_atoms(facts)
+    for rule in rules:
+        validate_atoms(rule.lhs)
+        validate_atoms(rule.rhs)
+    for clause in clauses:
+        validate_atoms((clause.head,))
+        validate_atoms(clause.body)
+
+
+def validate_state(state):
+    # Check before equality/cache lookups: bools and floats compare equal
+    # to integers in Python, but are outside the multiset domain.
+    if any(type(n) is not int or n < 0 for n in state.values()):
+        raise ValueError('invalid multiset multiplicity')
+    validate_atoms(state)
+    if variables(state):
+        raise ValueError('nonground state')
+
+
 def derived_signatures(clauses):
     return {c.head.signature for c in clauses}
 
@@ -70,6 +114,7 @@ class Document:
     clauses: tuple = ()
 
     def __post_init__(self):
+        validate_program(self.facts, self.rules, self.clauses)
         validate(self.facts, self.rules, self.clauses)
 
 
@@ -228,6 +273,7 @@ def format_horn(clause):
 
 
 def format_state(state):
+    validate_state(state)
     return ''.join((format_atom(a) + '.\n') * state[a]
                    for a in sorted(state, key=format_atom))
 

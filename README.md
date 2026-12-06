@@ -233,8 +233,9 @@ Single-process, single-threaded proof of concept, in-memory only. No
 networking, durable transactions, authentication, process isolation, general
 planning or incremental Datalog maintenance. Private menus do not constitute a
 security boundary; the host and game rules are trusted. Repeated rules can
-accumulate facts or loop. Enumeration can grow combinatorially, and recursive
-matching is bounded by the Python recursion limit. The parser uses Python's
+accumulate facts or loop. Enumeration can grow combinatorially. Matching uses an explicit DFS stack
+rather than Python recursion. Python API states require nonnegative integer
+counts and valid ground atoms; program validation enforces the text term domain. The parser uses Python's
 Unicode tables and character-based diagnostics rather than libpmr89's byte
 offsets. Rule options and printed multiplicities are materialized by the CLI.
 

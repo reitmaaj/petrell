@@ -1,6 +1,7 @@
 """Compiled local inference with bounded snapshot and relation caches."""
 from collections import Counter, defaultdict
-from .pmr import Atom, Transition, Var, format_atom, ground, validate, variables
+from .pmr import (Atom, Transition, Var, format_atom, ground, validate,
+                  validate_atoms, validate_program, validate_state, variables)
 
 
 class Relation:
@@ -62,10 +63,7 @@ def join(patterns, relations, remaining=None, observed=frozenset(), delta=None):
         plan.insert(0, plan.pop(delta[0]))
     binding = {}
 
-    def match(pos):
-        if pos == len(plan):
-            yield binding.copy()
-            return
+    def candidates(pos):
         i, pattern = plan[pos]
         relation = delta[1] if delta is not None and i == delta[0] else relations.get(pattern.signature, EMPTY)
         linear = ordered and pattern.signature not in observed
@@ -85,12 +83,38 @@ def join(patterns, relations, remaining=None, observed=frozenset(), delta=None):
             else:
                 if linear:
                     remaining[fact] -= 1
-                yield from match(pos + 1)
-                if linear:
-                    remaining[fact] += 1
+                try:
+                    yield
+                finally:
+                    if linear:
+                        remaining[fact] += 1
+                    for term in added:
+                        del binding[term]
+                continue
             for term in added:
                 del binding[term]
-    yield from match(0)
+
+    if not plan:
+        yield {}
+        return
+    # Each suspended iterator owns one level's bindings and resource
+    # reservation. An explicit DFS stack avoids Python recursion limits.
+    stack = [candidates(0)]
+    try:
+        while stack:
+            try:
+                next(stack[-1])
+            except StopIteration:
+                stack.pop()
+                continue
+            if len(stack) == len(plan):
+                yield binding.copy()
+            else:
+                stack.append(candidates(len(stack)))
+    finally:
+        for frame in reversed(stack):
+            frame.close()
+
 
 
 def dependency_groups(clauses):
@@ -195,6 +219,11 @@ class Snapshot:
                 yield Transition(number, lhs, rhs, guards)
 
     def apply(self, transitions):
+        transitions = tuple(transitions)
+        for t in transitions:
+            validate_atoms(t.lhs)
+            validate_atoms(t.rhs)
+            validate_atoms(t.guards)
         lhs = Counter(a for t in transitions for a in t.lhs)
         rhs = Counter(a for t in transitions for a in t.rhs)
         guards = {a for t in transitions for a in t.guards}
@@ -210,6 +239,7 @@ class Evaluator:
     """One latest snapshot and one cache entry per dependency group/component."""
     def __init__(self, rules, clauses):
         self.rules, self.clauses = tuple(rules), tuple(clauses)
+        validate_program((), self.rules, self.clauses)
         self.idb = frozenset(validate((), self.rules, self.clauses))
         self.groups = dependency_groups(self.clauses)
         self._base = {}
@@ -220,6 +250,8 @@ class Evaluator:
     def evaluate(self, state, *, trusted=False):
         # Only the network may opt into identity checks: its states are replaced,
         # never mutated after publication. Public mutable inputs use equality.
+        if not trusted:
+            validate_state(state)
         if self._snapshot is not None and ((trusted and state is self._source)
                                            or self._snapshot._state == state):
             self._source = state if trusted else None

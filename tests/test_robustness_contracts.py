@@ -1,11 +1,12 @@
-"""Boundary contracts and explicit reproductions of frozen-engine limitations."""
+"""Boundary contracts and regressions for previously discovered engine defects."""
 from collections import Counter
 from contextlib import contextmanager
 import sys
 import unittest
 
-from petrell import Atom, Document, Game, Network, Policy, Var, apply, closure, infer, parse
-from petrell.evaluator import Evaluator
+from petrell import (Atom, Document, Game, Horn, Network, Policy, Rule, Transition, Var,
+                     apply, closure, format_state, infer, parse)
+from petrell.evaluator import Evaluator, Relation, join
 
 
 @contextmanager
@@ -81,14 +82,9 @@ class BoundaryTests(unittest.TestCase):
         self.assertFalse(net.state('b'))
 
 
-class KnownLimitations(unittest.TestCase):
-    """Desired hardening properties, not claims about the existing contract.
+class FixedRegressions(unittest.TestCase):
+    """Reproducers of defects discovered by the frozen-engine test pyramid."""
 
-    Expected failures are visible in normal test output. Unexpected success
-    requires review/removal of the marker after a future engine correction.
-    """
-
-    @unittest.expectedFailure
     def test_wide_valid_pmr_rule_does_not_overflow_stack(self):
         width = 300
         doc = parse('a().' * width + ','.join(['a()'] * width) + '->done().')
@@ -97,7 +93,6 @@ class KnownLimitations(unittest.TestCase):
         self.assertEqual(len(options), 1)
         self.assertEqual(apply(Counter(doc.facts), options[0]), Counter({Atom('done'): 1}))
 
-    @unittest.expectedFailure
     def test_wide_valid_horn_rule_does_not_overflow_stack(self):
         width = 300
         doc = parse('a(). h():-' + ','.join(['a()'] * width) + '.')
@@ -105,22 +100,89 @@ class KnownLimitations(unittest.TestCase):
             result = closure(Counter(doc.facts), doc.clauses)
         self.assertEqual(result, {Atom('h')})
 
-    @unittest.expectedFailure
     def test_negative_multiset_counts_rejected_at_python_api(self):
         with self.assertRaises(ValueError):
             apply(Counter({Atom('a'): -1}))
 
-    @unittest.expectedFailure
     def test_fractional_multiset_counts_rejected_at_python_api(self):
         with self.assertRaises(ValueError):
             tuple(infer(Counter({Atom('a'): 1.5}), parse('a()->b().').rules))
 
-    @unittest.expectedFailure
     def test_unsupported_python_constant_rejected_at_document_construction(self):
         with self.assertRaises(ValueError):
             Document((Atom('a', (1.5,)),), ())
 
-    @unittest.expectedFailure
     def test_invalid_python_predicate_rejected_at_document_construction(self):
         with self.assertRaises(ValueError):
             Document((Atom('bad-name'),), ())
+
+
+    def test_bad_counts_rejected_even_when_equal_to_cached_state(self):
+        doc = parse('a(). a()->b(). h():-a().')
+        evaluator = Evaluator(doc.rules, doc.clauses)
+        state = Counter(doc.facts)
+        original = evaluator.evaluate(state)
+        for count in (1.0, True, 0.0, False, -1, 1.5):
+            bad = Counter({Atom('a'): count})
+            for operation in (evaluator.evaluate, lambda s: closure(s, doc.clauses),
+                              lambda s: tuple(infer(s, doc.rules)), lambda s: apply(s), format_state):
+                with self.subTest(count=count, operation=operation), self.assertRaises(ValueError):
+                    operation(bad)
+        self.assertIs(evaluator.evaluate(state), original)
+
+    def test_invalid_terms_and_identifiers_in_rules_and_clauses(self):
+        for atom in (Atom('bad-name'), Atom('_hidden'), Atom('e\u0301'),
+                     Atom('p', (True,)), Atom('p', (1.0,)), Atom('p', (None,)),
+                     Atom('p', ('\ud800',)), Atom('p', (Var('bad-var'),))):
+            rule = Rule((atom,), (Atom('out'),))
+            clause = Horn(Atom('h'), (atom,))
+            for operation in (lambda: Document((), (rule,)),
+                              lambda: Document((), (), (clause,)),
+                              lambda: tuple(infer(Counter(), (rule,))),
+                              lambda: closure(Counter(), (clause,))):
+                with self.subTest(atom=repr(atom)), self.assertRaises(ValueError):
+                    operation()
+
+    def test_invalid_ground_atoms_in_state_and_transition(self):
+        valid = Counter({Atom('p', (1,)): 1})
+        e = Evaluator((), ())
+        e.evaluate(valid)
+        for atom in (Atom('p', (True,)), Atom('p', (1.0,)), Atom('bad-name'),
+                     Atom('p', ('\ud800',))):
+            bad = Counter({atom: 1})
+            for operation in (e.evaluate, format_state, lambda s: apply(s)):
+                with self.subTest(atom=repr(atom)), self.assertRaises(ValueError):
+                    operation(bad)
+            with self.assertRaises(ValueError):
+                apply(valid, Transition(0, (), (atom,)))
+            with self.assertRaises(ValueError):
+                apply(valid, Transition(0, (atom,), ()))
+        self.assertEqual(valid, Counter({Atom('p', (1,)): 1}))
+
+    def test_invalid_component_name_cannot_enter_mailbox(self):
+        with self.assertRaises(ValueError):
+            Network({'\ud800': parse('')})
+
+    def test_wide_branching_match_restores_resources_and_order(self):
+        width = 1100
+        text = 'p(1).p(2).' + 'a().' * width
+        text += 'p(X),' + ','.join(['a()'] * width) + ',p(Y)->out(X,Y).'
+        text += 'p(X)->single(X).'
+        doc = parse(text)
+        state = Counter(doc.facts)
+        opts = tuple(infer(state, doc.rules))
+        self.assertEqual([t.rhs[0] for t in opts],
+                         [Atom('out', (1, 2)), Atom('out', (2, 1)),
+                          Atom('single', (1,)), Atom('single', (2,))])
+        self.assertEqual(state[Atom('a')], width)
+
+    def test_join_early_close_releases_all_reservations(self):
+        a, b = Atom('a', (1,)), Atom('b', (2,))
+        remaining = Counter({a: 1, b: 1})
+        patterns = (Atom('a', (Var('X'),)), Atom('b', (Var('Y'),)))
+        iterator = join(patterns, {a.signature: Relation((a,)), b.signature: Relation((b,))}, remaining)
+        self.assertEqual(next(iterator), {Var('X'): 1, Var('Y'): 2})
+        self.assertEqual(remaining[a], 0)
+        self.assertEqual(remaining[b], 0)
+        iterator.close()
+        self.assertEqual(remaining, Counter({a: 1, b: 1}))

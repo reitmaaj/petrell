@@ -69,8 +69,13 @@ class Network:
     a privileged role. Execution is single-threaded, with synchronous semantics.
     """
     def __init__(self, components, channels=None):
-        if not all(isinstance(n, str) and n for n in components):
+        if not all(type(n) is str and n for n in components):
             raise ValueError('invalid component name')
+        try:
+            for name in components:
+                name.encode('utf-8')
+        except UnicodeError as exc:
+            raise ValueError('invalid component name') from exc
         self.names = tuple(sorted(components))
         self._components = {n: (c if isinstance(c, Component) else Component(c))
                             for n, c in components.items()}

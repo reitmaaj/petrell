@@ -13,7 +13,7 @@ Optional coverage (install coverage separately):
     python -m coverage run --branch -m unittest discover -s tests
     python -m coverage report --include='*/petrell/*'
 
-## Results
+## Original frozen-engine results
 
 161 test methods: 155 passed, six expected failures, no unexpected failures.
 2,637 lines of Python tests and mutation harness versus 891 lines of Python
@@ -49,10 +49,9 @@ mutation score. Tests use only the standard library; coverage is optional.
   and victory for five generated games and two targeted edge cases. Further
   tests cover explicit passes, sole requests and budget-fragmented replays.
 
-## Confirmed limitations and desired hardening
+## Defects identified in the frozen baseline
 
-Six expected-failure tests preserve these reproducible issues without fixing
-the frozen engine:
+The frozen baseline recorded six expected-failure tests for these issues:
 
 1. Valid PMR rules with wide bodies exceed the recursive matcher's Python
    call-stack budget. Replace recursive matching with an explicit stack or
@@ -79,6 +78,32 @@ not establish formal correctness, unbounded scalability, thread safety,
 or resistance to arbitrary resource exhaustion. No external fuzzing engine,
 cross-version test matrix or memory-exhaustion campaign was run.
 
-Future fixes should remove the corresponding expectedFailure marker only
-after the reproducer passes. An unexpected success already fails unittest
-discovery, prompting that review.
+
+
+## Corrective follow-up
+
+All six reproducers now pass as ordinary tests. The matcher uses an explicit
+depth-first stack of suspended candidate iterators; it preserves canonical
+ordering and restores bindings and resource reservations on backtracking or
+early generator close. Rule width is no longer constrained by Python's call
+stack. Search can still grow combinatorially.
+
+Documents and evaluator programs reject invalid identifiers and constants.
+Public multiset evaluation and state printing reject negative, fractional or
+Boolean counts, including values equal to a cached integer count. Validation
+precedes snapshot lookup. Zero counts remain legal and unobservable.
+Batch application validates transition atoms, including guards. Component
+names must be nonempty UTF-8-encodable strings so routing cannot manufacture
+invalid source constants. Low-level Atom/Var constructors remain simple value
+objects; validation occurs at program, state and application boundaries.
+
+No language, message scheduling, canonical menu ordering or resource
+arbitration changes. All 167 tests pass without expected failures; all 18
+targeted mutants are killed. All 33 benchmark repetitions pass their
+correctness assertions. On the same shared Linux/Python 3.13.5 environment,
+median melee round latency is 24.32 ms (previous 26.26), transit-64 dispatch
+cycle 4.68 ms (previous 4.96), and relay-32 barrier 22.57 ms (previous 22.40).
+All workload medians are within approximately 18% of the previous optimized
+baseline; these are noisy historical comparisons, not controlled speedup
+claims. Memory, exhaustive fuzzing, and cross-version validation remain
+outside this corrective pass.
