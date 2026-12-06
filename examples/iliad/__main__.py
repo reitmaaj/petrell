@@ -5,7 +5,8 @@ from petrell import Atom
 from petrell.presentation.frame import make_frame
 from petrell.presentation.session import add_arguments, configured_session
 from .scenario import CAST, GODS, run
-from .scenes import dramatic_scenes, scene_threads, QUESTIONS
+from .scenes import activity_scenes, scene_threads
+from .activity_view import TACTICAL
 from .closure import coherence, assess
 
 def main():
@@ -27,43 +28,47 @@ def main():
         dramatic = []
         appraisal = []
         deliberation = []
-        state, history = run(a.seed, a.turns, None if a.human == "none" else a.human, trace=trace, dramatic=dramatic, appraisal=appraisal, deliberation=deliberation)
+        activities = []
+        state, history = run(a.seed, a.turns, None if a.human == "none" else a.human, trace=trace, dramatic=dramatic, appraisal=appraisal, deliberation=deliberation, activities=activities)
         reports = list(assess(dramatic))
         candidates = [r.event for r in reports if r.candidate]
         end = candidates[0] if a.ending == "closure" and candidates else len(history)
         presented = history[:end]
         report = reports[end-1] if end else None
         print("In the tenth year of the war, the Achaeans lay before Troy.")
-        for i, scene in enumerate(dramatic_scenes(presented, dramatic[:end], trace[:end]), 1):
+        for i, scene in enumerate(activity_scenes(presented, dramatic[:end], trace[:end], activities[:end]), 1):
             print(f"\nScene {i}: {scene.domain}")
-            facts = Counter(Atom("event", (j, *event))
-                            for j, event in enumerate(scene.events, scene.start))
-            facts[Atom("dramatic_question", (QUESTIONS[scene.domain],))] = 1
-            causes = {parent for j in range(scene.start, scene.end+1)
-                      for parent in trace[j-1] if parent < scene.start}
-            for j in sorted(causes | set(scene.callbacks)):
-                facts[Atom("earlier_event", (j, *history[j-1]))] = 1
-            for j in range(scene.start, scene.end+1):
-                for parent in trace[j-1]:
-                    facts[Atom("resource_dependency", (j, parent))] = 1
-            changes, active = scene_threads(scene, dramatic)
-            for j,t in changes:
-                facts[Atom("thread_change", (j,t.status,t.opened,*t.key))] = 1
-                facts[Atom("thread_question", (t.opened,*t.key,t.question))] = 1
-            for t in active:
-                facts[Atom("open_thread", (t.opened,t.updated,*t.key))] = 1
-            for j in range(scene.start, scene.end+1):
+            facts = Counter()
+            first, last = activities[scene.start-1], activities[scene.end-1]
+            if first.location:
+                facts[Atom("setting", (first.location,))] = 1
+            tactical = Counter()
+            for j,event in enumerate(scene.events, scene.start):
+                actor,verb,target = event
+                if verb in TACTICAL:
+                    tactical[event] += 1
+                else:
+                    facts[Atom("event", (j,*event))] = 1
+                for subject in activities[j-1].subjects:
+                    facts[Atom("event_subject", (j,*subject))] = 1
                 for change in appraisal[j-1]:
-                    facts[Atom("value_change", (j,change.actor,change.value,change.before,change.after,change.reason))] = 1
-            for j in range(scene.start, scene.end+1):
-                tradeoffs, revision = deliberation[j-1]
-                for t in tradeoffs:
-                    facts[Atom("commitment_evaluation", (j,t.purpose,t.target,t.strength,round(100*t.gain)))] = 1
-                if revision:
-                    actor, old, new = revision
-                    facts[Atom("strategy_revision", (j,actor,old.approach if old else "none",new.approach if new else "none"))] = 1
+                    direction = "increased" if change.after > change.before else "decreased"
+                    facts[Atom("motivation_change", (j,change.actor,change.value,direction,change.reason))] = 1
+            for event,count in tactical.items():
+                facts[Atom("tactical_summary", (*event,count))] = 1
+            if first.key[0] == "operation":
+                for record in first.before:
+                    if record not in last.after:
+                        facts[Atom("military_before", record)] = 1
+                for record in last.after:
+                    if record not in first.before:
+                        facts[Atom("military_after", record)] = 1
+            for j in scene.callbacks:
+                if history[j-1][1] not in TACTICAL:
+                    facts[Atom("earlier_event", (j,*history[j-1]))] = 1
+            changes, active = scene_threads(scene, dramatic)
             if scene.end == end and report and report.candidate:
-                facts[Atom("narrative_closure", (end,round(100*report.coverage)))] = 1
+                facts[Atom("narrative_closure", (end,))] = 1
             if session is None:
                 for j,event in enumerate(scene.events, scene.start):
                     print(j, *event)
