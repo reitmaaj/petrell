@@ -10,30 +10,29 @@ at("astyanax","courtyard").
 at("andromache","courtyard").
 wearing("hector","helmet").
 frightening("helmet").
+fear_opportunity("astyanax","hector").
 memory("andromache","my_family_perished_in_war").
 memory("hector","i_owe_my_city_defence").
 memory("chryses","my_daughter_is_held_captive").
 memory("agamemnon","the_army_granted_me_my_prize").
-memory("achilles","my_prize_was_taken").
-memory("priam","i_have_lost_my_son").
 reason_topic("my_family_perished_in_war","family").
 reason_topic("i_owe_my_city_defence","family").
 reason_topic("my_daughter_is_held_captive","supplication").
 reason_topic("the_army_granted_me_my_prize","supplication").
 reason_topic("my_prize_was_taken","embassy").
 reason_topic("i_have_lost_my_son","ransom").
-priority(P,"recall",F,18) :- encounter(P,Q,K,L), turn(P,Q), memory(P,F), reason_topic(F,K).
-priority(P,"listen",Q,18) :- encounter(P,Q,K,L), uttered(Q,P,F), turn(P,Q).
-priority(P,"yield_floor",Q,3) :- encounter(P,Q,K,L), turn(P,Q).
-priority(P,"notice_fear",C,19) :- encounter(P,Q,"family",L), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O).
-priority(P,"remove",O,21) :- noticed_fear(P,C), wearing(P,O).
-priority(P,"embrace",C,20) :- comfort_ready(P,C).
-priority(P,"end_exchange",Q,8) :- encounter(P,Q,K,L), turn(P,Q), exchange_ready(P,Q).
-ready(), encounter(P,Q,K,L), turn(P,Q), memory(P,F), reason_topic(F,K) -> encounter(P,Q,K,L), turn(Q,P), uttered(P,Q,F), remembered_in(P,F), event(P,"recall",F).
-ready(), encounter(P,Q,K,L), turn(P,Q), uttered(Q,P,F) -> encounter(P,Q,K,L), turn(P,Q), heard(P,Q,F), exchange_ready(P,Q), event(P,"listen",Q).
-ready(), encounter(P,Q,K,L), turn(P,Q) -> encounter(P,Q,K,L), turn(Q,P), exchange_ready(Q,P), event(P,"yield_floor",Q).
-ready(), encounter(P,Q,"family",L), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O) -> encounter(P,Q,"family",L), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O), noticed_fear(P,C), event(P,"notice_fear",C).
+argument(P,F,K) :- memory(P,F), reason_topic(F,K).
+priority(P,"recall",F,19) :- encounter(A,B,K,L), turn(A,B,P,Q), argument(P,F,K).
+priority(P,"acknowledge",Q,18) :- encounter(A,B,K,L), turn(A,B,P,Q), uttered(A,B,Q,P,F).
+priority(P,"pass",Q,2) :- encounter(A,B,K,L), turn(A,B,P,Q).
+priority(P,"notice_fear",C,22) :- encounter(A,B,"family",L), turn(A,B,P,Q), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O), fear_opportunity(C,P).
+priority(P,"remove",O,24) :- noticed_fear(P,C), wearing(P,O).
+priority(P,"embrace",C,24) :- comfort_ready(P,C).
+priority(P,"end_exchange",Q,10) :- encounter(A,B,K,L), turn(A,B,P,Q), exchange_ready(A,B).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), memory(P,F), reason_topic(F,K) -> encounter(A,B,K,L), turn(A,B,Q,P), uttered(A,B,P,Q,F), remembered_in(P,F), event(P,"recall",F).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), uttered(A,B,Q,P,F) -> encounter(A,B,K,L), turn(A,B,P,Q), heard(P,Q,F), exchange_ready(A,B), event(P,"acknowledge",Q).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), exchange_pass(A,B) -> encounter(A,B,K,L), turn(A,B,Q,P), exchange_ready(A,B), event(P,"pass",Q).
+ready(), encounter(A,B,"family",L), turn(A,B,P,Q), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O), fear_opportunity(C,P) -> encounter(A,B,"family",L), turn(A,B,P,Q), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O), noticed_fear(P,C), event(P,"notice_fear",C).
 ready(), noticed_fear(P,C), wearing(P,O) -> holding(P,O), comfort_ready(P,C), event(P,"remove",O).
 ready(), comfort_ready(P,C) -> comforted(C,P), event(P,"embrace",C).
-ready(), encounter(P,Q,K,L), turn(P,Q), exchange_ready(P,Q) -> exchanged(P,Q,K), event(P,"end_exchange",Q).
-ready(), encounter(P,Q,K,L), turn(Q,P), exchange_ready(Q,P) -> exchanged(P,Q,K), event(Q,"end_exchange",P).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), exchange_ready(A,B) -> exchanged(A,B,K), event(P,"end_exchange",Q).
