@@ -1,0 +1,231 @@
+place("ash").
+place("ford").
+place("reeds").
+place("goldfields").
+place("thunder").
+place("ironwood").
+place("frost").
+place("barrow").
+place("godstone").
+edge("ash","ford").
+edge("ash","frost").
+edge("ash","godstone").
+edge("ash","thunder").
+edge("ford","reeds").
+edge("ford","goldfields").
+edge("ford","ironwood").
+edge("ford","thunder").
+edge("reeds","goldfields").
+edge("reeds","ironwood").
+edge("goldfields","thunder").
+edge("ironwood","frost").
+edge("ironwood","barrow").
+edge("frost","godstone").
+edge("barrow","reeds").
+edge("godstone","thunder").
+settled("ash").
+settled("ford").
+settled("reeds").
+settled("goldfields").
+settled("thunder").
+wild("ironwood").
+wild("frost").
+wild("barrow").
+wild("godstone").
+chief("ash","Hroth").
+champion("ash","Svan").
+skald("ash","Egil").
+chief("ford","Mael").
+champion("ford","Lug").
+skald("ford","Bran").
+chief("reeds","Aino").
+champion("reeds","Veli").
+skald("reeds","Siofra").
+chief("goldfields","Eochaid").
+champion("goldfields","Finn").
+skald("goldfields","Orla").
+chief("thunder","Runa").
+champion("thunder","Tor").
+skald("thunder","Niamh").
+table_living(1).
+table_living(2).
+table_living(3).
+table_living(4).
+table_living(5).
+table_living(6).
+table_living(7).
+table_living(8).
+table_living(9).
+table_living(10).
+table_living(11).
+table_living(12).
+living(V0) :- table_living(V0).
+table_two(2).
+table_two(3).
+table_two(4).
+table_two(5).
+table_two(6).
+table_two(7).
+table_two(8).
+table_two(9).
+table_two(10).
+table_two(11).
+table_two(12).
+two(V0) :- table_two(V0).
+table_roomfood(0).
+table_roomfood(1).
+table_roomfood(2).
+table_roomfood(3).
+table_roomfood(4).
+table_roomfood(5).
+table_roomfood(6).
+roomfood(V0) :- table_roomfood(V0).
+table_roomone(0).
+table_roomone(1).
+table_roomone(2).
+table_roomone(3).
+table_roomone(4).
+table_roomone(5).
+table_roomone(6).
+table_roomone(7).
+roomone(V0) :- table_roomone(V0).
+table_roomstock(0).
+table_roomstock(1).
+table_roomstock(2).
+table_roomstock(3).
+table_roomstock(4).
+table_roomstock(5).
+table_roomstock(6).
+table_roomstock(7).
+table_roomstock(8).
+table_roomstock(9).
+table_roomstock(10).
+roomstock(V0) :- table_roomstock(V0).
+table_roomgift(0).
+table_roomgift(1).
+table_roomgift(2).
+table_roomgift(3).
+table_roomgift(4).
+table_roomgift(5).
+table_roomgift(6).
+table_roomgift(7).
+table_roomgift(8).
+table_roomgift(9).
+table_roomgift(10).
+table_roomgift(11).
+roomgift(V0) :- table_roomgift(V0).
+table_roomgold(0).
+table_roomgold(1).
+table_roomgold(2).
+table_roomgold(3).
+table_roomgold(4).
+table_roomgold(5).
+roomgold(V0) :- table_roomgold(V0).
+table_roomfavor(0).
+table_roomfavor(1).
+table_roomfavor(2).
+roomfavor(V0) :- table_roomfavor(V0).
+table_wounded(1).
+table_wounded(2).
+table_wounded(3).
+table_wounded(4).
+table_wounded(5).
+table_wounded(6).
+table_wounded(7).
+wounded(V0) :- table_wounded(V0).
+table_poor(0).
+table_poor(1).
+table_poor(2).
+poor(V0) :- table_poor(V0).
+table_surplus(4).
+table_surplus(5).
+table_surplus(6).
+table_surplus(7).
+table_surplus(8).
+table_surplus(9).
+table_surplus(10).
+table_surplus(11).
+table_surplus(12).
+surplus(V0) :- table_surplus(V0).
+table_rich(6).
+table_rich(7).
+table_rich(8).
+table_rich(9).
+table_rich(10).
+table_rich(11).
+table_rich(12).
+rich(V0) :- table_rich(V0).
+table_different("hero").
+table_different("ash").
+table_different("ford").
+table_different("reeds").
+table_different("goldfields").
+table_different("thunder").
+table_different("ironwood").
+table_different("frost").
+table_different("barrow").
+table_different("godstone").
+different(V0) :- table_different(V0).
+table_not_hero("none").
+table_not_hero("ash").
+table_not_hero("ford").
+table_not_hero("reeds").
+table_not_hero("goldfields").
+table_not_hero("thunder").
+table_not_hero("ironwood").
+table_not_hero("frost").
+table_not_hero("barrow").
+table_not_hero("godstone").
+not_hero(V0) :- table_not_hero(V0).
+adjacent(X,Y) :- edge(X,Y).
+adjacent(Y,X) :- edge(X,Y).
+civil(L) :- settled(L).
+wilderness(L) :- wild(L).
+local_route(X,Y) :- adjacent(X,Y), civil(X), civil(Y).
+news_route(X,Y) :- local_route(X,Y).
+news_route(X,Y) :- adjacent(X,Z), adjacent(Z,Y), civil(X), civil(Y).
+hunt_range(X,X) :- place(X).
+hunt_range(X,Y) :- adjacent(X,Y).
+chief_at(L,C) :- chief(L,C).
+champion_at(L,C) :- champion(L,C).
+self(Loc,Hp,Gold,Food,Favor) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+local(Loc,Stock,Force,Wealth,Enemy,Pact) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+creature(Beast,Life) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+shrine(Spirit) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_slayer(Slayer) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_giver(Giver) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_peace(Peace) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_raider(Raider) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_breaker(Breaker) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+alive() :- self(L,H,G,F,V), living(H).
+dead() :- self(L,0,G,F,V).
+bound_oath(L) :- local(L,P,W,Q,E,"sworn").
+bound_oath(L) :- local(L,P,W,Q,E,"called").
+good_song() :- known_slayer("known").
+good_song() :- known_giver("known").
+good_song() :- known_peace("known").
+welcome(L) :- local(L,P,W,Q,E,O), civil(L), good_song(), known_raider("unknown"), known_breaker("unknown"), not_hero(E).
+legal("wait","self") :- alive(), self(L,H,G,F,V).
+legal("move",D) :- alive(), self(L,H,G,F,V), adjacent(L,D).
+legal("rest","self") :- alive(), self(L,H,G,F,V), wounded(H), living(F).
+legal("forage","self") :- alive(), self(L,H,G,F,V), wilderness(L), roomone(F).
+legal("hunt",B) :- alive(), creature(B,J), living(J).
+legal("buy",L) :- alive(), self(L,H,G,F,V), living(G), roomfood(F), local(L,P,W,Q,E,O), civil(L), two(P), roomgold(Q).
+legal("sell",L) :- alive(), self(L,H,G,F,V), living(F), roomgold(G), local(L,P,W,Q,E,O), civil(L), roomgift(P), living(Q).
+legal("gift",L) :- alive(), self(L,H,G,F,V), two(F), local(L,P,W,Q,E,O), civil(L), roomstock(P).
+legal("compensate",L) :- alive(), self(L,H,G,F,V), living(G), local(L,P,W,Q,E,O), civil(L), different(E), roomgold(Q).
+legal("swear",L) :- alive(), local(L,P,W,Q,"none","free"), civil(L).
+legal("call",L) :- alive(), self(L,H,G,F,V), roomfood(F), local(L,P,W,Q,E,"sworn"), civil(L), two(P).
+legal("honor",L) :- alive(), self(L,H,G,F,V), two(F), local(L,P,W,Q,E,O), civil(L), bound_oath(L), roomstock(P).
+legal("break",L) :- alive(), civil(L), bound_oath(L).
+legal("hospitality",L) :- alive(), self(L,H,G,F,V), roomone(F), local(L,P,W,Q,E,O), welcome(L), surplus(P).
+legal("plunder",L) :- alive(), self(L,H,G,F,V), roomfood(F), local(L,P,W,Q,E,O), civil(L), two(P).
+legal("challenge",C) :- alive(), local(L,P,W,Q,E,O), civil(L), living(W), champion_at(L,C).
+legal("offer",S) :- alive(), self(L,H,G,F,V), living(G), roomfavor(V), shrine(S), sacred(S).
+sacred_site("ancestor").
+sacred_site("stormmother").
+sacred(S) :- sacred_site(S).
+
+snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim) :- recv("world","view",Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+recv("world","view",Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim), legal(A,T) -> send("world","act",A,T).
+recv("world","view",Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim), dead() -> game_over("fallen").

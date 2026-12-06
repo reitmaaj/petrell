@@ -99,6 +99,7 @@ def add_arguments(parser):
     parser.add_argument('--presentation', choices=('symbolic', 'llm'), help='presentation backend (default symbolic)')
     parser.add_argument('--presentation-mode', choices=('round', 'decision', 'trace'))
     parser.add_argument('--conf', type=Path, help='configuration JSON (default conf.json if present)')
+    parser.add_argument('--style', dest='presentation_style', help='override the narrative style')
     parser.add_argument('--context', type=Path, help='scenario presentation context text')
     parser.add_argument('--llm-base-url')
     parser.add_argument('--llm-model')
@@ -115,7 +116,8 @@ def configured_session(args, parser, scenario_dir):
         cfg = load_config(args.conf, llm_overrides={'base_url': args.llm_base_url, 'model': args.llm_model,
                                                    'timeout': args.llm_timeout},
                           presentation_overrides={'backend': args.presentation, 'mode': args.presentation_mode,
-                                                  'spectator': args.spectator, 'show_symbolic': args.show_symbolic})
+                                                  'spectator': args.spectator, 'show_symbolic': args.show_symbolic,
+                                                  'style': getattr(args, 'presentation_style', None)})
         if cfg.presentation.backend == 'symbolic':
             model = None
         else:

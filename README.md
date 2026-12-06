@@ -75,6 +75,16 @@ Two bands of thirty fighters, each commanded by a human leader, contest a
 bridge and two fords. Escort or capture a caravan using simultaneous squad
 orders, morale, casualties and supply. See the [scenario and runthroughs](examples/bridge/README.md).
 
+## Open-world epic: The Nine Shores
+
+    python -m examples.nine_shores --presentation llm
+    python -m examples.nine_shores --replay peacemaker --presentation symbolic
+
+A mythological sandbox with nine regions, autonomous settlements, creatures,
+seasonal scarcity, gifts, feuds, oaths and travelling songs. The hero's deeds
+produce emergent histories rather than a fixed quest chain. See the [scenario
+and three runthroughs](examples/nine_shores/README.md).
+
 ## PMR
 
 Petrell uses a textual multiset-rewriting language: quoted JSON strings and

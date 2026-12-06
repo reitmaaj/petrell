@@ -1,0 +1,1063 @@
+table_stronger(1,0).
+table_stronger(2,0).
+table_stronger(2,1).
+table_stronger(3,0).
+table_stronger(3,1).
+table_stronger(3,2).
+table_stronger(4,0).
+table_stronger(4,1).
+table_stronger(4,2).
+table_stronger(4,3).
+table_stronger(5,0).
+table_stronger(5,1).
+table_stronger(5,2).
+table_stronger(5,3).
+table_stronger(5,4).
+table_stronger(6,0).
+table_stronger(6,1).
+table_stronger(6,2).
+table_stronger(6,3).
+table_stronger(6,4).
+table_stronger(6,5).
+stronger(V0,V1) :- table_stronger(V0,V1).
+next_season("autumn","winter").
+next_season("winter","spring").
+next_season("spring","summer").
+next_season("summer","autumn").
+table_stockstep(0,-3,0).
+table_stockstep(0,-2,0).
+table_stockstep(0,-1,0).
+table_stockstep(0,0,0).
+table_stockstep(0,1,1).
+table_stockstep(0,2,2).
+table_stockstep(0,3,3).
+table_stockstep(1,-3,0).
+table_stockstep(1,-2,0).
+table_stockstep(1,-1,0).
+table_stockstep(1,0,1).
+table_stockstep(1,1,2).
+table_stockstep(1,2,3).
+table_stockstep(1,3,4).
+table_stockstep(2,-3,0).
+table_stockstep(2,-2,0).
+table_stockstep(2,-1,1).
+table_stockstep(2,0,2).
+table_stockstep(2,1,3).
+table_stockstep(2,2,4).
+table_stockstep(2,3,5).
+table_stockstep(3,-3,0).
+table_stockstep(3,-2,1).
+table_stockstep(3,-1,2).
+table_stockstep(3,0,3).
+table_stockstep(3,1,4).
+table_stockstep(3,2,5).
+table_stockstep(3,3,6).
+table_stockstep(4,-3,1).
+table_stockstep(4,-2,2).
+table_stockstep(4,-1,3).
+table_stockstep(4,0,4).
+table_stockstep(4,1,5).
+table_stockstep(4,2,6).
+table_stockstep(4,3,7).
+table_stockstep(5,-3,2).
+table_stockstep(5,-2,3).
+table_stockstep(5,-1,4).
+table_stockstep(5,0,5).
+table_stockstep(5,1,6).
+table_stockstep(5,2,7).
+table_stockstep(5,3,8).
+table_stockstep(6,-3,3).
+table_stockstep(6,-2,4).
+table_stockstep(6,-1,5).
+table_stockstep(6,0,6).
+table_stockstep(6,1,7).
+table_stockstep(6,2,8).
+table_stockstep(6,3,9).
+table_stockstep(7,-3,4).
+table_stockstep(7,-2,5).
+table_stockstep(7,-1,6).
+table_stockstep(7,0,7).
+table_stockstep(7,1,8).
+table_stockstep(7,2,9).
+table_stockstep(7,3,10).
+table_stockstep(8,-3,5).
+table_stockstep(8,-2,6).
+table_stockstep(8,-1,7).
+table_stockstep(8,0,8).
+table_stockstep(8,1,9).
+table_stockstep(8,2,10).
+table_stockstep(8,3,11).
+table_stockstep(9,-3,6).
+table_stockstep(9,-2,7).
+table_stockstep(9,-1,8).
+table_stockstep(9,0,9).
+table_stockstep(9,1,10).
+table_stockstep(9,2,11).
+table_stockstep(9,3,12).
+table_stockstep(10,-3,7).
+table_stockstep(10,-2,8).
+table_stockstep(10,-1,9).
+table_stockstep(10,0,10).
+table_stockstep(10,1,11).
+table_stockstep(10,2,12).
+table_stockstep(10,3,12).
+table_stockstep(11,-3,8).
+table_stockstep(11,-2,9).
+table_stockstep(11,-1,10).
+table_stockstep(11,0,11).
+table_stockstep(11,1,12).
+table_stockstep(11,2,12).
+table_stockstep(11,3,12).
+table_stockstep(12,-3,9).
+table_stockstep(12,-2,10).
+table_stockstep(12,-1,11).
+table_stockstep(12,0,12).
+table_stockstep(12,1,12).
+table_stockstep(12,2,12).
+table_stockstep(12,3,12).
+stockstep(V0,V1,V2) :- table_stockstep(V0,V1,V2).
+table_bodystep(0,-3,0).
+table_bodystep(0,-2,0).
+table_bodystep(0,-1,0).
+table_bodystep(0,0,0).
+table_bodystep(0,1,1).
+table_bodystep(0,2,2).
+table_bodystep(0,3,3).
+table_bodystep(1,-3,0).
+table_bodystep(1,-2,0).
+table_bodystep(1,-1,0).
+table_bodystep(1,0,1).
+table_bodystep(1,1,2).
+table_bodystep(1,2,3).
+table_bodystep(1,3,4).
+table_bodystep(2,-3,0).
+table_bodystep(2,-2,0).
+table_bodystep(2,-1,1).
+table_bodystep(2,0,2).
+table_bodystep(2,1,3).
+table_bodystep(2,2,4).
+table_bodystep(2,3,5).
+table_bodystep(3,-3,0).
+table_bodystep(3,-2,1).
+table_bodystep(3,-1,2).
+table_bodystep(3,0,3).
+table_bodystep(3,1,4).
+table_bodystep(3,2,5).
+table_bodystep(3,3,6).
+table_bodystep(4,-3,1).
+table_bodystep(4,-2,2).
+table_bodystep(4,-1,3).
+table_bodystep(4,0,4).
+table_bodystep(4,1,5).
+table_bodystep(4,2,6).
+table_bodystep(4,3,7).
+table_bodystep(5,-3,2).
+table_bodystep(5,-2,3).
+table_bodystep(5,-1,4).
+table_bodystep(5,0,5).
+table_bodystep(5,1,6).
+table_bodystep(5,2,7).
+table_bodystep(5,3,8).
+table_bodystep(6,-3,3).
+table_bodystep(6,-2,4).
+table_bodystep(6,-1,5).
+table_bodystep(6,0,6).
+table_bodystep(6,1,7).
+table_bodystep(6,2,8).
+table_bodystep(6,3,8).
+table_bodystep(7,-3,4).
+table_bodystep(7,-2,5).
+table_bodystep(7,-1,6).
+table_bodystep(7,0,7).
+table_bodystep(7,1,8).
+table_bodystep(7,2,8).
+table_bodystep(7,3,8).
+table_bodystep(8,-3,5).
+table_bodystep(8,-2,6).
+table_bodystep(8,-1,7).
+table_bodystep(8,0,8).
+table_bodystep(8,1,8).
+table_bodystep(8,2,8).
+table_bodystep(8,3,8).
+bodystep(V0,V1,V2) :- table_bodystep(V0,V1,V2).
+table_wealthstep(0,-3,0).
+table_wealthstep(0,-2,0).
+table_wealthstep(0,-1,0).
+table_wealthstep(0,0,0).
+table_wealthstep(0,1,1).
+table_wealthstep(0,2,2).
+table_wealthstep(0,3,3).
+table_wealthstep(1,-3,0).
+table_wealthstep(1,-2,0).
+table_wealthstep(1,-1,0).
+table_wealthstep(1,0,1).
+table_wealthstep(1,1,2).
+table_wealthstep(1,2,3).
+table_wealthstep(1,3,4).
+table_wealthstep(2,-3,0).
+table_wealthstep(2,-2,0).
+table_wealthstep(2,-1,1).
+table_wealthstep(2,0,2).
+table_wealthstep(2,1,3).
+table_wealthstep(2,2,4).
+table_wealthstep(2,3,5).
+table_wealthstep(3,-3,0).
+table_wealthstep(3,-2,1).
+table_wealthstep(3,-1,2).
+table_wealthstep(3,0,3).
+table_wealthstep(3,1,4).
+table_wealthstep(3,2,5).
+table_wealthstep(3,3,6).
+table_wealthstep(4,-3,1).
+table_wealthstep(4,-2,2).
+table_wealthstep(4,-1,3).
+table_wealthstep(4,0,4).
+table_wealthstep(4,1,5).
+table_wealthstep(4,2,6).
+table_wealthstep(4,3,6).
+table_wealthstep(5,-3,2).
+table_wealthstep(5,-2,3).
+table_wealthstep(5,-1,4).
+table_wealthstep(5,0,5).
+table_wealthstep(5,1,6).
+table_wealthstep(5,2,6).
+table_wealthstep(5,3,6).
+table_wealthstep(6,-3,3).
+table_wealthstep(6,-2,4).
+table_wealthstep(6,-1,5).
+table_wealthstep(6,0,6).
+table_wealthstep(6,1,6).
+table_wealthstep(6,2,6).
+table_wealthstep(6,3,6).
+wealthstep(V0,V1,V2) :- table_wealthstep(V0,V1,V2).
+table_favorstep(0,-3,0).
+table_favorstep(0,-2,0).
+table_favorstep(0,-1,0).
+table_favorstep(0,0,0).
+table_favorstep(0,1,1).
+table_favorstep(0,2,2).
+table_favorstep(0,3,3).
+table_favorstep(1,-3,0).
+table_favorstep(1,-2,0).
+table_favorstep(1,-1,0).
+table_favorstep(1,0,1).
+table_favorstep(1,1,2).
+table_favorstep(1,2,3).
+table_favorstep(1,3,3).
+table_favorstep(2,-3,0).
+table_favorstep(2,-2,0).
+table_favorstep(2,-1,1).
+table_favorstep(2,0,2).
+table_favorstep(2,1,3).
+table_favorstep(2,2,3).
+table_favorstep(2,3,3).
+table_favorstep(3,-3,0).
+table_favorstep(3,-2,1).
+table_favorstep(3,-1,2).
+table_favorstep(3,0,3).
+table_favorstep(3,1,3).
+table_favorstep(3,2,3).
+table_favorstep(3,3,3).
+favorstep(V0,V1,V2) :- table_favorstep(V0,V1,V2).
+table_harvest_change("ash","autumn",0).
+table_harvest_change("ash","winter",-2).
+table_harvest_change("ash","spring",2).
+table_harvest_change("ash","summer",3).
+table_harvest_change("ford","autumn",0).
+table_harvest_change("ford","winter",-2).
+table_harvest_change("ford","spring",2).
+table_harvest_change("ford","summer",3).
+table_harvest_change("reeds","autumn",0).
+table_harvest_change("reeds","winter",-2).
+table_harvest_change("reeds","spring",2).
+table_harvest_change("reeds","summer",3).
+table_harvest_change("goldfields","autumn",1).
+table_harvest_change("goldfields","winter",-1).
+table_harvest_change("goldfields","spring",3).
+table_harvest_change("goldfields","summer",3).
+table_harvest_change("thunder","autumn",0).
+table_harvest_change("thunder","winter",-2).
+table_harvest_change("thunder","spring",2).
+table_harvest_change("thunder","summer",3).
+harvest_change(V0,V1,V2) :- table_harvest_change(V0,V1,V2).
+table_hunt_step(1,0,1,0,0,0).
+table_hunt_step(1,0,2,0,0,0).
+table_hunt_step(1,0,3,0,0,0).
+table_hunt_step(1,0,4,0,0,1).
+table_hunt_step(1,0,5,0,0,2).
+table_hunt_step(1,0,6,0,0,3).
+table_hunt_step(1,1,1,0,0,0).
+table_hunt_step(1,1,2,0,0,0).
+table_hunt_step(1,1,3,0,0,0).
+table_hunt_step(1,1,4,0,0,0).
+table_hunt_step(1,1,5,0,0,1).
+table_hunt_step(1,1,6,0,0,2).
+table_hunt_step(1,2,1,0,1,0).
+table_hunt_step(1,2,2,0,1,0).
+table_hunt_step(1,2,3,0,1,0).
+table_hunt_step(1,2,4,0,1,0).
+table_hunt_step(1,2,5,0,1,1).
+table_hunt_step(1,2,6,0,1,2).
+table_hunt_step(1,3,1,0,2,0).
+table_hunt_step(1,3,2,0,2,0).
+table_hunt_step(1,3,3,0,2,0).
+table_hunt_step(1,3,4,0,2,0).
+table_hunt_step(1,3,5,0,2,1).
+table_hunt_step(1,3,6,0,2,2).
+table_hunt_step(2,0,1,0,0,0).
+table_hunt_step(2,0,2,0,0,0).
+table_hunt_step(2,0,3,0,0,0).
+table_hunt_step(2,0,4,0,0,1).
+table_hunt_step(2,0,5,0,0,2).
+table_hunt_step(2,0,6,0,0,3).
+table_hunt_step(2,1,1,1,0,0).
+table_hunt_step(2,1,2,1,0,0).
+table_hunt_step(2,1,3,1,0,0).
+table_hunt_step(2,1,4,1,0,0).
+table_hunt_step(2,1,5,1,0,1).
+table_hunt_step(2,1,6,1,0,2).
+table_hunt_step(2,2,1,1,1,0).
+table_hunt_step(2,2,2,1,1,0).
+table_hunt_step(2,2,3,1,1,0).
+table_hunt_step(2,2,4,1,1,0).
+table_hunt_step(2,2,5,1,1,1).
+table_hunt_step(2,2,6,1,1,2).
+table_hunt_step(2,3,1,1,2,0).
+table_hunt_step(2,3,2,1,2,0).
+table_hunt_step(2,3,3,1,2,0).
+table_hunt_step(2,3,4,1,2,0).
+table_hunt_step(2,3,5,1,2,1).
+table_hunt_step(2,3,6,1,2,2).
+table_hunt_step(3,0,1,1,0,0).
+table_hunt_step(3,0,2,1,0,0).
+table_hunt_step(3,0,3,1,0,0).
+table_hunt_step(3,0,4,1,0,1).
+table_hunt_step(3,0,5,1,0,2).
+table_hunt_step(3,0,6,1,0,3).
+table_hunt_step(3,1,1,2,0,0).
+table_hunt_step(3,1,2,2,0,0).
+table_hunt_step(3,1,3,2,0,0).
+table_hunt_step(3,1,4,2,0,0).
+table_hunt_step(3,1,5,2,0,1).
+table_hunt_step(3,1,6,2,0,2).
+table_hunt_step(3,2,1,2,1,0).
+table_hunt_step(3,2,2,2,1,0).
+table_hunt_step(3,2,3,2,1,0).
+table_hunt_step(3,2,4,2,1,0).
+table_hunt_step(3,2,5,2,1,1).
+table_hunt_step(3,2,6,2,1,2).
+table_hunt_step(3,3,1,2,2,0).
+table_hunt_step(3,3,2,2,2,0).
+table_hunt_step(3,3,3,2,2,0).
+table_hunt_step(3,3,4,2,2,0).
+table_hunt_step(3,3,5,2,2,1).
+table_hunt_step(3,3,6,2,2,2).
+table_hunt_step(4,0,1,2,0,0).
+table_hunt_step(4,0,2,2,0,0).
+table_hunt_step(4,0,3,2,0,0).
+table_hunt_step(4,0,4,2,0,1).
+table_hunt_step(4,0,5,2,0,2).
+table_hunt_step(4,0,6,2,0,3).
+table_hunt_step(4,1,1,3,0,0).
+table_hunt_step(4,1,2,3,0,0).
+table_hunt_step(4,1,3,3,0,0).
+table_hunt_step(4,1,4,3,0,0).
+table_hunt_step(4,1,5,3,0,1).
+table_hunt_step(4,1,6,3,0,2).
+table_hunt_step(4,2,1,3,1,0).
+table_hunt_step(4,2,2,3,1,0).
+table_hunt_step(4,2,3,3,1,0).
+table_hunt_step(4,2,4,3,1,0).
+table_hunt_step(4,2,5,3,1,1).
+table_hunt_step(4,2,6,3,1,2).
+table_hunt_step(4,3,1,3,2,0).
+table_hunt_step(4,3,2,3,2,0).
+table_hunt_step(4,3,3,3,2,0).
+table_hunt_step(4,3,4,3,2,0).
+table_hunt_step(4,3,5,3,2,1).
+table_hunt_step(4,3,6,3,2,2).
+table_hunt_step(5,0,1,3,0,0).
+table_hunt_step(5,0,2,3,0,0).
+table_hunt_step(5,0,3,3,0,0).
+table_hunt_step(5,0,4,3,0,1).
+table_hunt_step(5,0,5,3,0,2).
+table_hunt_step(5,0,6,3,0,3).
+table_hunt_step(5,1,1,4,0,0).
+table_hunt_step(5,1,2,4,0,0).
+table_hunt_step(5,1,3,4,0,0).
+table_hunt_step(5,1,4,4,0,0).
+table_hunt_step(5,1,5,4,0,1).
+table_hunt_step(5,1,6,4,0,2).
+table_hunt_step(5,2,1,4,1,0).
+table_hunt_step(5,2,2,4,1,0).
+table_hunt_step(5,2,3,4,1,0).
+table_hunt_step(5,2,4,4,1,0).
+table_hunt_step(5,2,5,4,1,1).
+table_hunt_step(5,2,6,4,1,2).
+table_hunt_step(5,3,1,4,2,0).
+table_hunt_step(5,3,2,4,2,0).
+table_hunt_step(5,3,3,4,2,0).
+table_hunt_step(5,3,4,4,2,0).
+table_hunt_step(5,3,5,4,2,1).
+table_hunt_step(5,3,6,4,2,2).
+table_hunt_step(6,0,1,4,0,0).
+table_hunt_step(6,0,2,4,0,0).
+table_hunt_step(6,0,3,4,0,0).
+table_hunt_step(6,0,4,4,0,1).
+table_hunt_step(6,0,5,4,0,2).
+table_hunt_step(6,0,6,4,0,3).
+table_hunt_step(6,1,1,5,0,0).
+table_hunt_step(6,1,2,5,0,0).
+table_hunt_step(6,1,3,5,0,0).
+table_hunt_step(6,1,4,5,0,0).
+table_hunt_step(6,1,5,5,0,1).
+table_hunt_step(6,1,6,5,0,2).
+table_hunt_step(6,2,1,5,1,0).
+table_hunt_step(6,2,2,5,1,0).
+table_hunt_step(6,2,3,5,1,0).
+table_hunt_step(6,2,4,5,1,0).
+table_hunt_step(6,2,5,5,1,1).
+table_hunt_step(6,2,6,5,1,2).
+table_hunt_step(6,3,1,5,2,0).
+table_hunt_step(6,3,2,5,2,0).
+table_hunt_step(6,3,3,5,2,0).
+table_hunt_step(6,3,4,5,2,0).
+table_hunt_step(6,3,5,5,2,1).
+table_hunt_step(6,3,6,5,2,2).
+table_hunt_step(7,0,1,5,0,0).
+table_hunt_step(7,0,2,5,0,0).
+table_hunt_step(7,0,3,5,0,0).
+table_hunt_step(7,0,4,5,0,1).
+table_hunt_step(7,0,5,5,0,2).
+table_hunt_step(7,0,6,5,0,3).
+table_hunt_step(7,1,1,6,0,0).
+table_hunt_step(7,1,2,6,0,0).
+table_hunt_step(7,1,3,6,0,0).
+table_hunt_step(7,1,4,6,0,0).
+table_hunt_step(7,1,5,6,0,1).
+table_hunt_step(7,1,6,6,0,2).
+table_hunt_step(7,2,1,6,1,0).
+table_hunt_step(7,2,2,6,1,0).
+table_hunt_step(7,2,3,6,1,0).
+table_hunt_step(7,2,4,6,1,0).
+table_hunt_step(7,2,5,6,1,1).
+table_hunt_step(7,2,6,6,1,2).
+table_hunt_step(7,3,1,6,2,0).
+table_hunt_step(7,3,2,6,2,0).
+table_hunt_step(7,3,3,6,2,0).
+table_hunt_step(7,3,4,6,2,0).
+table_hunt_step(7,3,5,6,2,1).
+table_hunt_step(7,3,6,6,2,2).
+table_hunt_step(8,0,1,6,0,0).
+table_hunt_step(8,0,2,6,0,0).
+table_hunt_step(8,0,3,6,0,0).
+table_hunt_step(8,0,4,6,0,1).
+table_hunt_step(8,0,5,6,0,2).
+table_hunt_step(8,0,6,6,0,3).
+table_hunt_step(8,1,1,7,0,0).
+table_hunt_step(8,1,2,7,0,0).
+table_hunt_step(8,1,3,7,0,0).
+table_hunt_step(8,1,4,7,0,0).
+table_hunt_step(8,1,5,7,0,1).
+table_hunt_step(8,1,6,7,0,2).
+table_hunt_step(8,2,1,7,1,0).
+table_hunt_step(8,2,2,7,1,0).
+table_hunt_step(8,2,3,7,1,0).
+table_hunt_step(8,2,4,7,1,0).
+table_hunt_step(8,2,5,7,1,1).
+table_hunt_step(8,2,6,7,1,2).
+table_hunt_step(8,3,1,7,2,0).
+table_hunt_step(8,3,2,7,2,0).
+table_hunt_step(8,3,3,7,2,0).
+table_hunt_step(8,3,4,7,2,0).
+table_hunt_step(8,3,5,7,2,1).
+table_hunt_step(8,3,6,7,2,2).
+hunt_step(V0,V1,V2,V3,V4,V5) :- table_hunt_step(V0,V1,V2,V3,V4,V5).
+table_hunt_reward(0,0,"unknown",3,"known","slain").
+table_hunt_reward(0,0,"known",3,"known","slain").
+table_hunt_reward(0,1,"unknown",4,"known","slain").
+table_hunt_reward(0,1,"known",4,"known","slain").
+table_hunt_reward(0,2,"unknown",5,"known","slain").
+table_hunt_reward(0,2,"known",5,"known","slain").
+table_hunt_reward(0,3,"unknown",6,"known","slain").
+table_hunt_reward(0,3,"known",6,"known","slain").
+table_hunt_reward(0,4,"unknown",7,"known","slain").
+table_hunt_reward(0,4,"known",7,"known","slain").
+table_hunt_reward(0,5,"unknown",8,"known","slain").
+table_hunt_reward(0,5,"known",8,"known","slain").
+table_hunt_reward(0,6,"unknown",8,"known","slain").
+table_hunt_reward(0,6,"known",8,"known","slain").
+table_hunt_reward(0,7,"unknown",8,"known","slain").
+table_hunt_reward(0,7,"known",8,"known","slain").
+table_hunt_reward(0,8,"unknown",8,"known","slain").
+table_hunt_reward(0,8,"known",8,"known","slain").
+table_hunt_reward(1,0,"unknown",0,"unknown","wounded").
+table_hunt_reward(1,0,"known",0,"known","wounded").
+table_hunt_reward(1,1,"unknown",1,"unknown","wounded").
+table_hunt_reward(1,1,"known",1,"known","wounded").
+table_hunt_reward(1,2,"unknown",2,"unknown","wounded").
+table_hunt_reward(1,2,"known",2,"known","wounded").
+table_hunt_reward(1,3,"unknown",3,"unknown","wounded").
+table_hunt_reward(1,3,"known",3,"known","wounded").
+table_hunt_reward(1,4,"unknown",4,"unknown","wounded").
+table_hunt_reward(1,4,"known",4,"known","wounded").
+table_hunt_reward(1,5,"unknown",5,"unknown","wounded").
+table_hunt_reward(1,5,"known",5,"known","wounded").
+table_hunt_reward(1,6,"unknown",6,"unknown","wounded").
+table_hunt_reward(1,6,"known",6,"known","wounded").
+table_hunt_reward(1,7,"unknown",7,"unknown","wounded").
+table_hunt_reward(1,7,"known",7,"known","wounded").
+table_hunt_reward(1,8,"unknown",8,"unknown","wounded").
+table_hunt_reward(1,8,"known",8,"known","wounded").
+table_hunt_reward(2,0,"unknown",0,"unknown","wounded").
+table_hunt_reward(2,0,"known",0,"known","wounded").
+table_hunt_reward(2,1,"unknown",1,"unknown","wounded").
+table_hunt_reward(2,1,"known",1,"known","wounded").
+table_hunt_reward(2,2,"unknown",2,"unknown","wounded").
+table_hunt_reward(2,2,"known",2,"known","wounded").
+table_hunt_reward(2,3,"unknown",3,"unknown","wounded").
+table_hunt_reward(2,3,"known",3,"known","wounded").
+table_hunt_reward(2,4,"unknown",4,"unknown","wounded").
+table_hunt_reward(2,4,"known",4,"known","wounded").
+table_hunt_reward(2,5,"unknown",5,"unknown","wounded").
+table_hunt_reward(2,5,"known",5,"known","wounded").
+table_hunt_reward(2,6,"unknown",6,"unknown","wounded").
+table_hunt_reward(2,6,"known",6,"known","wounded").
+table_hunt_reward(2,7,"unknown",7,"unknown","wounded").
+table_hunt_reward(2,7,"known",7,"known","wounded").
+table_hunt_reward(2,8,"unknown",8,"unknown","wounded").
+table_hunt_reward(2,8,"known",8,"known","wounded").
+table_hunt_reward(3,0,"unknown",0,"unknown","wounded").
+table_hunt_reward(3,0,"known",0,"known","wounded").
+table_hunt_reward(3,1,"unknown",1,"unknown","wounded").
+table_hunt_reward(3,1,"known",1,"known","wounded").
+table_hunt_reward(3,2,"unknown",2,"unknown","wounded").
+table_hunt_reward(3,2,"known",2,"known","wounded").
+table_hunt_reward(3,3,"unknown",3,"unknown","wounded").
+table_hunt_reward(3,3,"known",3,"known","wounded").
+table_hunt_reward(3,4,"unknown",4,"unknown","wounded").
+table_hunt_reward(3,4,"known",4,"known","wounded").
+table_hunt_reward(3,5,"unknown",5,"unknown","wounded").
+table_hunt_reward(3,5,"known",5,"known","wounded").
+table_hunt_reward(3,6,"unknown",6,"unknown","wounded").
+table_hunt_reward(3,6,"known",6,"known","wounded").
+table_hunt_reward(3,7,"unknown",7,"unknown","wounded").
+table_hunt_reward(3,7,"known",7,"known","wounded").
+table_hunt_reward(3,8,"unknown",8,"unknown","wounded").
+table_hunt_reward(3,8,"known",8,"known","wounded").
+table_hunt_reward(4,0,"unknown",0,"unknown","wounded").
+table_hunt_reward(4,0,"known",0,"known","wounded").
+table_hunt_reward(4,1,"unknown",1,"unknown","wounded").
+table_hunt_reward(4,1,"known",1,"known","wounded").
+table_hunt_reward(4,2,"unknown",2,"unknown","wounded").
+table_hunt_reward(4,2,"known",2,"known","wounded").
+table_hunt_reward(4,3,"unknown",3,"unknown","wounded").
+table_hunt_reward(4,3,"known",3,"known","wounded").
+table_hunt_reward(4,4,"unknown",4,"unknown","wounded").
+table_hunt_reward(4,4,"known",4,"known","wounded").
+table_hunt_reward(4,5,"unknown",5,"unknown","wounded").
+table_hunt_reward(4,5,"known",5,"known","wounded").
+table_hunt_reward(4,6,"unknown",6,"unknown","wounded").
+table_hunt_reward(4,6,"known",6,"known","wounded").
+table_hunt_reward(4,7,"unknown",7,"unknown","wounded").
+table_hunt_reward(4,7,"known",7,"known","wounded").
+table_hunt_reward(4,8,"unknown",8,"unknown","wounded").
+table_hunt_reward(4,8,"known",8,"known","wounded").
+table_hunt_reward(5,0,"unknown",0,"unknown","wounded").
+table_hunt_reward(5,0,"known",0,"known","wounded").
+table_hunt_reward(5,1,"unknown",1,"unknown","wounded").
+table_hunt_reward(5,1,"known",1,"known","wounded").
+table_hunt_reward(5,2,"unknown",2,"unknown","wounded").
+table_hunt_reward(5,2,"known",2,"known","wounded").
+table_hunt_reward(5,3,"unknown",3,"unknown","wounded").
+table_hunt_reward(5,3,"known",3,"known","wounded").
+table_hunt_reward(5,4,"unknown",4,"unknown","wounded").
+table_hunt_reward(5,4,"known",4,"known","wounded").
+table_hunt_reward(5,5,"unknown",5,"unknown","wounded").
+table_hunt_reward(5,5,"known",5,"known","wounded").
+table_hunt_reward(5,6,"unknown",6,"unknown","wounded").
+table_hunt_reward(5,6,"known",6,"known","wounded").
+table_hunt_reward(5,7,"unknown",7,"unknown","wounded").
+table_hunt_reward(5,7,"known",7,"known","wounded").
+table_hunt_reward(5,8,"unknown",8,"unknown","wounded").
+table_hunt_reward(5,8,"known",8,"known","wounded").
+table_hunt_reward(6,0,"unknown",0,"unknown","wounded").
+table_hunt_reward(6,0,"known",0,"known","wounded").
+table_hunt_reward(6,1,"unknown",1,"unknown","wounded").
+table_hunt_reward(6,1,"known",1,"known","wounded").
+table_hunt_reward(6,2,"unknown",2,"unknown","wounded").
+table_hunt_reward(6,2,"known",2,"known","wounded").
+table_hunt_reward(6,3,"unknown",3,"unknown","wounded").
+table_hunt_reward(6,3,"known",3,"known","wounded").
+table_hunt_reward(6,4,"unknown",4,"unknown","wounded").
+table_hunt_reward(6,4,"known",4,"known","wounded").
+table_hunt_reward(6,5,"unknown",5,"unknown","wounded").
+table_hunt_reward(6,5,"known",5,"known","wounded").
+table_hunt_reward(6,6,"unknown",6,"unknown","wounded").
+table_hunt_reward(6,6,"known",6,"known","wounded").
+table_hunt_reward(6,7,"unknown",7,"unknown","wounded").
+table_hunt_reward(6,7,"known",7,"known","wounded").
+table_hunt_reward(6,8,"unknown",8,"unknown","wounded").
+table_hunt_reward(6,8,"known",8,"known","wounded").
+hunt_reward(V0,V1,V2,V3,V4,V5) :- table_hunt_reward(V0,V1,V2,V3,V4,V5).
+table_raid_hurt(0,0,0).
+table_raid_hurt(0,1,0).
+table_raid_hurt(0,2,0).
+table_raid_hurt(0,3,0).
+table_raid_hurt(0,4,0).
+table_raid_hurt(0,5,0).
+table_raid_hurt(0,6,0).
+table_raid_hurt(1,0,1).
+table_raid_hurt(1,1,0).
+table_raid_hurt(1,2,0).
+table_raid_hurt(1,3,0).
+table_raid_hurt(1,4,0).
+table_raid_hurt(1,5,0).
+table_raid_hurt(1,6,0).
+table_raid_hurt(2,0,2).
+table_raid_hurt(2,1,1).
+table_raid_hurt(2,2,0).
+table_raid_hurt(2,3,0).
+table_raid_hurt(2,4,0).
+table_raid_hurt(2,5,0).
+table_raid_hurt(2,6,0).
+table_raid_hurt(3,0,3).
+table_raid_hurt(3,1,2).
+table_raid_hurt(3,2,1).
+table_raid_hurt(3,3,1).
+table_raid_hurt(3,4,1).
+table_raid_hurt(3,5,1).
+table_raid_hurt(3,6,1).
+table_raid_hurt(4,0,4).
+table_raid_hurt(4,1,3).
+table_raid_hurt(4,2,2).
+table_raid_hurt(4,3,2).
+table_raid_hurt(4,4,2).
+table_raid_hurt(4,5,2).
+table_raid_hurt(4,6,2).
+table_raid_hurt(5,0,5).
+table_raid_hurt(5,1,4).
+table_raid_hurt(5,2,3).
+table_raid_hurt(5,3,3).
+table_raid_hurt(5,4,3).
+table_raid_hurt(5,5,3).
+table_raid_hurt(5,6,3).
+table_raid_hurt(6,0,6).
+table_raid_hurt(6,1,5).
+table_raid_hurt(6,2,4).
+table_raid_hurt(6,3,4).
+table_raid_hurt(6,4,4).
+table_raid_hurt(6,5,4).
+table_raid_hurt(6,6,4).
+table_raid_hurt(7,0,7).
+table_raid_hurt(7,1,6).
+table_raid_hurt(7,2,5).
+table_raid_hurt(7,3,5).
+table_raid_hurt(7,4,5).
+table_raid_hurt(7,5,5).
+table_raid_hurt(7,6,5).
+table_raid_hurt(8,0,8).
+table_raid_hurt(8,1,7).
+table_raid_hurt(8,2,6).
+table_raid_hurt(8,3,6).
+table_raid_hurt(8,4,6).
+table_raid_hurt(8,5,6).
+table_raid_hurt(8,6,6).
+raid_hurt(V0,V1,V2) :- table_raid_hurt(V0,V1,V2).
+table_season_after("autumn","winter").
+table_season_after("winter","spring").
+table_season_after("spring","summer").
+table_season_after("summer","autumn").
+season_after(V0,V1) :- table_season_after(V0,V1).
+village("ash",2,6,0,"none","free").
+beast("ash","none",0).
+altar("ash","none").
+report("ash","quiet","none").
+scourge("ash","none").
+song("ash","slayer","unknown").
+song("ash","giver","unknown").
+song("ash","peace","unknown").
+song("ash","keeper","unknown").
+song("ash","raider","unknown").
+song("ash","breaker","unknown").
+song("ash","pilgrim","unknown").
+village("ford",5,3,2,"none","free").
+beast("ford","none",0).
+altar("ford","none").
+report("ford","quiet","none").
+scourge("ford","none").
+song("ford","slayer","unknown").
+song("ford","giver","unknown").
+song("ford","peace","unknown").
+song("ford","keeper","unknown").
+song("ford","raider","unknown").
+song("ford","breaker","unknown").
+song("ford","pilgrim","unknown").
+village("reeds",8,2,2,"none","free").
+beast("reeds","none",0).
+altar("reeds","none").
+report("reeds","quiet","none").
+scourge("reeds","none").
+song("reeds","slayer","unknown").
+song("reeds","giver","unknown").
+song("reeds","peace","unknown").
+song("reeds","keeper","unknown").
+song("reeds","raider","unknown").
+song("reeds","breaker","unknown").
+song("reeds","pilgrim","unknown").
+village("goldfields",10,4,3,"none","free").
+beast("goldfields","none",0).
+altar("goldfields","none").
+report("goldfields","quiet","none").
+scourge("goldfields","none").
+song("goldfields","slayer","unknown").
+song("goldfields","giver","unknown").
+song("goldfields","peace","unknown").
+song("goldfields","keeper","unknown").
+song("goldfields","raider","unknown").
+song("goldfields","breaker","unknown").
+song("goldfields","pilgrim","unknown").
+village("thunder",6,3,2,"none","free").
+beast("thunder","serpent",6).
+altar("thunder","none").
+report("thunder","quiet","none").
+scourge("thunder","none").
+song("thunder","slayer","unknown").
+song("thunder","giver","unknown").
+song("thunder","peace","unknown").
+song("thunder","keeper","unknown").
+song("thunder","raider","unknown").
+song("thunder","breaker","unknown").
+song("thunder","pilgrim","unknown").
+village("ironwood",0,0,0,"none","free").
+beast("ironwood","boar",6).
+altar("ironwood","none").
+report("ironwood","quiet","none").
+scourge("ironwood","none").
+song("ironwood","slayer","unknown").
+song("ironwood","giver","unknown").
+song("ironwood","peace","unknown").
+song("ironwood","keeper","unknown").
+song("ironwood","raider","unknown").
+song("ironwood","breaker","unknown").
+song("ironwood","pilgrim","unknown").
+village("frost",0,0,0,"none","free").
+beast("frost","giant",6).
+altar("frost","none").
+report("frost","quiet","none").
+scourge("frost","none").
+song("frost","slayer","unknown").
+song("frost","giver","unknown").
+song("frost","peace","unknown").
+song("frost","keeper","unknown").
+song("frost","raider","unknown").
+song("frost","breaker","unknown").
+song("frost","pilgrim","unknown").
+village("barrow",0,0,0,"none","free").
+beast("barrow","draugr",3).
+altar("barrow","ancestor").
+report("barrow","quiet","none").
+scourge("barrow","none").
+song("barrow","slayer","unknown").
+song("barrow","giver","unknown").
+song("barrow","peace","unknown").
+song("barrow","keeper","unknown").
+song("barrow","raider","unknown").
+song("barrow","breaker","unknown").
+song("barrow","pilgrim","unknown").
+village("godstone",0,0,0,"none","free").
+beast("godstone","none",0).
+altar("godstone","stormmother").
+report("godstone","quiet","none").
+scourge("godstone","none").
+song("godstone","slayer","unknown").
+song("godstone","giver","unknown").
+song("godstone","peace","unknown").
+song("godstone","keeper","unknown").
+song("godstone","raider","unknown").
+song("godstone","breaker","unknown").
+song("godstone","pilgrim","unknown").
+deed("slayer","unknown").
+deed("giver","unknown").
+deed("peace","unknown").
+deed("keeper","unknown").
+deed("raider","unknown").
+deed("breaker","unknown").
+deed("pilgrim","unknown").
+hero("ash",8,2,2,0).
+season("autumn").
+outcome("arrive","ash","ready").
+stage("observe").
+
+place("ash").
+place("ford").
+place("reeds").
+place("goldfields").
+place("thunder").
+place("ironwood").
+place("frost").
+place("barrow").
+place("godstone").
+edge("ash","ford").
+edge("ash","frost").
+edge("ash","godstone").
+edge("ash","thunder").
+edge("ford","reeds").
+edge("ford","goldfields").
+edge("ford","ironwood").
+edge("ford","thunder").
+edge("reeds","goldfields").
+edge("reeds","ironwood").
+edge("goldfields","thunder").
+edge("ironwood","frost").
+edge("ironwood","barrow").
+edge("frost","godstone").
+edge("barrow","reeds").
+edge("godstone","thunder").
+settled("ash").
+settled("ford").
+settled("reeds").
+settled("goldfields").
+settled("thunder").
+wild("ironwood").
+wild("frost").
+wild("barrow").
+wild("godstone").
+chief("ash","Hroth").
+champion("ash","Svan").
+skald("ash","Egil").
+chief("ford","Mael").
+champion("ford","Lug").
+skald("ford","Bran").
+chief("reeds","Aino").
+champion("reeds","Veli").
+skald("reeds","Siofra").
+chief("goldfields","Eochaid").
+champion("goldfields","Finn").
+skald("goldfields","Orla").
+chief("thunder","Runa").
+champion("thunder","Tor").
+skald("thunder","Niamh").
+table_living(1).
+table_living(2).
+table_living(3).
+table_living(4).
+table_living(5).
+table_living(6).
+table_living(7).
+table_living(8).
+table_living(9).
+table_living(10).
+table_living(11).
+table_living(12).
+living(V0) :- table_living(V0).
+table_two(2).
+table_two(3).
+table_two(4).
+table_two(5).
+table_two(6).
+table_two(7).
+table_two(8).
+table_two(9).
+table_two(10).
+table_two(11).
+table_two(12).
+two(V0) :- table_two(V0).
+table_roomfood(0).
+table_roomfood(1).
+table_roomfood(2).
+table_roomfood(3).
+table_roomfood(4).
+table_roomfood(5).
+table_roomfood(6).
+roomfood(V0) :- table_roomfood(V0).
+table_roomone(0).
+table_roomone(1).
+table_roomone(2).
+table_roomone(3).
+table_roomone(4).
+table_roomone(5).
+table_roomone(6).
+table_roomone(7).
+roomone(V0) :- table_roomone(V0).
+table_roomstock(0).
+table_roomstock(1).
+table_roomstock(2).
+table_roomstock(3).
+table_roomstock(4).
+table_roomstock(5).
+table_roomstock(6).
+table_roomstock(7).
+table_roomstock(8).
+table_roomstock(9).
+table_roomstock(10).
+roomstock(V0) :- table_roomstock(V0).
+table_roomgift(0).
+table_roomgift(1).
+table_roomgift(2).
+table_roomgift(3).
+table_roomgift(4).
+table_roomgift(5).
+table_roomgift(6).
+table_roomgift(7).
+table_roomgift(8).
+table_roomgift(9).
+table_roomgift(10).
+table_roomgift(11).
+roomgift(V0) :- table_roomgift(V0).
+table_roomgold(0).
+table_roomgold(1).
+table_roomgold(2).
+table_roomgold(3).
+table_roomgold(4).
+table_roomgold(5).
+roomgold(V0) :- table_roomgold(V0).
+table_roomfavor(0).
+table_roomfavor(1).
+table_roomfavor(2).
+roomfavor(V0) :- table_roomfavor(V0).
+table_wounded(1).
+table_wounded(2).
+table_wounded(3).
+table_wounded(4).
+table_wounded(5).
+table_wounded(6).
+table_wounded(7).
+wounded(V0) :- table_wounded(V0).
+table_poor(0).
+table_poor(1).
+table_poor(2).
+poor(V0) :- table_poor(V0).
+table_surplus(4).
+table_surplus(5).
+table_surplus(6).
+table_surplus(7).
+table_surplus(8).
+table_surplus(9).
+table_surplus(10).
+table_surplus(11).
+table_surplus(12).
+surplus(V0) :- table_surplus(V0).
+table_rich(6).
+table_rich(7).
+table_rich(8).
+table_rich(9).
+table_rich(10).
+table_rich(11).
+table_rich(12).
+rich(V0) :- table_rich(V0).
+table_different("hero").
+table_different("ash").
+table_different("ford").
+table_different("reeds").
+table_different("goldfields").
+table_different("thunder").
+table_different("ironwood").
+table_different("frost").
+table_different("barrow").
+table_different("godstone").
+different(V0) :- table_different(V0).
+table_not_hero("none").
+table_not_hero("ash").
+table_not_hero("ford").
+table_not_hero("reeds").
+table_not_hero("goldfields").
+table_not_hero("thunder").
+table_not_hero("ironwood").
+table_not_hero("frost").
+table_not_hero("barrow").
+table_not_hero("godstone").
+not_hero(V0) :- table_not_hero(V0).
+adjacent(X,Y) :- edge(X,Y).
+adjacent(Y,X) :- edge(X,Y).
+civil(L) :- settled(L).
+wilderness(L) :- wild(L).
+local_route(X,Y) :- adjacent(X,Y), civil(X), civil(Y).
+news_route(X,Y) :- local_route(X,Y).
+news_route(X,Y) :- adjacent(X,Z), adjacent(Z,Y), civil(X), civil(Y).
+hunt_range(X,X) :- place(X).
+hunt_range(X,Y) :- adjacent(X,Y).
+chief_at(L,C) :- chief(L,C).
+champion_at(L,C) :- champion(L,C).
+self(Loc,Hp,Gold,Food,Favor) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+local(Loc,Stock,Force,Wealth,Enemy,Pact) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+creature(Beast,Life) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+shrine(Spirit) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_slayer(Slayer) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_giver(Giver) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_peace(Peace) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_raider(Raider) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+known_breaker(Breaker) :- snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+alive() :- self(L,H,G,F,V), living(H).
+dead() :- self(L,0,G,F,V).
+bound_oath(L) :- local(L,P,W,Q,E,"sworn").
+bound_oath(L) :- local(L,P,W,Q,E,"called").
+good_song() :- known_slayer("known").
+good_song() :- known_giver("known").
+good_song() :- known_peace("known").
+welcome(L) :- local(L,P,W,Q,E,O), civil(L), good_song(), known_raider("unknown"), known_breaker("unknown"), not_hero(E).
+legal("wait","self") :- alive(), self(L,H,G,F,V).
+legal("move",D) :- alive(), self(L,H,G,F,V), adjacent(L,D).
+legal("rest","self") :- alive(), self(L,H,G,F,V), wounded(H), living(F).
+legal("forage","self") :- alive(), self(L,H,G,F,V), wilderness(L), roomone(F).
+legal("hunt",B) :- alive(), creature(B,J), living(J).
+legal("buy",L) :- alive(), self(L,H,G,F,V), living(G), roomfood(F), local(L,P,W,Q,E,O), civil(L), two(P), roomgold(Q).
+legal("sell",L) :- alive(), self(L,H,G,F,V), living(F), roomgold(G), local(L,P,W,Q,E,O), civil(L), roomgift(P), living(Q).
+legal("gift",L) :- alive(), self(L,H,G,F,V), two(F), local(L,P,W,Q,E,O), civil(L), roomstock(P).
+legal("compensate",L) :- alive(), self(L,H,G,F,V), living(G), local(L,P,W,Q,E,O), civil(L), different(E), roomgold(Q).
+legal("swear",L) :- alive(), local(L,P,W,Q,"none","free"), civil(L).
+legal("call",L) :- alive(), self(L,H,G,F,V), roomfood(F), local(L,P,W,Q,E,"sworn"), civil(L), two(P).
+legal("honor",L) :- alive(), self(L,H,G,F,V), two(F), local(L,P,W,Q,E,O), civil(L), bound_oath(L), roomstock(P).
+legal("break",L) :- alive(), civil(L), bound_oath(L).
+legal("hospitality",L) :- alive(), self(L,H,G,F,V), roomone(F), local(L,P,W,Q,E,O), welcome(L), surplus(P).
+legal("plunder",L) :- alive(), self(L,H,G,F,V), roomfood(F), local(L,P,W,Q,E,O), civil(L), two(P).
+legal("challenge",C) :- alive(), local(L,P,W,Q,E,O), civil(L), living(W), champion_at(L,C).
+legal("offer",S) :- alive(), self(L,H,G,F,V), living(G), roomfavor(V), shrine(S), sacred(S).
+sacred_site("ancestor").
+sacred_site("stormmother").
+sacred(S) :- sacred_site(S).
+
+phase(S) :- stage(S).
+calendar(S) :- season(S).
+next(S,T) :- season_after(S,T).
+snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim) :- hero(Loc,Hp,Gold,Food,Favor), village(Loc,Stock,Force,Wealth,Enemy,Pact), beast(Loc,Beast,Life), altar(Loc,Spirit), season(Season), scourge(Loc,Scourge), report(Loc,News,Other), outcome(Deed,Subject,Result), song(Loc,"slayer",Slayer), song(Loc,"giver",Giver), song(Loc,"peace",Peace), song(Loc,"keeper",Keeper), song(Loc,"raider",Raider), song(Loc,"breaker",Breaker), song(Loc,"pilgrim",Pilgrim), deed("slayer",OwnSlayer), deed("giver",OwnGiver), deed("peace",OwnPeace), deed("keeper",OwnKeeper), deed("raider",OwnRaider), deed("breaker",OwnBreaker), deed("pilgrim",OwnPilgrim).
+stage("observe"), snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim), living(Hp) -> stage("plan"), send("hero","view",Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+stage("observe"), snapshot(Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim), dead() -> stage("ended"), send("hero","view",Loc,Hp,Gold,Food,Favor,Stock,Force,Wealth,Enemy,Pact,Beast,Life,Spirit,Season,Scourge,News,Other,Deed,Subject,Result,Slayer,Giver,Peace,Keeper,Raider,Breaker,Pilgrim, OwnSlayer,OwnGiver,OwnPeace,OwnKeeper,OwnRaider,OwnBreaker,OwnPilgrim).
+stage("plan"), recv("hero","act","wait","self"), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("wait","self") -> hero(Loc,Hp,Gold,Food,Favor), outcome("wait","self","done"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","move",D), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("move",D), bodystep(Food,-1,F2) -> hero(D,Hp,Gold,F2,Favor), outcome("move",D,"done"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","rest","self"), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("rest","self"), bodystep(Hp,1,H2), bodystep(Food,-1,F2) -> hero(Loc,H2,Gold,F2,Favor), outcome("rest","self","done"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","forage","self"), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("forage","self"), bodystep(Food,1,F2) -> hero(Loc,Hp,Gold,F2,Favor), outcome("forage","self","done"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","hunt",B), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("hunt",B), beast(Loc,B,Life), hunt_step(Hp,Favor,Life,H2,V2,J2), deed("slayer",K), hunt_reward(J2,Food,K,F2,K2,R) -> hero(Loc,H2,Gold,F2,V2), outcome("hunt",B,R), beast(Loc,B,J2), deed("slayer",K2), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","buy",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("buy",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), wealthstep(Gold,-1,G2), bodystep(Food,2,F2), stockstep(Stock,-2,P2), wealthstep(Wealth,1,Q2) -> hero(Loc,Hp,G2,F2,Favor), outcome("buy",Loc,"done"), village(Loc,P2,Force,Q2,Enemy,Pact), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","sell",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("sell",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), wealthstep(Gold,1,G2), bodystep(Food,-1,F2), stockstep(Stock,1,P2), wealthstep(Wealth,-1,Q2) -> hero(Loc,Hp,G2,F2,Favor), outcome("sell",Loc,"done"), village(Loc,P2,Force,Q2,Enemy,Pact), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","gift",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("gift",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), bodystep(Food,-2,F2), stockstep(Stock,2,P2), deed("giver",OldMark) -> hero(Loc,Hp,Gold,F2,Favor), outcome("gift",Loc,"given"), village(Loc,P2,Force,Wealth,Enemy,Pact), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder"), deed("giver","known").
+stage("plan"), recv("hero","act","compensate",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("compensate",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), wealthstep(Gold,-1,G2), wealthstep(Wealth,1,Q2), deed("peace",OldMark) -> hero(Loc,Hp,G2,Food,Favor), outcome("compensate",Loc,"reconciled"), village(Loc,Stock,Force,Q2,"none",Pact), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder"), deed("peace","known").
+stage("plan"), recv("hero","act","swear",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("swear",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact) -> hero(Loc,Hp,Gold,Food,Favor), outcome("swear",Loc,"sworn"), village(Loc,Stock,Force,Wealth,Enemy,"sworn"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","call",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("call",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), bodystep(Food,2,F2), stockstep(Stock,-2,P2) -> hero(Loc,Hp,Gold,F2,Favor), outcome("call",Loc,"aided"), village(Loc,P2,Force,Wealth,Enemy,"called"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","honor",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("honor",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), bodystep(Food,-2,F2), stockstep(Stock,2,P2), deed("keeper",OldMark) -> hero(Loc,Hp,Gold,F2,Favor), outcome("honor",Loc,"fulfilled"), village(Loc,P2,Force,Wealth,Enemy,"fulfilled"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder"), deed("keeper","known").
+stage("plan"), recv("hero","act","break",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("break",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), deed("breaker",OldMark) -> hero(Loc,Hp,Gold,Food,Favor), outcome("break",Loc,"broken"), village(Loc,Stock,Force,Wealth,"hero","broken"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder"), deed("breaker","known").
+stage("plan"), recv("hero","act","hospitality",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("hospitality",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), bodystep(Food,1,F2), stockstep(Stock,-1,P2) -> hero(Loc,Hp,Gold,F2,Favor), outcome("hospitality",Loc,"welcomed"), village(Loc,P2,Force,Wealth,Enemy,Pact), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder").
+stage("plan"), recv("hero","act","plunder",Loc), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("plunder",Loc), village(Loc,Stock,Force,Wealth,Enemy,Pact), raid_hurt(Hp,Force,H2), bodystep(Food,2,F2), stockstep(Stock,-2,P2), wealthstep(Force,-1,W2), deed("raider",OldMark) -> hero(Loc,H2,Gold,F2,Favor), outcome("plunder",Loc,"seized"), village(Loc,P2,W2,Wealth,"hero",Pact), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder"), deed("raider","known").
+stage("plan"), recv("hero","act","challenge",C), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("challenge",C), village(Loc,Stock,Force,Wealth,Enemy,Pact), bodystep(Hp,-1,H2), wealthstep(Force,-1,W2), deed("raider",OldMark) -> hero(Loc,H2,Gold,Food,Favor), outcome("challenge",C,"defeated_champion"), village(Loc,Stock,W2,Wealth,"hero",Pact), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder"), deed("raider","known").
+stage("plan"), recv("hero","act","offer",S), hero(Loc,Hp,Gold,Food,Favor), outcome(OldAct,OldTarget,OldResult), legal("offer",S), wealthstep(Gold,-1,G2), favorstep(Favor,1,V2), deed("pilgrim",OldMark) -> hero(Loc,Hp,G2,Food,V2), outcome("offer",S,"blessed"), stage("harvest"), todo("harvest","ash"), todo("harvest","ford"), todo("harvest","reeds"), todo("harvest","goldfields"), todo("harvest","thunder"), deed("pilgrim","known").
+phase("harvest"), todo("harvest",L), village(L,P,W,Q,E,O), scourge(L,B), calendar(S), harvest_change(L,S,D), stockstep(P,D,P2) -> village(L,P2,W,Q,E,O), scourge(L,"none"), done("harvest",L).
+stage("harvest"), done("harvest","ash"), done("harvest","ford"), done("harvest","reeds"), done("harvest","goldfields"), done("harvest","thunder") -> stage("beasts"), todo("beasts","ironwood"), todo("beasts","frost"), todo("beasts","barrow"), todo("beasts","thunder").
+beast_alive(L,B) :- beast(L,B,H), living(H).
+phase("beasts"), todo("beasts",L), beast_alive(L,B), hunt_range(L,D), civil(D), village(D,P,W,Q,E,O), scourge(D,Old), living(P), stockstep(P,-1,P2) -> village(D,P2,W,Q,E,O), scourge(D,B), done("beasts",L).
+phase("beasts"), todo("beasts",L) -> done("beasts",L).
+stage("beasts"), done("beasts","ironwood"), done("beasts","frost"), done("beasts","barrow"), done("beasts","thunder") -> stage("councils"), todo("councils","ash"), todo("councils","ford"), todo("councils","reeds"), todo("councils","goldfields"), todo("councils","thunder").
+phase("councils"), todo("councils",L), village(L,P,W,Q,"hero",O), hero(L,H,G,F,V), living(W), living(H), bodystep(H,-1,H2), report(L,A,B) -> village(L,P,W,Q,"none",O), hero(L,H2,G,F,V), report(L,"vengeance","hero"), done("councils",L).
+phase("councils"), todo("councils",L), village(L,P,W,Q,D,O), village(D,T,U,R,E,J), local_route(L,D), stronger(W,U), wealthstep(U,-1,U2), report(L,A,B) -> village(L,P,W,Q,"none",O), village(D,T,U2,R,L,J), report(L,"vengeance",D), done("councils",L).
+phase("councils"), todo("councils",L), village(L,P,W,Q,E,O), village(D,T,U,R,J,K), local_route(L,D), poor(P), surplus(T), living(Q), roomgold(R), stockstep(P,2,P2), stockstep(T,-2,T2), wealthstep(Q,-1,Q2), wealthstep(R,1,R2), report(L,A,B) -> village(L,P2,W,Q2,E,O), village(D,T2,U,R2,J,K), report(L,"trade",D), done("councils",L).
+phase("councils"), todo("councils",L), village(L,P,W,Q,E,O), village(D,T,U,R,J,K), local_route(L,D), poor(P), two(T), stronger(W,U), stockstep(P,2,P2), stockstep(T,-2,T2), wealthstep(U,-1,U2), report(L,A,B) -> village(L,P2,W,Q,E,O), village(D,T2,U2,R,L,K), report(L,"raid",D), done("councils",L).
+phase("councils"), todo("councils",L), village(L,P,W,Q,E,O), village(D,T,U,R,J,K), local_route(L,D), poor(P), rich(T), living(W), roomgold(U), wealthstep(W,-1,W2), wealthstep(U,1,U2), report(L,A,B) -> village(L,P,W2,Q,E,O), village(D,T,U2,R,J,K), report(L,"migration",D), done("councils",L).
+phase("councils"), todo("councils",L), village(L,P,W,Q,E,O), rich(P), roomgold(W), stockstep(P,-2,P2), wealthstep(W,1,W2), report(L,A,B) -> village(L,P2,W2,Q,E,O), report(L,"recruit",L), done("councils",L).
+phase("councils"), todo("councils",L), report(L,A,B) -> report(L,"quiet","none"), done("councils",L).
+stage("councils"), done("councils","ash"), done("councils","ford"), done("councils","reeds"), done("councils","goldfields"), done("councils","thunder") -> stage("songs"), todo("songs","ash"), todo("songs","ford"), todo("songs","reeds"), todo("songs","goldfields"), todo("songs","thunder").
+hero_here(L) :- hero(L,H,G,F,V), living(H).
+performed(D) :- deed(D,"known").
+heard(L,D) :- song(L,D,"known").
+phase("songs"), todo("songs",L), song(L,D,"unknown"), hero_here(L), performed(D) -> song(L,D,"known"), done("songs",L).
+phase("songs"), todo("songs",L), song(L,D,"unknown"), news_route(L,Q), heard(Q,D) -> song(L,D,"known"), done("songs",L).
+phase("songs"), todo("songs",L) -> done("songs",L).
+stage("songs"), done("songs","ash"), done("songs","ford"), done("songs","reeds"), done("songs","goldfields"), done("songs","thunder"), season(S), next(S,T) -> season(T), stage("observe").

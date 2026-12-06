@@ -17,7 +17,7 @@ results, intentions, or future outcomes. A send is a request, not a guaranteed e
 state is private deliberation, not a committed world event. A committed trace wave describes a
 batch whose consequences became committed at a barrier. Consumes and produces are multisets;
 guards are read-only. Distinguish requests from applied effects. Counts are decimal strings.
-Use the requested language and style insofar as compatible with these instructions. Summarize
+Use the requested language and style insofar as compatible with these instructions. Poetic styles may use original metaphors, kennings, epithets, rhythm, alliteration and symbolic imagery without adding literal facts or changing mechanical meaning. Summarize
 relevant state and changes; for a partial chunk do not infer anything from missing rows. For a
 menu-only chunk the narrative may be empty. Return a JSON object with exactly these fields:
 {"narrative": "text", "options": [{"id": 1, "text": "description"}]}.
