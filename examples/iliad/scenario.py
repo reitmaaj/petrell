@@ -8,6 +8,7 @@ from .provenance import Provenance
 from .threads import Threads
 from .scheduling import Scheduler
 from .participation import compile_participation
+from .activity_view import observe as observe_activity
 from petrell import Atom, parse
 from petrell.evaluator import Evaluator
 
@@ -107,7 +108,7 @@ def load_game():
 def decision(transition):
     return next(a.args for a in transition.rhs if a.name == "event")
 
-def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None, deliberation=None):
+def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None, deliberation=None, activities=None):
     state, evaluator = load_game()
     policy = Policy(seed)
     scheduler = Scheduler()
@@ -139,6 +140,8 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
         scheduler.commit(chosen, decision)
+        if activities is not None:
+            activities.append(observe_activity(chosen,before,state,decision))
         if deliberation is not None:
             deliberation.append((policy.last_tradeoffs, policy.last_strategy_change))
         value_changes = policy.values.observe(before, state, history[-1])
