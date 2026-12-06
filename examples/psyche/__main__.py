@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 
+from petrell import Atom
 from petrell.presentation.frame import make_frame
 from petrell.presentation.session import add_arguments, configured_session
 from .profiles import ACTORS, ROOT
@@ -12,6 +13,25 @@ PRIVATE = frozenset(("identity", "trait", "value", "need", "emotion", "bond",
                      "credence", "memory", "goal", "commitment", "last_event",
                      "body", "choice", "thought"))
 VIEWS = frozenset(("belief", "desire", "support", "oppose", "legal"))
+
+
+def public_state(game):
+    """Only committed deeds, never the world body state or private brains."""
+    return Counter(Atom("last", row) for row in public_actions(game))
+
+
+def display_turn(game, session, turn, previous, write=print):
+    """Narrate every completed turn, even when no human selects actions."""
+    current = public_state(game)
+    write(f"\nTurn {turn}")
+    if session is not None:
+        frame = make_frame("hall", game.network.epoch, "round",
+                           current, previous=previous)
+        session.display(frame, write)
+    else:
+        for p, action, target, result in public_actions(game):
+            write(f"{p}: {action} {target} — {result}")
+    return current
 
 
 def main():
@@ -63,12 +83,11 @@ def main():
                     pass
                 print("Select a listed number.")
 
+        previous = public_state(game)
         try:
             for n in range(args.turns):
                 round_once(game, select, world)
-                print(f"\nTurn {n + 1}")
-                for p, action, target, result in public_actions(game):
-                    print(f"{p}: {action} {target} — {result}")
+                previous = display_turn(game, session, n + 1, previous)
         except (KeyboardInterrupt, EOFError):
             return
 

@@ -7,6 +7,7 @@ python -m examples.psyche --human hero
 python -m examples.psyche --human mael
 python -m examples.psyche --human none --turns 30 --seed 7
 python -m examples.psyche --human hero --presentation llm --conf conf.json
+python -m examples.psyche --human none --presentation llm --turns 30 --seed 7
 python -m unittest discover -s tests -p test_psyche.py
 ```
 
@@ -37,7 +38,11 @@ each distinct reason, then samples a temperature-controlled softmax; impulse
 changes the temperature. A human can choose any enabled transition, regardless
 of reasons. The launcher shows only the human's private brain; public actions
 remain visible to everyone. LLM presentation is optional and cannot change
-admissibility or consequences.
+admissibility or consequences. In LLM mode every completed turn receives a
+public narrative, even with no human controller. Interactive decisions retain
+private, character-local narration. Public turn frames contain only confirmed
+public action reports; no private NPC state or hidden body facts are sent.
+If the LLM fails, the standard presenter displays an exact symbolic fallback.
 
 This small sandbox deliberately lacks geography, death, dialogue generation,
 multi-step planning and hidden public actions. It establishes a reusable
