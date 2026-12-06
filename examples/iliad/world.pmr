@@ -78,6 +78,7 @@ ready(), offer(P,Q), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active
 ready(), crisis(), active(P), bond(P,Q), service(Q,"withdrawn"), delegation_available(Q) -> bond(P,Q), service(Q,"withdrawn"), command_request(P,Q), event(P,"request_command",Q).
 ready(), command_request(P,Q), bond(Q,P) -> bond(Q,P), delegated(P), event(Q,"delegate",P).
 ready(), delegated(P), victory(Q,P), pressure(N), shift(N,-2,M) -> exposed(P,Q), pressure(M), event(P,"charge",Q).
+ready(), exposed(P,Q), active(P) -> event(P,"retreat",Q).
 ready(), delegated(P), active(P), pressure(N), shift(N,-2,M) -> pressure(M), event(P,"relieve","camp").
 ready(), exposed(P,Q), life(P,"alive"), service(P,"active"), active(Q) -> life(P,"dead"), corpse(P,Q), killed(P,Q), ransom_available(P), event(Q,"slay",P).
 ready(), killed(C,Q), bond(P,C), life(P,"alive") -> bond(P,C), life(P,"alive"), bereaved(P,C), loss(P,Q), event(P,"learn_death",C).
@@ -86,13 +87,14 @@ ready(), revenge(P,Q), service(P,"withdrawn") -> revenge(P,Q), service(P,"active
 ready(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active") -> life(Q,"dead"), corpse(Q,P), killed(Q,P), ransom_available(Q), event(P,"avenge",Q).
 ready(), kin(P,C), corpse(C,Q), life(P,"alive"), ransom_available(C) -> kin(P,C), corpse(C,Q), life(P,"alive"), ransom_request(P,Q,C), event(P,"ransom",Q).
 ready(), ransom_request(P,Q,C), corpse(C,Q), mourning(Q) -> mourning(Q), returned_body(C,P), event(Q,"release_body",P).
+ready(), ransom_request(P,Q,C), corpse(C,Q), life(Q,"alive") -> corpse(C,Q), life(Q,"alive"), ransom_available(C), event(Q,"refuse_ransom",P).
 ready(), returned_body(C,P) -> buried(C), event(P,"bury",C).
 priority(G,"seek_aid",H,12) :- bargain_available(G), divine_rule("restricted"), sleep_power(H).
 priority(H,"grant_aid",G,13) :- bargain(G,H).
 priority(G,"distract","zeus",14) :- aid(H,G).
 priority(G,"assist","achaeans",10) :- divine_allegiance(G,"achaean"), crisis().
 priority(P,"relieve","camp",8) :- delegated(P).
-priority(P,"recover_body",C,15) :- corpse(C,Q), bond(P,C), active(P).
+priority(P,"recover_body",C,19) :- corpse(C,Q), bond(P,C), active(P).
 ready(), corpse(C,Q), bond(P,C), active(P), ransom_available(C) -> bond(P,C), returned_body(C,P), event(P,"recover_body",C).
 priority(P,"lament",C,13) :- kin(P,C), life(C,"dead"), lament_available(P,C).
 ready(), kin(P,C), life(C,"dead"), lament_available(P,C), life(P,"alive") -> kin(P,C), life(C,"dead"), life(P,"alive"), event(P,"lament",C).
