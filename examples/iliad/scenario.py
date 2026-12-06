@@ -28,6 +28,7 @@ CAST = {
     "dolon": ("trojan", 4, "glory"),
     "polydamas": ("trojan", 5, "prudence"),
     "priam": ("trojan", 1, "family"),
+    "astyanax": ("trojan", 0, "family"),
     "andromache": ("trojan", 0, "family"),
     "helen": ("trojan", 0, "belonging"),
     "hecuba": ("trojan", 0, "family"),
@@ -45,7 +46,7 @@ def fact(name, *args):
 def source():
     from pathlib import Path
     lines = [(Path(__file__).parent / name).read_text(encoding="utf-8")
-             for name in ("world.pmr", "episodes.pmr", "divine_war.pmr")]
+             for name in ("world.pmr", "episodes.pmr", "divine_war.pmr", "encounters.pmr")]
     for p, (side, prowess, value) in CAST.items():
         lines += [fact("person", p), fact("side", p, side),
                   fact("prowess", p, prowess), fact("value", p, value),
@@ -97,6 +98,9 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
     for _ in range(turns):
         snapshot = evaluator.evaluate(state)
         options = snapshot.options()
+        local = [t for t in options if any(a.name in ("encounter","noticed_fear","comfort_ready") for a in t.lhs)]
+        if local:
+            options = tuple(local)
         if not options:
             break
         if human:
@@ -113,7 +117,7 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
         policy.last_strategy_change = None
         if chosen is None:
             # Positive priorities express local urgency, not chapter order.
-            chosen = policy.choose(state, snapshot, evaluator, decision)
+            chosen = policy.choose(state, snapshot, evaluator, decision, options=options)
         before = state
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
