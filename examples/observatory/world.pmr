@@ -1,0 +1,45 @@
+running().
+at("alice", "archive").
+at("bob", "generator").
+cargo("alice", "empty").
+cargo("bob", "empty").
+known("alice", "unknown").
+known("bob", "unknown").
+report("alice", "arrived").
+report("bob", "arrived").
+
+path("courtyard", "archive").
+path("archive", "courtyard").
+path("courtyard", "workshop").
+path("workshop", "courtyard").
+path("courtyard", "generator").
+path("generator", "courtyard").
+path("courtyard", "observatory").
+path("observatory", "courtyard").
+path("vault", "observatory").
+stock("workshop", "lens", "available").
+stock("generator", "battery", "available").
+socket("lens", "empty").
+socket("battery", "empty").
+gate("locked").
+relic().
+
+report(P,R), at(P,L), cargo(P,I), known(P,K) -> at(P,L), cargo(P,I), known(P,K), send(P,"view",L,I,K,R).
+
+running(), recv(P,"act","move",D), at(P,L), path(L,D) -> running(), at(P,D), path(L,D), report(P,"moved").
+running(), recv(P,"act","move","vault"), at(P,"observatory"), gate("open") -> running(), at(P,"vault"), gate("open"), report(P,"entered_vault").
+running(), recv(P,"act","move","vault"), at(P,"observatory"), gate("locked") -> running(), at(P,"observatory"), gate("locked"), report(P,"gate_locked").
+
+running(), recv(P,"act","take",I), at(P,L), cargo(P,"empty"), stock(L,I,"available") -> running(), at(P,L), cargo(P,I), stock(L,I,"taken"), report(P,"picked_up").
+running(), recv(P,"act","take",I), at(P,L), cargo(P,"empty"), stock(L,I,"taken") -> running(), at(P,L), cargo(P,"empty"), stock(L,I,"taken"), report(P,"already_taken").
+running(), recv(P,"act","return",I), at(P,L), cargo(P,I), stock(L,I,"taken") -> running(), at(P,L), cargo(P,"empty"), stock(L,I,"available"), report(P,"returned").
+running(), recv(P,"act","install",I), at(P,"observatory"), cargo(P,I), socket(I,"empty") -> running(), at(P,"observatory"), cargo(P,"empty"), socket(I,"filled"), report(P,"installed").
+
+running(), recv(P,"act","read","archive"), at(P,"archive"), known(P,"unknown") -> running(), at(P,"archive"), known(P,"orion"), report(P,"code_discovered").
+running(), recv(P,"act","unlock","orion"), at(P,"observatory"), known(P,"orion"), gate("locked"), socket("lens","filled"), socket("battery","filled") -> running(), at(P,"observatory"), known(P,"orion"), gate("open"), socket("lens","filled"), socket("battery","filled"), report(P,"gate_opened").
+running(), recv(P,"act","unlock","orion"), at(P,"observatory"), known(P,"orion"), gate("locked"), socket("lens","empty") -> running(), at(P,"observatory"), known(P,"orion"), gate("locked"), socket("lens","empty"), report(P,"missing_lens").
+running(), recv(P,"act","unlock","orion"), at(P,"observatory"), known(P,"orion"), gate("locked"), socket("battery","empty") -> running(), at(P,"observatory"), known(P,"orion"), gate("locked"), socket("battery","empty"), report(P,"missing_battery").
+running(), recv(P,"act","unlock","orion"), at(P,"observatory"), known(P,"orion"), gate("open") -> running(), at(P,"observatory"), known(P,"orion"), gate("open"), report(P,"already_open").
+
+running(), recv(P,"act","claim","relic"), at(P,"vault"), relic() -> at(P,"vault"), winner(P), send(P,"end",P).
+winner(W), recv(P,"act",A,T) -> winner(W), send(P,"end",W).

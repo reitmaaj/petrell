@@ -1,0 +1,23 @@
+path("courtyard", "archive").
+path("archive", "courtyard").
+path("courtyard", "workshop").
+path("workshop", "courtyard").
+path("courtyard", "generator").
+path("generator", "courtyard").
+path("courtyard", "observatory").
+path("observatory", "courtyard").
+path("observatory", "vault").
+path("vault", "observatory").
+source("workshop", "lens").
+source("generator", "battery").
+component("lens").
+component("battery").
+
+recv("world","view",L,I,K,R), path(L,D) -> path(L,D), send("world","act","move",D).
+recv("world","view",L,"empty",K,R), source(L,I) -> source(L,I), send("world","act","take",I).
+recv("world","view",L,I,K,R), source(L,I) -> source(L,I), send("world","act","return",I).
+recv("world","view","observatory",I,K,R), component(I) -> component(I), send("world","act","install",I).
+recv("world","view","archive",I,"unknown",R) -> send("world","act","read","archive").
+recv("world","view","observatory",I,"orion",R) -> send("world","act","unlock","orion").
+recv("world","view","vault",I,K,R) -> send("world","act","claim","relic").
+recv("world","end",W) -> game_over(W).

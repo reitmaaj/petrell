@@ -38,6 +38,14 @@ with a diagnostic if a world phase reaches its budget while transitions remain.
 The default world budget is 100 transitions per phase. Game.round and the PMR
 core are unchanged.
 
+## Larger example: The ruined observatory
+
+    python -m petrell --world examples/observatory/world.pmr --brain examples/observatory/brain.pmr
+
+A six-room adventure for Alice and Bob featuring private discoveries, scarce
+components, repair, a locked vault and competition for a unique relic.
+All mechanics use vanilla PMR. See [the scenario guide](examples/observatory/README.md).
+
 ## PMR
 
 Syntax follows [libpmr89 text v1](https://github.com/reitmaaj/libpmr89/blob/main/spec/pmr89-text-spec.md):
