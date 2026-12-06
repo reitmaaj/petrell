@@ -117,6 +117,27 @@ class PsycheTests(unittest.TestCase):
         round_once(game, scripted(game, wait_scripts()))
         self.assertEqual(value(game.state("hero"),"goal","help","aino"),"active")
 
+    def test_questioning_belief_does_not_change_affective_trust(self):
+        game = load_game()
+        scripts = wait_scripts()
+        scripts["hero"] = [("question", "mael"), ("wait", "hero")]
+        round_once(game, scripted(game, scripts))
+        s = game.state("hero")
+        self.assertEqual(value(s, "credence", "trustworthy", "mael"), 2)
+        self.assertEqual(value(s, "bond", "mael", "trust"), 1)
+        self.assertEqual(value(s, "memory", "injury", "mael"), 2)
+
+    def test_repeated_deeds_change_values_only_after_confirmation(self):
+        game = load_game()
+        for i in range(3):
+            scripts = wait_scripts()
+            scripts["mael"] = [("insult", "hero")]
+            round_once(game, scripted(game, scripts))
+            self.assertEqual(value(game.state("mael"), "value", "mercy"), 1)
+        round_once(game, scripted(game, wait_scripts()))
+        self.assertEqual(value(game.state("mael"), "value", "mercy"), 0)
+        self.assertEqual(value(game.state("mael"), "habit", "mercy"), 0)
+
     def test_autonomous_replay_and_bounds(self):
         def run():
             game = load_game()
