@@ -219,6 +219,13 @@ The initial world phase runs before the first player turn. Semantic simultaneity
 does not require threads: the hot-seat UI collects choices sequentially, but
 earlier choices cannot affect later brains' local options within the round.
 
+## Benchmarks
+
+    python -m benchmarks --repeat 3
+
+See [whole-workload benchmarks and profiling results](benchmarks/README.md)
+for game replays, dynamic routing and multi-component message workloads.
+
 ## Scope
 
 Single-process, single-threaded proof of concept, in-memory only. No
