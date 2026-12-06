@@ -4,6 +4,7 @@ No reference to Homeric plot milestones; never called by the action policy.
 Thread identities are grounded conditions, not character-name associations.
 """
 from dataclasses import dataclass
+from petrell import Atom
 
 # Predicate -> (thread kind, key positions, question)
 OPEN = {
@@ -54,9 +55,58 @@ def conditions(state):
     # historical motive remains in authoritative state.
     dead = {a.args[0] for a,n in state.items() if n and a.name == "life" and a.args[1] == "dead"}
     for key in tuple(result):
-        if key[0] == "revenge" and key[-1] in dead:
+        if key[0] == "revenge" and (key[-1] in dead or key[1] in dead):
+            del result[key]
+        elif key[0] == "sacred grievance" and state.get(Atom("ownership", (key[3],key[1])),0):
+            del result[key]
+        elif key[0] == "honour" and key[1] in dead:
             del result[key]
     return result
+
+def outcome(key, after, transition):
+    """Classify endings from committed effects, never from mere disappearance."""
+    event = next((a.args for a in transition.rhs if a.name == "event"), ())
+    verb = event[1] if event else ""
+    kind, *args = key
+    if kind == "revenge":
+        if after.get(Atom("killed", (args[1],args[0])),0):
+            return "resolved"
+        if after.get(Atom("life", (args[1],"dead")),0):
+            return "overtaken"
+        return "abandoned"
+    if kind == "honour":
+        if after.get(Atom("reconciled",tuple(args)),0):
+            return "resolved"
+        if after.get(Atom("life",(args[0],"dead")),0):
+            return "overtaken"
+        return "ended"
+    if kind in ("supplication","sacred grievance"):
+        if after.get(Atom("ownership",(args[2],args[0])),0):
+            return "resolved"
+        if verb == "refuse":
+            return "denied"
+        return "ended"
+    if kind == "burial":
+        return "resolved" if after.get(Atom("buried",(args[0],)),0) else "ended"
+    outcomes = {
+        "petition": {"appeal":"transferred"},
+        "divine appeal": {"promise":"resolved"},
+        "divine bargain": {"grant_aid":"resolved"},
+        "embassy": {"accept":"resolved","reject":"denied"},
+        "delegation": {"delegate":"resolved"},
+        "danger": {"slay":"tragic","retreat":"resolved","save_favourite":"resolved"},
+        "grief": {"mourn":"transformed"},
+        "ransom": {"release_body":"resolved","refuse_ransom":"denied"},
+        "duel": {"decline_duel":"denied","prevail":"resolved"},
+        "family": {"resume_duty":"resolved","heed_family":"resolved"},
+        "peace": {"accept_truce":"resolved","reject_truce":"denied"},
+        "counsel": {"heed_counsel":"resolved","reject_counsel":"denied"},
+        "dream": {"trust_dream":"resolved","question_dream":"denied"},
+        "armour": {"receive_armour":"resolved"},
+        "river": {"check_river":"resolved"},
+        "fate": {"save_favourite":"resolved","yield_to_fate":"resolved"},
+    }
+    return outcomes.get(kind,{}).get(verb,"ended")
 
 class Threads:
     def __init__(self, state):
@@ -79,7 +129,7 @@ class Threads:
                 self.active[key] = t
             elif key not in new:
                 prior = self.active.pop(key)
-                t = Thread(key,prior.question,prior.opened,number,"ended")
+                t = Thread(key,prior.question,prior.opened,number,outcome(key,after,transition))
             elif key in changed:
                 prior = self.active[key]
                 t = Thread(key,new[key],prior.opened,number,"developed")
