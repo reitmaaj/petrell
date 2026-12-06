@@ -35,6 +35,15 @@ def decision_record(game, name, state, transition, index):
                     for a in state if a.name == "commitment" and a.args[-1] > 0)
     rows.extend(Atom("plan_view", (name, index, *a.args))
                 for a in view if a.name == "plan")
+    # A chosen internal rewrite supplies exact before/after mental changes.
+    mutable = {"emotion", "credence", "goal", "commitment"}
+    before = {(a.name, *a.args[:-1]): a.args[-1]
+              for a in transition.lhs if a.name in mutable}
+    after = {(a.name, *a.args[:-1]): a.args[-1]
+             for a in transition.rhs if a.name in mutable}
+    rows.extend(Atom("mental_change", (name, index, *key, before[key], after[key]))
+                for key in sorted(before.keys() & after.keys())
+                if before[key] != after[key])
     return rows
 
 
