@@ -3,7 +3,7 @@
 A first vertical slice, not yet a full 24-book simulation.
 """
 from collections import Counter
-from random import Random
+from .policy import Policy
 from petrell import Atom, parse
 from petrell.evaluator import Evaluator
 
@@ -82,20 +82,13 @@ def decision(transition):
 
 def run(seed=7, turns=150, human=None):
     state, evaluator = load_game()
-    rng = Random(seed)
+    policy = Policy(seed)
     history = []
     for _ in range(turns):
         snapshot = evaluator.evaluate(state)
         options = snapshot.options()
         if not options:
             break
-        weights = {}
-        for a in snapshot.derived:
-            if a.name == "priority":
-                key = a.args[:3]
-                weights[key] = max(weights.get(key, 0), a.args[3])
-        def rank(t):
-            return weights.get(decision(t), 1)
         if human:
             choices = [t for t in options if decision(t)[0] == human]
         else:
@@ -108,7 +101,7 @@ def run(seed=7, turns=150, human=None):
             chosen = None
         if chosen is None:
             # Positive priorities express local urgency, not chapter order.
-            chosen = rng.choices(options, weights=[rank(t)**3 for t in options])[0]
+            chosen = policy.choose(state, snapshot, evaluator, decision)
         state = snapshot.apply((chosen,))
         history.append(decision(chosen))
         # Events are transient output; the authoritative state retains their effects.
@@ -118,6 +111,5 @@ def run(seed=7, turns=150, human=None):
         if len(cleanup) != 1:
             raise RuntimeError("expected one event acknowledgement")
         state = clean.apply(cleanup)
-        if state[Atom("buried", ("hector",))] and state[Atom("buried", ("patroclus",))]:
-            break
+        
     return state, history
