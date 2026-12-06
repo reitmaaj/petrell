@@ -13,8 +13,30 @@ The default game is a two-player hot-seat treasure race. Both players receive
 private observations, then independently choose whether to request the same
 treasure. The world resolves competing requests and sends success or failure.
 The example world explicitly names Alice and Bob; custom player names require
-a corresponding world document. Use --world, --brain, --players, --rounds and
---seed to customize the demo. This is a local CLI, not a secure multiplayer UI.
+a corresponding world document. Use --world, --brain, --players, --rounds,
+--world-budget and --seed to customize the demo. This is a local CLI, not a
+secure multiplayer UI.
+
+## REPL
+
+The default CLI prints one brain's enabled ground transitions at a time:
+
+    alice:
+    1. ready(), recv("world", "treasure", "cave") -> send("world", "take", "cave"), waiting().
+    2. ready(), recv("world", "treasure", "cave") -> passed().
+    0. pass (q to quit)
+    alice> 1
+
+Select a numbered action, then the next eligible brain receives its menu and
+name prompt. Players with no options are skipped. Invalid input retries the
+same menu; 0 passes, and q, quit, :quit, EOF or Ctrl-C exits immediately.
+Previously committed actions remain applied. After one turn per eligible brain,
+the world resolves requests before the next round. The REPL runs without a
+round limit by default; --rounds N restores a finite limit. It exits when all
+brains have no available transitions and the world is quiescent, or stops
+with a diagnostic if a world phase reaches its budget while transitions remain.
+The default world budget is 100 transitions per phase. Game.round and the PMR
+core are unchanged.
 
 ## PMR
 
