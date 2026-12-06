@@ -23,10 +23,10 @@ def verify_boundary(game):
     for p in ACTORS:
         local = game.state(p)
         if local[Atom("stage", ("await",))] != 1:
-            raise RuntimeError("brain did not complete its turn: " + p)
+            raise RuntimeError("brain did not complete its turn: " + p + ": " + repr([a for a in local if a.name in ("stage", "focus", "thought", "choice")]))
         topics = [a.args[1] for a in local.elements() if a.name == "recv"]
         if sorted(topics) != ["report", "report", "report", "view"]:
-            raise RuntimeError("incomplete observations: " + p)
+            raise RuntimeError("incomplete observations: " + p + ": " + repr(topics) + "; world=" + repr([a for a in world if a.name in ("ready", "done", "recv", "stage", "body", "estate", "last", "crown")]))
 
 
 def round_once(game, select, world_select=None):
