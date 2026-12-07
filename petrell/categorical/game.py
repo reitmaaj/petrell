@@ -234,9 +234,17 @@ class Game:
         """Trusted semantic exploration; includes hidden execution witnesses."""
         self._require_state(state)
         e = self._evaluator(state)
+        if self._violations(e):
+            raise InvalidTransition("source violates invariant")
         for ri, rule, row in self._instances(e):
-            for oi, outcome in self._outcomes(e, rule, row):
+            outcomes = self._outcomes(e, rule, row)
+            if not outcomes:
+                raise InvalidTransition("admitted decision has no enabled outcome")
+            for oi, outcome in outcomes:
                 values = self._apply(state, e, outcome, row)
+                invalid = self._violations(Evaluator(self.spec, self.category, values))
+                if invalid:
+                    raise InvalidTransition("generator violates invariant: " + invalid[0])
                 yield self._record(state, values, ri, row, oi,
                                    self._command(rule, row), outcome.name,
                                    outcome.reveal)[1]

@@ -1,0 +1,634 @@
+{
+  "types": {
+    "Agent": [
+      "hunter"
+    ],
+    "Room": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "Ammo": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "Status": [
+      "playing",
+      "won",
+      "pit",
+      "wumpus",
+      "empty"
+    ]
+  },
+  "fields": {
+    "location": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Room",
+      "initial": [
+        "1"
+      ],
+      "visibility": "private"
+    },
+    "ammo": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Ammo",
+      "initial": [
+        "3"
+      ],
+      "visibility": "private"
+    },
+    "status": {
+      "args": [],
+      "returns": "Status",
+      "initial": [
+        "playing"
+      ],
+      "visibility": "public"
+    },
+    "tunnel": {
+      "args": [
+        "Room",
+        "Room"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "pit": {
+      "args": [
+        "Room"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "mutable": false
+    },
+    "monster": {
+      "args": [
+        "Room"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "mutable": false
+    },
+    "decrement": {
+      "args": [
+        "Ammo"
+      ],
+      "returns": "Ammo",
+      "initial": [
+        "0",
+        "0",
+        "1",
+        "2"
+      ],
+      "mutable": false
+    }
+  },
+  "observations": {
+    "breeze": [
+      "exists",
+      "r",
+      "Room",
+      [
+        "and",
+        [
+          "get",
+          "tunnel",
+          [
+            "get",
+            "location",
+            [
+              "var",
+              "self"
+            ]
+          ],
+          [
+            "var",
+            "r"
+          ]
+        ],
+        [
+          "get",
+          "pit",
+          [
+            "var",
+            "r"
+          ]
+        ]
+      ]
+    ],
+    "smell": [
+      "exists",
+      "r",
+      "Room",
+      [
+        "and",
+        [
+          "get",
+          "tunnel",
+          [
+            "get",
+            "location",
+            [
+              "var",
+              "self"
+            ]
+          ],
+          [
+            "var",
+            "r"
+          ]
+        ],
+        [
+          "get",
+          "monster",
+          [
+            "var",
+            "r"
+          ]
+        ]
+      ]
+    ]
+  },
+  "decisions": {
+    "move": {
+      "params": {
+        "a": "Agent",
+        "to": "Room"
+      },
+      "by": "a",
+      "requires": [
+        "get",
+        "tunnel",
+        [
+          "get",
+          "location",
+          [
+            "var",
+            "a"
+          ]
+        ],
+        [
+          "var",
+          "to"
+        ]
+      ],
+      "outcomes": {
+        "fall": {
+          "when": [
+            "get",
+            "pit",
+            [
+              "var",
+              "to"
+            ]
+          ],
+          "effects": [
+            {
+              "field": "location",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "var",
+                "to"
+              ]
+            },
+            {
+              "field": "status",
+              "at": [],
+              "value": [
+                "const",
+                "Status",
+                "pit"
+              ]
+            }
+          ],
+          "reveal": true
+        },
+        "eaten": {
+          "when": [
+            "and",
+            [
+              "not",
+              [
+                "get",
+                "pit",
+                [
+                  "var",
+                  "to"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "monster",
+              [
+                "var",
+                "to"
+              ]
+            ]
+          ],
+          "effects": [
+            {
+              "field": "location",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "var",
+                "to"
+              ]
+            },
+            {
+              "field": "status",
+              "at": [],
+              "value": [
+                "const",
+                "Status",
+                "wumpus"
+              ]
+            }
+          ],
+          "reveal": true
+        },
+        "moved": {
+          "when": [
+            "and",
+            [
+              "not",
+              [
+                "get",
+                "pit",
+                [
+                  "var",
+                  "to"
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "get",
+                "monster",
+                [
+                  "var",
+                  "to"
+                ]
+              ]
+            ]
+          ],
+          "effects": [
+            {
+              "field": "location",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "var",
+                "to"
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    },
+    "shoot": {
+      "params": {
+        "a": "Agent",
+        "to": "Room"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "get",
+          "tunnel",
+          [
+            "get",
+            "location",
+            [
+              "var",
+              "a"
+            ]
+          ],
+          [
+            "var",
+            "to"
+          ]
+        ],
+        [
+          "not",
+          [
+            "eq",
+            [
+              "get",
+              "ammo",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "const",
+              "Ammo",
+              "0"
+            ]
+          ]
+        ]
+      ],
+      "outcomes": {
+        "hit": {
+          "when": [
+            "get",
+            "monster",
+            [
+              "var",
+              "to"
+            ]
+          ],
+          "effects": [
+            {
+              "field": "ammo",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "get",
+                "decrement",
+                [
+                  "get",
+                  "ammo",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ]
+            },
+            {
+              "field": "status",
+              "at": [],
+              "value": [
+                "const",
+                "Status",
+                "won"
+              ]
+            }
+          ],
+          "reveal": true
+        },
+        "miss": {
+          "when": [
+            "and",
+            [
+              "not",
+              [
+                "get",
+                "monster",
+                [
+                  "var",
+                  "to"
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "ammo",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "const",
+                  "Ammo",
+                  "1"
+                ]
+              ]
+            ]
+          ],
+          "effects": [
+            {
+              "field": "ammo",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "get",
+                "decrement",
+                [
+                  "get",
+                  "ammo",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ]
+            }
+          ],
+          "reveal": true
+        },
+        "last_miss": {
+          "when": [
+            "and",
+            [
+              "not",
+              [
+                "get",
+                "monster",
+                [
+                  "var",
+                  "to"
+                ]
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "ammo",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Ammo",
+                "1"
+              ]
+            ]
+          ],
+          "effects": [
+            {
+              "field": "ammo",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "const",
+                "Ammo",
+                "0"
+              ]
+            },
+            {
+              "field": "status",
+              "at": [],
+              "value": [
+                "const",
+                "Status",
+                "empty"
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    }
+  },
+  "invariants": {
+    "playing_has_ammo": [
+      "or",
+      [
+        "not",
+        [
+          "eq",
+          [
+            "get",
+            "status"
+          ],
+          [
+            "const",
+            "Status",
+            "playing"
+          ]
+        ]
+      ],
+      [
+        "forall",
+        "a",
+        "Agent",
+        [
+          "not",
+          [
+            "eq",
+            [
+              "get",
+              "ammo",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "const",
+              "Ammo",
+              "0"
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "terminal": [
+    "not",
+    [
+      "eq",
+      [
+        "get",
+        "status"
+      ],
+      [
+        "const",
+        "Status",
+        "playing"
+      ]
+    ]
+  ]
+}

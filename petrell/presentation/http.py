@@ -22,7 +22,9 @@ relevant state and changes; for a partial chunk do not infer anything from missi
 menu-only chunk the narrative may be empty. Return a JSON object with exactly these fields:
 {"narrative": "text", "options": [{"id": 1, "text": "description"}]}.
 Include every supplied option ID once, with concise, accurate one-line text, no other IDs.
-Applied transitions are not options. No Markdown fences, tools, or extra keys.'''
+Applied transitions are not options. A categorical option's command field describes only an
+attemptable decision, never a guaranteed outcome. Only explicit visible outcome records or
+observed state changes establish what happened. No Markdown fences, tools, or extra keys.'''
 
 
 # This mode is selected by the application, not by arbitrary scenario text.

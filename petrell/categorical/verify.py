@@ -163,6 +163,7 @@ def explore(game, *, max_states, max_transitions):
             e = game._evaluator(state)
             if game._violations(e):
                 invalid = values
+                complete = False
                 break
             if game._terminal(e):
                 terminal = values
@@ -202,6 +203,8 @@ def explore(game, *, max_states, max_transitions):
             return Finding("disproved", description, value)
         return Finding("proved" if complete else "unknown")
 
+    if invalid is not None:
+        complete = False
     return report({
         "reachable_safety": absent_or_witness(invalid, "invalid reachable state or execution"),
         "deadlock_freedom": absent_or_witness(deadlock, "reachable nonterminal deadlock"),

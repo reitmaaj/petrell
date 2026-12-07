@@ -1,0 +1,127 @@
+# Categorical backend (experimental)
+
+## Build
+
+Check out libcat89 at eea567f4dc9b0cb9555adcc72d4e08654e966a6c
+(on v2-computational) and run its own verification gates first.
+
+    CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
+    python -m unittest discover -s bindings/cat89/tests -v
+    python -m unittest discover -s tests/categorical -v
+    python -m unittest discover -s tests -v
+
+The binding compiles a separate C89 PIC archive; the generated CFFI code
+links it. Python 3.9+, CFFI, compiler and archiver required for this backend.
+
+## Semantics
+
+A world is an immutable tuple of typed total function tables. Nominal
+types remain distinct even if their underlying finite ordinals have the
+same cardinality. A relation is a Boolean-valued function. An execution
+is a generating arrow in a lazy native free category of world snapshots;
+paths compose via libcat89. The revision is a session token, not part of
+the semantic state. Execution witnesses are distinct from decisions.
+
+The reference evaluator constructs FinSet functions, evaluates table reads
+by composition, Boolean operations and quantification by native predicate
+operations, and mutually recursive positive predicates by native fixed-point
+iteration from bottom. Python constructs parameter rows and effect updates.
+No global set of worlds is materialized during ordinary gameplay.
+
+## Format
+
+The JSON specification contains:
+
+- types: nominal finite domains, arrays of unique nonempty strings. Bool
+  is built in. Agent must be nonempty.
+- fields: args (list of types), returns (type), initial (flat row-major
+  array of values), visibility (public/private/hidden, default hidden),
+  mutable (default true). Private fields have Agent as first argument.
+- predicates: optional named Boolean definitions, each with params (ordered
+  mapping from variable name to type) and body. Recursion is simultaneous
+  positive least-fixed-point recursion; predicates cannot occur inside
+  negation, equality, or lookup indices in predicate definitions.
+- observations: optional named expressions using the implicit Agent
+  variable self. These explicitly reveal derived information to that agent.
+- invariants: optional named closed Boolean expressions.
+- terminal: optional public closed Boolean expression (default false).
+- decisions: named rules with params, by (an Agent parameter), requires
+  (default true), and outcomes. Each outcome contains effects, when
+  (default true), weight (positive integer, default one), reveal (default
+  false). Effects specify field, at (argument expressions), value.
+
+Expressions are arrays:
+
+    ["var", "a"]
+    ["const", "Place", "gate"]
+    ["get", "location", ["var", "a"]]
+    ["pred", "reachable", ["var", "x"], ["var", "y"]]
+    ["obs", "breeze"]
+    ["eq", e1, e2]
+    ["and", e1, e2, ...]
+    ["or", e1, e2, ...]
+    ["not", e]
+    ["exists", "x", "Place", predicate]
+    ["forall", "x", "Place", predicate]
+
+Equality requires identical nominal types. Quantifier variables cannot
+shadow existing variables. Observation references are legal in decision
+guards only. Guards may access public fields, the owner's private fields
+with the owner variable as first argument, public derived predicates, and
+explicit observations. No hidden outcome test filters a menu. The public
+terminal condition cannot inspect private or hidden fields.
+
+Every outcome's effects read the same old world, with duplicate writes
+rejected; there is no effect-list ordering semantics. Outcome selection
+uses explicit integer weights, not span multiplicities. A rule can
+deliberately model unsuccessful attempts as outcomes. Game.execute_round
+accepts one proposal per agent from one snapshot and serializes them in
+canonical or seeded-random order, revalidating each guard. A proposal
+invalidated by an earlier execution yields a denial event and identity
+state change. This is not a parallel monoidal scheduler; declared denial
+effects require explicit unsuccessful outcomes.
+
+## Verification
+
+    python -m petrell.categorical examples/categorical/treasure/game.json --verify --explore
+
+The finite verifier checks the initial invariants and all valuations of
+mutable fields (immutable fields remain fixed), restricted to invariant
+states. It checks outcome totality, nonoverlapping effects, and invariant
+preservation for every admitted decision/outcome. Results are proved,
+disproved with counterexample, or unknown on resource exhaustion. The
+reachability explorer checks serial nondeterministic executions for safety,
+deadlocks and existence of a terminal. No guarantee of a winning strategy
+is implied.
+
+Menu noninterference follows from the conservative visibility type check:
+equal observation facts and identical public types/specification imply equal
+command descriptions. Outcome totality must separately hold to avoid
+state-dependent failure. The renderer receives only local observations,
+local command descriptions and explicitly revealed local outcomes.
+The application is a trusted local simulation, not a hostile-code sandbox.
+The hot-seat CLI does not conceal earlier console output from other players.
+
+## Examples
+
+- treasure: two proposals for one unique resource.
+- wumpus: six-room reduced Hunt the Wumpus, with fixed hidden hazards,
+  single-tunnel shooting, three arrows and explicit warnings. Not a port
+  of the classic 20-room game or its bat/crooked-arrow mechanics.
+- psyche: competing cognitive networks make control proposals, with
+  declarative unsuccessful outcomes modifying private frustration.
+
+The generic CLI supports a named human, all humans, or autonomous random
+selection. Use --presentation llm with the existing configuration. The
+categorical CLI does not implement spectator or trace modes.
+
+## Limits of this first implementation
+
+No SMT backend, symbolic proof terms, general module gluing, dynamic domain
+allocation, simultaneous independent tensor execution, explicit strategy
+synthesis, optimized sparse/incremental query planner or textual DSL yet.
+The reference evaluator can materialize large finite parameter products;
+max_cells bounds individual tables and query row sets. Native free-category
+tokens persist for the lifetime of the game. The CFFI package covers only
+the subset of libcat89 required by the reference engine. Native library
+build and test verification remain outstanding.

@@ -1,0 +1,129 @@
+"""Run or statically verify a data-only categorical game."""
+import argparse
+import json
+from pathlib import Path
+from random import Random
+
+from petrell.presentation.config import read_bounded, strict_json
+from petrell.presentation.frame import SymbolicPresenter, terminal_text
+from petrell.presentation.session import add_arguments, configured_session, PresentationSession
+from .schema import SpecificationError, compile_specification
+from .presentation import make_frame
+
+
+def load(path):
+    return strict_json(read_bounded(path, 4 * 1024 * 1024))
+
+
+def print_report(report, write=print):
+    for name, result in report.findings.items():
+        write(f"{name}: {result.status}" + (f" ({result.reason})" if result.reason else ""))
+        if result.witness is not None and result.status == "disproved":
+            write("  counterexample: " + json.dumps(result.witness, ensure_ascii=True))
+    write(f"states={report.states} transitions={report.transitions}")
+
+
+def play(game, *, humans, rounds, rng, order="canonical", session=None,
+         read=input, write=print):
+    state = game.initial_state()
+    previous = {}
+    presenter = SymbolicPresenter()
+
+    def display(frame):
+        if session is None:
+            PresentationSession.emit(presenter.render(frame), write)
+        else:
+            session.display(frame, write)
+
+    for _ in range(rounds):
+        if game.finished(state):
+            break
+        commands = []
+        for agent in game.players:
+            menu = game.decisions(state, agent)
+            if not menu:
+                continue
+            if agent not in humans:
+                commands.append(rng.choice(menu))
+                continue
+            observation = game.observe(state, agent)
+            display(make_frame(observation, menu, previous=previous.get(agent)))
+            previous[agent] = observation
+            while True:
+                answer = read(terminal_text(agent, multiline=False) + "> ").strip()
+                if answer.lower() in ("q", "quit"):
+                    return state
+                if answer in ("", "0"):
+                    break
+                try:
+                    choice = int(answer)
+                except ValueError:
+                    choice = -1
+                if 1 <= choice <= len(menu):
+                    commands.append(menu[choice - 1])
+                    break
+                write("Choose a listed command, 0 to pass, or q to quit.")
+        if not commands:
+            break
+        state, events = game.execute_round(state, commands, rng=rng, order=order)
+        viewers = tuple(a for a in game.players if a in humans) if humans else game.players
+        for agent in viewers:
+            observation = game.observe(state, agent)
+            display(make_frame(observation, previous=previous.get(agent), events=events))
+            previous[agent] = observation
+    return state
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("spec", type=Path)
+    parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--explore", action="store_true")
+    parser.add_argument("--max-states", type=int, default=10000)
+    parser.add_argument("--max-transitions", type=int, default=100000)
+    parser.add_argument("--max-cells", type=int, default=100000)
+    parser.add_argument("--human", default="all", help="all, none, or one agent name")
+    parser.add_argument("--rounds", type=int, default=30)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--order", choices=("canonical", "random"), default="canonical")
+    add_arguments(parser)
+    args = parser.parse_args()
+    if args.rounds < 0:
+        parser.error("negative round budget")
+    try:
+        from .game import Game, InvalidTransition
+    except ImportError as exc:
+        parser.error("install bindings/cat89 against the pinned libcat89 revision: " + str(exc))
+    try:
+        game = Game(compile_specification(load(args.spec), max_cells=args.max_cells))
+        if args.verify or args.explore:
+            reports = []
+            for flag, action in ((args.verify, game.verify), (args.explore, game.explore)):
+                if flag:
+                    report = action(max_states=args.max_states,
+                                    max_transitions=args.max_transitions)
+                    print_report(report)
+                    reports.append(report)
+            statuses = {f.status for r in reports for f in r.findings.values()}
+            return 1 if "disproved" in statuses else 2 if "unknown" in statuses else 0
+        humans = (set(game.players) if args.human == "all" else set()
+                  if args.human == "none" else {args.human})
+        if not humans <= set(game.players):
+            parser.error("unknown human agent")
+        if args.spectator or args.presentation_mode == "trace":
+            parser.error("categorical spectator and trace modes are not implemented")
+        with configured_session(args, parser, args.spec.parent) as session:
+            if session is not None and (session.config.spectator or session.config.mode == "trace"):
+                parser.error("categorical spectator and trace modes are not implemented")
+            try:
+                play(game, humans=humans, rounds=args.rounds, rng=Random(args.seed),
+                     order=args.order, session=session)
+            except (EOFError, KeyboardInterrupt):
+                return 0
+    except (OSError, ValueError, SpecificationError, InvalidTransition) as exc:
+        parser.error(str(exc))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
