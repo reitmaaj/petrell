@@ -20,7 +20,15 @@ class ActivityTests(unittest.TestCase):
         self.assertNotIn(("hector","visit_family","andromache"),events)
         self.assertNotIn(("hector","begin_assault","plain"),events)
         state = step(state, engine, ("ajax","accept_duel","hector"))
-        state = step(state, engine, ("ajax","prevail","hector"))
+        # A duel now requires actual exchanges before a world outcome.
+        for event in (("hector","cast_spear","ajax"),
+                      ("ajax","ward_spear","hector"),
+                      ("ajax","close_distance","hector"),
+                      ("hector","strike_shield","ajax"),
+                      ("ajax","strike_shield","hector"),
+                      ("hector","continue_duel","ajax"),
+                      ("ajax","prevail","hector")):
+            state = step(state, engine, event)
         state = step(state, engine, ("ajax","win_duel","hector"))
         self.assertEqual(state[Atom("available",("hector",))],1)
         self.assertEqual(state[Atom("available",("ajax",))],1)

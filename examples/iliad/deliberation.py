@@ -31,13 +31,13 @@ def evaluate(actor, portfolio, before, after, progress):
                           progress(p,actor,after)-progress(p,actor,before))
                  for p in portfolio)
 
-def utility(tradeoffs):
+def utility(tradeoffs, loss_multiplier=1.25):
     # Loss aversion is explicit and adjustable. Normalize by number of
     # commitments only through the total weight, not action multiplicity.
     total = sum(t.strength for t in tradeoffs)
     if not total:
         return 0.0
-    return sum(t.strength*t.gain*(1.25 if t.gain<0 else 1)
+    return sum(t.strength*t.gain*(loss_multiplier if t.gain<0 else 1)
                for t in tradeoffs)/total
 
 def conflict(tradeoffs):

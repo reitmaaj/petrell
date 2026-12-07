@@ -6,10 +6,9 @@ include steps by other agents, but execution always selects one enabled move.
 from collections import defaultdict
 from dataclasses import dataclass
 from random import Random
-from petrell import Atom
 from petrell.evaluator import Evaluator
 from .strategy import choose_strategy, adjustment
-from .deliberation import Portfolio, utility, identity
+from .deliberation import utility, identity
 
 @dataclass(frozen=True)
 class Purpose:
@@ -29,13 +28,19 @@ def purposes(snapshot, actor):
 
 
 def progress_view(snapshot):
-    result = {}
+    views = {name:{} for name in ("goal_progress","goal_actor_progress","goal_target_progress")}
     for a in snapshot.derived:
-        if a.name == "goal_progress":
-            p,g,t,rank,value = a.args
-            key = p,g,t
-            result[key] = max(result.get(key, (-1,0)), (rank,value))
-    return lambda purpose,actor: result.get((actor,purpose.name,purpose.target), (0,0))[1]/12
+        if a.name in views:
+            *key,rank,value = a.args
+            table = views[a.name]
+            key = tuple(key)
+            table[key] = max(table.get(key,(-1,0)),(rank,value))
+    def progress(purpose,actor):
+        g,t = purpose.name,purpose.target
+        return max(views["goal_progress"].get((actor,g,t),(-1,0)),
+                   views["goal_actor_progress"].get((actor,g),(-1,0)),
+                   views["goal_target_progress"].get((g,t),(-1,0)))[1]/12
+    return progress
 
 
 def tradeoffs(actor, portfolio, before, after):
@@ -52,8 +57,22 @@ def priorities(snapshot):
             weights[a.args[:3]] = max(weights[a.args[:3]], a.args[3])
     return weights
 
-def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4, portfolio=None):
+def settings(state):
+    return {a.name:a.args[0] for a in state if a.name in POLICY_PARAMETERS and len(a.args)==1}
+
+
+POLICY_PARAMETERS = frozenset(("focus_hysteresis","beam_depth","beam_width",
+    "policy_plan_bonus","policy_progress_scale","policy_repeat_percent",
+    "policy_weight_power","policy_loss_percent","policy_step_cost_hundredths",
+    "policy_other_cost_hundredths"))
+
+
+def lookahead(state, evaluator, decision, actor, purpose, depth=None, width=None, portfolio=None):
     """Beam search in actual successor states; other actors are predictions."""
+    config = settings(state)
+    depth = config.get("beam_depth",3) if depth is None else depth
+    width = config.get("beam_width",4) if width is None else width
+    loss = config.get("policy_loss_percent",125)/100
     portfolio = portfolio or (purpose,)
     initial = evaluator.evaluate(state)
     local_predicates = {a.args[0] for a in state if a.name == "search_local"}
@@ -79,8 +98,8 @@ def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4, port
                     raise RuntimeError("invalid simulated event acknowledgement")
                 after = ack.apply(cleanup)
                 steps = path + (decision(t),)
-                gain = utility(tradeoffs(actor,portfolio,initial,evaluator.evaluate(after)))
-                value = gain - .12 * len(steps) - .08 * sum(s[0] != actor for s in steps)
+                gain = utility(tradeoffs(actor,portfolio,initial,evaluator.evaluate(after)),loss)
+                value = gain - config.get("policy_step_cost_hundredths",12)/100 * len(steps) - config.get("policy_other_cost_hundredths",8)/100 * sum(s[0] != actor for s in steps)
                 children.append((after, steps, value))
                 if value > best[0]:
                     best = value, steps
@@ -98,7 +117,6 @@ class Policy:
         self.plans = {}
         self.strategies = {}
         self.search = None
-        self.portfolio = Portfolio()
         self.last_tradeoffs = ()
         self.last_strategy_change = None
 
@@ -106,18 +124,20 @@ class Policy:
         # Select among actors, then among their options. A large number of
         # equivalent groundings must not give an actor extra initiative.
         groups = defaultdict(list)
+        config = settings(state)
+        power = config.get("policy_weight_power",3)
+        loss = config.get("policy_loss_percent",125)/100
         weights = priorities(snapshot)
         for t in snapshot.options() if options is None else options:
             groups[decision(t)[0]].append(t)
         actors = sorted(groups)
-        initiative = [max(weights[decision(t)] for t in groups[a])**3 for a in actors]
+        initiative = [max(weights[decision(t)] for t in groups[a])**power for a in actors]
         actor = self.rng.choices(actors, weights=initiative)[0]
         available = purposes(snapshot, actor)
-        available = self.portfolio.revise(actor,available)
         old = self.focus.get(actor)
         if available:
             retained = next((p for p in available if old and identity(p)==identity(old)),None)
-            self.focus[actor] = retained if retained and retained.strength+2 >= available[0].strength else available[0]
+            self.focus[actor] = retained if retained and retained.strength+config.get("focus_hysteresis",2) >= available[0].strength else available[0]
         elif not available:
             self.focus.pop(actor, None)
         purpose = self.focus.get(actor)
@@ -152,13 +172,13 @@ class Policy:
             score = weights[decision(t)] + adjustment(strategy, decision(t), strategy_bonuses, target_bonuses) + value_bonuses.get((actor,decision(t)[1]),0)
             if available:
                 after = snapshot.apply((t,))
-                score += 4 * utility(tradeoffs(actor,available,snapshot,self.search.evaluate(after)))
+                score += config.get("policy_progress_scale",4) * utility(tradeoffs(actor,available,snapshot,self.search.evaluate(after)),loss)
             if planned and decision(t) == planned[0]:
-                score += 6
+                score += config.get("policy_plan_bonus",6)
             if self.last.get(actor) == decision(t):
-                score *= .6
+                score *= config.get("policy_repeat_percent",60)/100
             scores.append(max(.1, score))
-        choice = self.rng.choices(options, weights=[s**3 for s in scores])[0]
+        choice = self.rng.choices(options, weights=[s**power for s in scores])[0]
         self.last_tradeoffs = tradeoffs(actor,available,snapshot,self.search.evaluate(snapshot.apply((choice,))))
         self.last[actor] = decision(choice)
         for p, plan in tuple(self.plans.items()):

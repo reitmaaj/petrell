@@ -15,27 +15,27 @@ goal_base(P,"mercy",C,8) :- ransom_request(Q,P,C).
 belligerent("trojan").
 belligerent("achaean").
 goal_strength(P,G,T,W) :- goal_base(P,G,T,B), goal_value(G,V), affect(P,V,A), weight_shift(B,A,W).
-goal_progress(P,"protect",T,1,36) :- life(T,"alive"), person(P).
-goal_progress(P,"protect",T,2,12) :- exposed(T,Q), person(P).
-goal_progress(P,"protect",T,3,60) :- service(T,"withdrawn"), life(T,"alive"), person(P).
-goal_progress(P,"protect",T,4,0) :- life(T,"dead"), person(P).
-goal_progress(P,"family",T,1,36) :- person(P), person(T).
-goal_progress(P,"family",T,2,12) :- service(P,"active"), person(T).
-goal_progress(P,"family",T,3,60) :- service(P,"withdrawn"), person(T).
-goal_progress(P,"mercy",T,1,60) :- returned_body(T,Q), person(P).
-goal_progress(P,"mercy",T,1,60) :- buried(T), person(P).
+goal_target_progress("protect",T,1,36) :- life(T,"alive").
+goal_target_progress("protect",T,2,12) :- exposed(T,Q).
+goal_target_progress("protect",T,3,60) :- service(T,"withdrawn"), life(T,"alive").
+goal_target_progress("protect",T,4,0) :- life(T,"dead").
+goal_actor_progress(P,"family",1,36) :- person(P).
+goal_actor_progress(P,"family",2,12) :- service(P,"active").
+goal_actor_progress(P,"family",3,60) :- service(P,"withdrawn").
+goal_target_progress("mercy",T,1,60) :- returned_body(T,Q).
+goal_target_progress("mercy",T,1,60) :- buried(T).
 goal_progress(P,"honour",T,1,24) :- grievance(P,T), service(P,"withdrawn").
 goal_progress(P,"honour",T,2,36) :- grievance(P,T), divine_request(P,Q).
 goal_progress(P,"honour",T,2,36) :- grievance(P,T), appeal_origin(P,Q).
 goal_progress(P,"honour",T,4,60) :- reconciled(P,T).
-goal_progress(P,"revenge",T,1,24) :- service(P,"active"), person(T).
-goal_progress(P,"revenge",T,2,60) :- life(T,"dead"), person(P).
-goal_progress(P,"mourning",T,1,60) :- mourning(P), person(T).
+goal_actor_progress(P,"revenge",1,24) :- service(P,"active").
+goal_target_progress("revenge",T,2,60) :- life(T,"dead").
+goal_actor_progress(P,"mourning",1,60) :- mourning(P).
 goal_progress(P,"burial",T,1,24) :- ransom_request(P,Q,T).
-goal_progress(P,"burial",T,2,48) :- returned_body(T,Q), person(P).
-goal_progress(P,"burial",T,3,60) :- buried(T), person(P).
-goal_progress(P,"liberation",T,1,12) :- refused(P,Q,C), person(T).
-goal_progress(P,"liberation",T,2,24) :- request(P,Q,C), person(T).
+goal_target_progress("burial",T,2,48) :- returned_body(T,Q).
+goal_target_progress("burial",T,3,60) :- buried(T).
+goal_actor_progress(P,"liberation",1,12) :- refused(P,Q,C).
+goal_actor_progress(P,"liberation",2,24) :- request(P,Q,C).
 goal_progress(P,"liberation",T,3,60) :- ownership(T,P).
 goal_progress(P,"aid","achaean",1,12) :- bargain(P,Q).
 goal_progress(P,"aid","achaean",2,24) :- aid(Q,P).
@@ -158,3 +158,13 @@ event_authority("slay","world").
 event_authority("avenge","world").
 event_authority("aristeia","world").
 event_authority("rescue","reaction").
+focus_hysteresis(2).
+beam_depth(3).
+beam_width(4).
+policy_plan_bonus(6).
+policy_progress_scale(4).
+policy_repeat_percent(60).
+policy_weight_power(3).
+policy_loss_percent(125).
+policy_step_cost_hundredths(12).
+policy_other_cost_hundredths(8).
