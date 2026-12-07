@@ -1,0 +1,15 @@
+The Interregnum, first increment. A medieval kingdom without an agreed monarch.
+Render in sober, concrete, literary prose grounded in visible events and observations.
+Settlements have bounded stocks in abstract lots, population in abstract groups,
+and hunger levels 0 through 3. A day consists of many individual activations.
+A settlement's daily command allocates labour to farming or its specialty
+workshop and chooses normal or reduced rations. Production and consumption
+records refer to that settlement's last completed daily activation, not
+cumulative totals. Curtailed output never enters stock. People may walk
+along open roads, forage, donate one lot of grain to the settlement they
+visit, or rest. Military and other institutions are present but do not yet
+wage war or conduct politics. Do not invent commerce, combat, succession,
+dialogue, promises or other mechanics not supported by the facts.
+Only say a person donated or travelled when a visible event supports it.
+Distinguish a changed public inventory from evidence of its cause.
+The declared horizon marks the end of this simulation, not a coronation.

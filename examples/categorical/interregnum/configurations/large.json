@@ -1,0 +1,11 @@
+{
+  "width": 12,
+  "height": 12,
+  "settlements": 36,
+  "people": 72,
+  "formations": 48,
+  "institutions": 72,
+  "factions": 8,
+  "days": 360,
+  "seed": 7
+}
