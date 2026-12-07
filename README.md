@@ -312,12 +312,13 @@ CFFI package. The legacy PMR engine does not import it. See
 [the categorical guide](docs/categorical.md) for installation, the data-only
 game format, inference and proof obligations.
 
-    CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
+    make binding  # sibling libcat89 checkout, -O2 by default
+    # or: make binding CAT89_SOURCE=/absolute/path/to/libcat89 OPT=-O3
     python -m petrell.categorical examples/categorical/treasure/game.json --verify --explore
     python -m petrell.categorical examples/categorical/wumpus/game.json
     python -m petrell.categorical examples/categorical/psyche/game.json --human none --order random --seed 7
 
-The native binding pins libcat89's experimental computational revision.
+The native binding pins libcat89's experimental performance revision.
 This is an initial implementation, not a claim that the native build or
 test gates have passed.
 

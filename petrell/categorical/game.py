@@ -84,10 +84,13 @@ class Game:
         self._cached_state = None
         self._cached_evaluator = None
         self._fields = {f.name: (i, f) for i, f in enumerate(spec.fields)}
-        initial = self._refresh(tuple(f.initial for f in spec.fields),
-                                evaluated=True)
-        self._initial = self._snapshot(initial.values, 0)
-        self._cached_state, self._cached_evaluator = self._initial, initial
+        values = tuple(f.initial for f in spec.fields)
+        if spec.refresh:
+            initial = self._refresh(values, evaluated=True)
+            self._initial = self._snapshot(initial.values, 0)
+            self._cached_state, self._cached_evaluator = self._initial, initial
+        else:
+            self._initial = self._snapshot(values, 0)
 
     @classmethod
     def compile(cls, raw, *, max_cells=100000):
@@ -154,11 +157,8 @@ class Game:
             actor = controller
         for ri, rule in enumerate(self.spec.rules):
             fixed = {} if actor is None else {rule.by: actor}
-            rows = evaluator.rows(rule.params, fixed)
-            allowed = evaluator.eval(rule.guard, rows, rule.by).values()
-            for row, valid in zip(rows, allowed):
-                if valid:
-                    yield ri, rule, row
+            for row in evaluator.admissible_rows(rule, fixed):
+                yield ri, rule, row
 
     def _command(self, rule, row):
         return Decision(self.spec.decode("Agent", row[rule.by]), rule.name,
@@ -198,8 +198,8 @@ class Game:
             rule = self.spec.rules[ri]
             rows = tuple(row for _, row in group)
             for condition, weight in rule.preferences:
-                for (i, _), flag in zip(group, evaluator.eval(
-                        condition, rows, rule.by).values()):
+                for (i, _), flag in zip(group, evaluator.batched_values(
+                        condition, rows, rule.by)):
                     if flag:
                         scores[i] += weight
         return menu[max(range(len(menu)), key=scores.__getitem__)]

@@ -175,6 +175,24 @@ def components(graph):
     return tuple(reversed(groups))
 
 
+def free_variables(expr, actor=None):
+    """Free variables of a typed expression (obs depends on its viewer)."""
+    if expr.op == "var":
+        return frozenset(expr.args)
+    if expr.op == "obs":
+        return frozenset((actor,))
+    if expr.op in ("exists", "forall"):
+        return free_variables(expr.args[2], actor) - {expr.args[0]}
+    return frozenset().union(*(free_variables(a, actor) for a in expr.args
+                              if isinstance(a, Expr)))
+
+
+def conjuncts(expr):
+    if expr.op == "and":
+        return tuple(term for arg in expr.args for term in conjuncts(arg))
+    return (expr,)
+
+
 class InferencePlan:
     """One reusable plan per specification and native category.
 
@@ -188,6 +206,11 @@ class InferencePlan:
         self._domains = OrderedDict()
         self._row_count = 0
         self._ordinals = {}
+        self._projections = OrderedDict()
+        self._projection_cells = 0
+        self.guards = {rule.name: tuple((term, free_variables(term, rule.by))
+                                       for term in conjuncts(rule.guard))
+                       for rule in spec.rules}
         definitions = {p.name: p for p in spec.predicates}
         refs = {p.name: dependencies(p.body) for p in spec.predicates}
         graph = {name: tuple(sorted(prefs)) for name, (_, prefs) in refs.items()}
@@ -207,6 +230,23 @@ class InferencePlan:
                 self._ordinals.clear()
             self._ordinals[n] = self.category.ordinal(n)
         return self._ordinals[n]
+
+    def quantifier_projection(self, rows, width):
+        key = (rows, width)
+        if key in self._projections:
+            self._projections.move_to_end(key)
+            return self._projections[key]
+        count = rows * width
+        projection = self.category.function(self.ordinal(count),
+                                            self.ordinal(rows),
+                                            (i for i in range(rows) for _ in range(width)))
+        while self._projections and (len(self._projections) >= 128 or
+                                     self._projection_cells + count > 2 * self.spec.max_cells):
+            (old_rows, old_width), _ = self._projections.popitem(last=False)
+            self._projection_cells -= old_rows * old_width
+        self._projections[key] = projection
+        self._projection_cells += count
+        return projection
 
     def rows(self, params, fixed=None):
         fixed = {} if fixed is None else fixed
@@ -263,6 +303,111 @@ class Evaluator(ReferenceEvaluator):
 
     def rows(self, params, fixed=None):
         return self.plan.rows(params, fixed)
+
+    def vector(self, expr, rows, actor):
+        # A variable or constant is already an index vector. Avoid creating
+        # an intermediate native function only to copy it straight back.
+        if expr.op == "var":
+            return tuple(row[expr.args[0]] for row in rows)
+        if expr.op == "const":
+            return (expr.args[0],) * len(rows)
+        return self.eval(expr, rows, actor).values()
+
+    def lookup(self, table, exprs, rows, actor):
+        types, function = table
+        indices = [0] * len(rows)
+        for typ, expr in zip(types, exprs):
+            size = self.spec.size(typ)
+            indices = [i * size + v for i, v in
+                       zip(indices, self.vector(expr, rows, actor))]
+        projection = self.category.function(self.plan.ordinal(len(rows)),
+                                            function.dom, indices)
+        return function @ projection
+
+    def quantifier(self, expr, rows, actor):
+        var, typ, body = expr.args
+        n = self.spec.size(typ)
+        if len(rows) * n > self.spec.max_cells:
+            raise EvaluationLimit("quantifier exceeds cell budget")
+        extended = tuple(dict(row, **{var: j}) for row in rows for j in range(n))
+        predicate = self.eval(body, extended, actor)
+        projection = self.plan.quantifier_projection(len(rows), n)
+        return getattr(self.logic, expr.op)(projection, predicate)
+
+    def eval(self, expr, rows, actor=None):
+        if expr.op == "eq":
+            a, b = (self.vector(x, rows, actor) for x in expr.args)
+            return self.function("Bool", (int(x == y) for x, y in zip(a, b)))
+        if expr.op == "if":
+            flags, yes, no = (self.vector(x, rows, actor) for x in expr.args)
+            return self.function(expr.typ, (y if flag else n for flag, y, n in
+                                           zip(flags, yes, no)))
+        return super().eval(expr, rows, actor)
+
+    def batched_values(self, expr, rows, actor=None):
+        """Bound intermediate products; scalar evaluation remains the limit."""
+        if not rows:
+            return ()
+        try:
+            return self.eval(expr, rows, actor).values()
+        except EvaluationLimit:
+            if len(rows) == 1:
+                raise
+            mid = len(rows) // 2
+            return (self.batched_values(expr, rows[:mid], actor) +
+                    self.batched_values(expr, rows[mid:], actor))
+
+    def admissible_rows(self, rule, fixed):
+        """Evaluate conjunctions as finite joins on partial parameter bindings.
+
+        Each conjunct introduces only its unbound free variables. Evaluate
+        it once per distinct projected binding and retain the satisfying
+        extensions. Return the original canonical parameter order.
+        """
+        params = rule.params
+        if any(self.spec.size(t) == 0 for _, t in params):
+            return ()
+        rows = (dict(fixed),)
+        bound = set(fixed)
+        terms = list(self.plan.guards[rule.name])
+        while terms and rows:
+            # Choose the smallest projected parameter extension first;
+            # declaration order breaks ties deterministically.
+            def cost(item):
+                term, variables = item
+                return prod(self.spec.size(t) for k, t in params
+                            if k in variables and k not in bound)
+            i = min(range(len(terms)), key=lambda j: cost(terms[j]))
+            term, variables = terms.pop(i)
+            projected = tuple(k for k, _ in params if k in variables)
+            additions = tuple((k, t) for k, t in params
+                              if k in variables and k not in bound)
+            rows = self._extend(rows, additions)
+            distinct = {}
+            keys = []
+            for row in rows:
+                key = tuple(row[k] for k in projected)
+                keys.append(key)
+                if key not in distinct:
+                    distinct[key] = dict(zip(projected, key))
+            flags = self.batched_values(term, tuple(distinct.values()), rule.by)
+            accepted = {key for key, flag in zip(distinct, flags) if flag}
+            rows = tuple(row for row, key in zip(rows, keys) if key in accepted)
+            bound.update(variables)
+        if not rows:
+            return ()
+        rows = self._extend(rows, tuple((k, t) for k, t in params if k not in bound))
+        names = tuple(k for k, _ in params)
+        keys = sorted(tuple(row[k] for k in names) for row in rows)
+        return tuple(dict(zip(names, key)) for key in keys)
+
+    def _extend(self, rows, params):
+        if not params:
+            return rows
+        extensions = self.rows(params)
+        if len(rows) * len(extensions) > self.spec.max_cells:
+            raise EvaluationLimit("parameter space exceeds cell budget")
+        return tuple(dict(row, **extra) for row in rows for extra in extensions)
 
     def close_predicates(self, previous=None, changed=()):
         dirty = set()

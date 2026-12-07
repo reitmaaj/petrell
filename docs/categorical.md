@@ -261,3 +261,41 @@ or ID gaps. The trusted event, outcome resolution, command menu, replay
 assertions and scenario schema are unchanged. IDs are not persistent world
 objects. Presentation chunks keep each event's facts together; if a whole
 event exceeds the request limit, the existing symbolic fallback applies.
+
+## Inference execution plan
+
+The typed specification remains the source of truth. The finite reference
+evaluator is retained as ReferenceEvaluator for differential tests.
+The normal evaluator uses one reusable InferencePlan per Game:
+
+- SCC dependency ordering: evaluate acyclic predicates once and iterate
+  recursive components from bottom using the native fixed-point operation.
+- Reuse field morphisms whose immutable tables are unchanged. Reuse
+  unaffected predicate components; propagate invalidation only when a
+  recomputed predicate differs extensionally. Restart dirty recursive SCCs
+  at bottom, including after deletions.
+- Evaluate refresh declarations simultaneously against the provisional
+  world, then validate the refreshed successor and retain that evaluator
+  for the next activation. No predecessor evaluator chain is retained.
+- Cache bounded state-independent ordinal, parameter-domain and
+  quantifier projection representations. Constants and variables can
+  supply index vectors directly; lookup remains native composition.
+- Infer admitted decisions by joining partial bindings for guard conjuncts.
+  Each term introduces only its own unbound variables, evaluates distinct
+  projected bindings, and filters before extending remaining parameters.
+  Canonical rule and parameter order is restored before issuing decisions.
+  This is a general finite join plan, not a game-specific indexed solver.
+- Batch preference evaluation by rule, maintaining existing stable
+  tie-breaking and the no-preference seeded uniform selection.
+
+Guard and preference batches bisect on an intermediate cell-limit error
+until the expression fits, or until a single binding exceeds the limit.
+The cell budget remains a bound on materialized intermediate relations,
+not a bound on total cumulative work. All visibility and admission checks
+remain in force. The reference evaluator retains the original dense
+synchronous strategy and can reject a larger intermediate that the
+optimized plan avoids.
+
+This increment does not implement a general native expression compiler,
+cell-level incremental recursive maintenance, or automatic recognition of
+specialized native reachability closures.
