@@ -16,11 +16,11 @@ ready(), war_on(), duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,A,B), duel_
 ready(), duel(P,Q), staggered(P,Q,A,B) -> duel(P,Q), duel_turn(P,Q,A,B), event(A,"recover_footing",B).
 ready(), war_on(), duel(P,Q), duel_stage(P,Q,"melee"), duel_endurance(P,Q,0), duel_turn(P,Q,A,B) -> duel(P,Q), pending_decision(P,Q,A,B), event(A,"continue_duel",B).
 ready(), duel(P,Q), duel_stage(P,Q,"melee"), duel_endurance(P,Q,0), duel_turn(P,Q,A,B) -> duel(P,Q), cessation_offer(P,Q,A,B), event(A,"propose_cessation",B).
-ready(), duel(P,Q), cessation_offer(P,Q,A,B) -> mutual_respect(P,Q), event(B,"accept_cessation",A).
+ready(), duel(P,Q), cessation_offer(P,Q,A,B) -> available(P), available(Q), mutual_respect(P,Q), event(B,"accept_cessation",A).
 ready(), duel(P,Q), cessation_offer(P,Q,A,B) -> duel(P,Q), pending_decision(P,Q,B,A), event(B,"reject_cessation",A).
-ready(), duel(P,Q), incoming_spear(P,Q,A,B), duel_stage(P,Q,S), duel_endurance(P,Q,N), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
-ready(), duel(P,Q), staggered(P,Q,A,B), duel_stage(P,Q,S), duel_endurance(P,Q,N), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
-ready(), duel(P,Q), cessation_offer(P,Q,A,B), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
+ready(), duel(P,Q), incoming_spear(P,Q,A,B), duel_stage(P,Q,S), duel_endurance(P,Q,N), truce_state("peace") -> available(P), available(Q), truce_state("peace"), event(P,"interrupt_duel",Q).
+ready(), duel(P,Q), staggered(P,Q,A,B), duel_stage(P,Q,S), duel_endurance(P,Q,N), truce_state("peace") -> available(P), available(Q), truce_state("peace"), event(P,"interrupt_duel",Q).
+ready(), duel(P,Q), cessation_offer(P,Q,A,B), truce_state("peace") -> available(P), available(Q), truce_state("peace"), event(P,"interrupt_duel",Q).
 
 ready(), duel(P,Q), pending_push(P,Q,A,B), victory(A,B) -> duel(P,Q), staggered(P,Q,B,A), event(A,"force_back",B).
 ready(), duel(P,Q), pending_push(P,Q,A,B), victory(B,A) -> duel(P,Q), duel_turn(P,Q,B,A), event(B,"resist_push",A).

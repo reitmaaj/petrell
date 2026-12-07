@@ -1,39 +1,42 @@
-"""Activity-level scheduling over admissible PMR transitions.
-
-Open encounters and operations receive a finite uninterrupted quantum.
-Aging of other eligible activity classes prevents ordinary combat from
-starving social and divine initiatives. No narrative score enters scheduling.
-"""
+"""Generic activity grouping and fair selection, configured by PMR facts."""
 from collections import defaultdict
+from dataclasses import dataclass
 
-LOCAL = frozenset(("encounter","noticed_fear","comfort_ready","exchanged",
-                   "family_plea","challenge","duel","duel_danger","truce_offer",
-                   "command_request","operation","exposed"))
-ATOMIC = frozenset(("challenge","duel","duel_danger","exposed",
-                    "encounter","exchanged","family_plea","noticed_fear",
-                    "comfort_ready","command_request"))
-MILITARY = frozenset(("begin_assault","begin_counterattack","press_assault",
-                      "press_counterattack","suffer_losses","end_operation",
-                      "breach","counterattack","burn_ships","withdraw_host",
-                      "cease_fighting","suspend_operation","resume_operation","abandon_operation"))
+@dataclass(frozen=True)
+class ActivitySpec:
+    keys: dict
+    local: frozenset
+    atomic: frozenset
+    fallback: dict
+    background: frozenset
+    quantum: int
 
-def activity(t, decision):
+    @classmethod
+    def from_state(cls, state):
+        def rows(name):
+            return [a.args for a in state if a.name == name and state[a]]
+        return cls(
+            {p:(kind,start,end,order) for p,kind,start,end,order in rows("activity_key")},
+            frozenset(p for p, in rows("activity_local")),
+            frozenset(p for p, in rows("activity_atomic")),
+            dict(rows("activity_fallback")),
+            frozenset(p for p, in rows("activity_background")),
+            next(iter(rows("scheduler_quantum")),(8,))[0],
+        )
+
+def activity(t, decision, spec):
     actor,verb,target = decision(t)
     for a in (*t.lhs,*t.rhs):
-        if a.name in ("encounter","exchanged","challenge","duel","duel_danger",
-                      "family_plea","truce_offer","command_request","exposed"):
-            return ("meeting",*sorted(a.args[:2]))
-        if a.name == "operation":
-            return ("operation",a.args[0])
-        if a.name in ("noticed_fear","comfort_ready"):
-            return ("meeting",*sorted(a.args[2:4]))
-    if verb in MILITARY:
-        return ("military",)
-    return ("initiative",actor,verb)
+        if a.name in spec.keys:
+            kind,start,end,order = spec.keys[a.name]
+            args = a.args[start:end]
+            return (kind,*(sorted(args) if order=="unordered" else args))
+    return (spec.fallback[verb],) if verb in spec.fallback else ("initiative",actor,verb)
 
 class Scheduler:
-    def __init__(self, quantum=8):
-        self.quantum = quantum
+    def __init__(self, spec):
+        self.spec = spec
+        self.quantum = spec.quantum
         self.age = defaultdict(int)
         self.current = None
         self.steps = 0
@@ -41,7 +44,7 @@ class Scheduler:
     def options(self, options, decision):
         groups = defaultdict(list)
         for t in options:
-            groups[activity(t,decision)].append(t)
+            groups[activity(t,decision,self.spec)].append(t)
         if not groups:
             return ()
         for key in tuple(self.age):
@@ -50,14 +53,14 @@ class Scheduler:
         for key in groups:
             self.age[key] += 1
         local = {k:v for k,v in groups.items()
-                 if any(any(a.name in LOCAL for a in t.lhs) for t in v)}
+                 if any(any(a.name in self.spec.local for a in t.lhs) for t in v)}
         # A bounded encounter is one local interval of simulated time.
         # Never preempt its enabled continuation merely because a scheduling
         # quantum elapsed. Actual interruption rules remain in the menu.
         if self.current in local:
             current = local[self.current]
             continuation = [t for t in current
-                            if any(a.name in ATOMIC for a in t.lhs)]
+                            if any(a.name in self.spec.atomic for a in t.lhs)]
             if continuation:
                 return tuple(continuation)
             if self.steps < self.quantum:
@@ -66,11 +69,11 @@ class Scheduler:
         # After a quantum, allow an old eligible initiative to compete.
         if self.steps >= self.quantum or not local:
             candidates = groups
-        key = max(candidates,key=lambda k:(self.age[k],k[0] not in ("military","operation"),k))
+        key = max(candidates,key=lambda k:(self.age[k],k[0] not in self.spec.background,k))
         return tuple(groups[key])
 
     def commit(self, transition, decision):
-        key = activity(transition,decision)
+        key = activity(transition,decision,self.spec)
         self.steps = self.steps+1 if self.current==key else 1
         self.current = key
         self.age[key] = 0

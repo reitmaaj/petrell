@@ -18,5 +18,8 @@ def choose_strategy(snapshot, actor, purpose, previous):
     candidate = Strategy(purpose.name,purpose.target,max(candidates)[1])
     return previous if previous == candidate else candidate
 
-def adjustment(strategy, event, bonuses):
-    return bonuses.get((strategy.approach,event[1]),0) if strategy else 0
+def adjustment(strategy, event, bonuses, target_bonuses):
+    if strategy is None:
+        return 0
+    key = strategy.approach,event[1]
+    return bonuses.get(key,0) + (target_bonuses.get(key,0) if event[2] == strategy.target else 0)

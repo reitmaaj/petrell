@@ -26,20 +26,20 @@ priority(G,"save_favourite",P,12) :- fate_choice(G,P), exposed(P,Q).
 priority(G,"yield_to_fate",P,12) :- fate_choice(G,P).
 priority(G,"rise_against",P,15) :- river_domain(G), river_right(G), violent_excess(P).
 priority(H,"check_river",G,16) :- river_threat(G,P), fire_power(H).
-ready(), dream_power(G), dream_target(P), dream_right(G), favor(G,"trojan"), life(P,"alive") -> dream_power(G), dream_target(P), favor(G,"trojan"), life(P,"alive"), dream(P,G), event(G,"send_dream",P).
-ready(), dream(P,G), active(P), pressure(N), shift(N,2,M), war_on() -> pressure(M), mobilized(P), event(P,"trust_dream",G).
-ready(), dream(P,G), life(P,"alive") -> life(P,"alive"), doubted_dream(P,G), event(P,"question_dream",G).
-ready(), scout_right(P), side(P,T), enemy_side(T,S), life(P,"alive"), war_on() -> side(P,T), enemy_side(T,S), life(P,"alive"), intelligence(P,S), event(P,"reconnoitre",S).
-ready(), intelligence(P,S), life(P,"alive"), side(P,T) -> life(P,"alive"), side(P,T), intelligence_report(T,S), event(P,"report_intelligence",S).
-ready(), intelligence_report("achaean","trojan"), active(P), side(P,"achaean"), pressure(N), shift(N,-2,M), changed(N,M), war_on() -> side(P,"achaean"), pressure(M), event(P,"exploit_intelligence","trojan").
-ready(), armour_request_right(P), mourning(P), armour(P,"lost"), patron(G,P) -> mourning(P), armour(P,"lost"), patron(G,P), armour_request(P,G), event(P,"request_armour",G).
-ready(), armour_request(P,G), craftsman(H), craft_right(H) -> craftsman(H), commission(H,P), event(G,"commission_armour",H).
-ready(), commission(H,P), craftsman(H) -> craftsman(H), forged(H,P), event(H,"forge_armour",P).
-ready(), forged(H,P), armour(P,"lost"), life(P,"alive") -> armour(P,"divine"), life(P,"alive"), event(P,"receive_armour",H).
-ready(), fate_right(G,P), patron(G,P), exposed(P,Q) -> patron(G,P), exposed(P,Q), fate_choice(G,P), event(G,"weigh_fate",P).
-ready(), fate_choice(G,P), exposed(P,Q), life(P,"alive") -> life(P,"alive"), event(G,"save_favourite",P).
-ready(), fate_choice(G,P) -> fate_accepted(G,P), event(G,"yield_to_fate",P).
-ready(), river_domain(G), river_right(G), violent_excess(P), life(P,"alive") -> river_domain(G), life(P,"alive"), river_threat(G,P), event(G,"rise_against",P).
-ready(), river_threat(G,P), fire_power(H), fire_right(H) -> fire_power(H), event(H,"check_river",G).
+ready(), dream_power(G), dream_target(P), dream_right(G), favor(G,"trojan"), life(P,"alive"), available(G) -> available(G), dream_power(G), dream_target(P), favor(G,"trojan"), life(P,"alive"), dream(P,G), event(G,"send_dream",P).
+ready(), dream(P,G), active(P), pressure(N), shift(N,2,M), war_on(), available(P) -> available(P), pressure(M), mobilized(P), event(P,"trust_dream",G).
+ready(), dream(P,G), life(P,"alive"), available(P) -> available(P), life(P,"alive"), doubted_dream(P,G), event(P,"question_dream",G).
+ready(), scout_right(P), side(P,T), enemy_side(T,S), life(P,"alive"), war_on(), available(P) -> available(P), side(P,T), enemy_side(T,S), life(P,"alive"), intelligence(P,S), event(P,"reconnoitre",S).
+ready(), intelligence(P,S), life(P,"alive"), side(P,T), available(P) -> available(P), life(P,"alive"), side(P,T), intelligence_report(T,S), event(P,"report_intelligence",S).
+ready(), intelligence_report("achaean","trojan"), active(P), side(P,"achaean"), pressure(N), shift(N,-2,M), changed(N,M), war_on(), available(P) -> available(P), side(P,"achaean"), pressure(M), event(P,"exploit_intelligence","trojan").
+ready(), armour_request_right(P), mourning(P), armour(P,"lost"), patron(G,P), available(P) -> available(P), mourning(P), armour(P,"lost"), patron(G,P), armour_request(P,G), event(P,"request_armour",G).
+ready(), armour_request(P,G), craftsman(H), craft_right(H), available(G) -> available(G), craftsman(H), commission(H,P), event(G,"commission_armour",H).
+ready(), commission(H,P), craftsman(H), available(H) -> available(H), craftsman(H), forged(H,P), event(H,"forge_armour",P).
+ready(), forged(H,P), armour(P,"lost"), life(P,"alive"), available(P) -> available(P), armour(P,"divine"), life(P,"alive"), event(P,"receive_armour",H).
+ready(), fate_right(G,P), patron(G,P), exposed(P,Q), available(G) -> available(G), patron(G,P), exposed(P,Q), fate_choice(G,P), event(G,"weigh_fate",P).
+ready(), fate_choice(G,P), exposed(P,Q), life(P,"alive"), available(G) -> available(G), available(P), available(Q), life(P,"alive"), event(G,"save_favourite",P).
+ready(), fate_choice(G,P), available(G) -> available(G), fate_accepted(G,P), event(G,"yield_to_fate",P).
+ready(), river_domain(G), river_right(G), violent_excess(P), life(P,"alive"), available(G) -> available(G), river_domain(G), life(P,"alive"), river_threat(G,P), event(G,"rise_against",P).
+ready(), river_threat(G,P), fire_power(H), fire_right(H), available(H) -> available(H), fire_power(H), event(H,"check_river",G).
 enemy_side("achaean","trojan").
 enemy_side("trojan","achaean").

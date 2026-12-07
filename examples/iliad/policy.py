@@ -56,6 +56,7 @@ def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4, port
     """Beam search in actual successor states; other actors are predictions."""
     portfolio = portfolio or (purpose,)
     initial = evaluator.evaluate(state)
+    local_predicates = {a.args[0] for a in state if a.name == "search_local"}
     frontier = [(state, (), 0.0)]
     best = (0.0, ())
     for _ in range(depth):
@@ -64,7 +65,7 @@ def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4, port
             snap = evaluator.evaluate(current)
             weights = priorities(snap)
             possible = snap.options()
-            local = [t for t in possible if any(a.name in ("encounter","noticed_fear","comfort_ready") for a in t.lhs)]
+            local = [t for t in possible if any(a.name in local_predicates for a in t.lhs)]
             ranked = sorted(local or possible, key=lambda t: (
                 -weights[decision(t)], str(t)))
             # Include own actions even when other agents have urgent business.
@@ -134,7 +135,9 @@ class Policy:
         planned = self.plans.get(actor, ())
         if planned and planned[0][0] == actor and not any(decision(t) == planned[0] for t in options):
             planned = ()
-        if purpose and any(p.name != "war" for p in available) and not any(a.name == "encounter" for a in state):
+        excluded = {a.args[0] for a in state if a.name == "search_exclude_goal"}
+        suspended = {a.args[0] for a in state if a.name == "search_suspend"}
+        if purpose and any(p.name not in excluded for p in available) and not any(a.name in suspended for a in state):
             _, candidate = lookahead(state, self.search, decision, actor, purpose, portfolio=available)
             if candidate:
                 planned = candidate
@@ -144,8 +147,9 @@ class Policy:
         scores = []
         value_bonuses = {(a.args[0],a.args[1]): a.args[2] for a in snapshot.derived if a.name == "value_bonus"}
         strategy_bonuses = {(a.args[0],a.args[1]): a.args[2] for a in state if a.name == "strategy_bonus"}
+        target_bonuses = {(a.args[0],a.args[1]): a.args[2] for a in state if a.name == "strategy_target_bonus"}
         for t in options:
-            score = weights[decision(t)] + adjustment(strategy, decision(t), strategy_bonuses) + value_bonuses.get((actor,decision(t)[1]),0)
+            score = weights[decision(t)] + adjustment(strategy, decision(t), strategy_bonuses, target_bonuses) + value_bonuses.get((actor,decision(t)[1]),0)
             if available:
                 after = snapshot.apply((t,))
                 score += 4 * utility(tradeoffs(actor,available,snapshot,self.search.evaluate(after)))

@@ -25,8 +25,11 @@ def military_state(state):
     return tuple(sorted((a.name,*a.args) for a,n in state.items()
         if n>0 and a.name in ("strength","stores","fortification","front","watch")))
 
-def observe(transition, before, after, decision):
-    key = activity(transition,decision)
+def observe(transition, before, after, decision, spec=None):
+    if spec is None:
+        from .scheduling import ActivitySpec
+        spec = ActivitySpec.from_state(before)
+    key = activity(transition,decision,spec)
     actor,verb,target = decision(transition)
     domain = DOMAINS.get(verb,"war")
     location = ""
