@@ -1,26 +1,51 @@
 {
   "name": "commerce",
   "requires": {
-    "types": ["Agent","Bool","Commodity","Day","Direction","Mission","Money","Quantity","Region","Road","Role","RouteDistance","Settlement","Weekday"],
+    "types": [
+      "Agent",
+      "Bool",
+      "Commodity",
+      "Day",
+      "Direction",
+      "Mission",
+      "Money",
+      "Quantity",
+      "Region",
+      "Road",
+      "Role",
+      "RouteDistance",
+      "Settlement",
+      "Weekday"
+    ],
     "fields": {
       "ask_quote": {
-        "args": ["Quantity"],
+        "args": [
+          "Quantity"
+        ],
         "returns": "Money"
       },
       "at_settlement": {
-        "args": ["Region"],
+        "args": [
+          "Region"
+        ],
         "returns": "Bool"
       },
       "bid_quote": {
-        "args": ["Quantity"],
+        "args": [
+          "Quantity"
+        ],
         "returns": "Money"
       },
       "cargo": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Quantity"
       },
       "cargo_cost": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Money"
       },
       "day": {
@@ -28,7 +53,9 @@
         "returns": "Day"
       },
       "location": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Region"
       },
       "lot": {
@@ -36,99 +63,156 @@
         "returns": "Quantity"
       },
       "m_add": {
-        "args": ["Money","Money"],
+        "args": [
+          "Money",
+          "Money"
+        ],
         "returns": "Money"
       },
       "m_less": {
-        "args": ["Money","Money"],
+        "args": [
+          "Money",
+          "Money"
+        ],
         "returns": "Bool"
       },
       "m_remove": {
-        "args": ["Money","Money"],
+        "args": [
+          "Money",
+          "Money"
+        ],
         "returns": "Money"
       },
       "m_room": {
-        "args": ["Money"],
+        "args": [
+          "Money"
+        ],
         "returns": "Money"
       },
       "market_goal": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Settlement"
       },
       "merchant": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Bool"
       },
       "mission": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Mission"
       },
       "money": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Money"
       },
       "next_agent": {
-        "args": ["Weekday","Agent"],
+        "args": [
+          "Weekday",
+          "Agent"
+        ],
         "returns": "Agent"
       },
       "q_less": {
-        "args": ["Quantity","Quantity"],
+        "args": [
+          "Quantity",
+          "Quantity"
+        ],
         "returns": "Bool"
       },
       "q_remove": {
-        "args": ["Quantity","Quantity"],
+        "args": [
+          "Quantity",
+          "Quantity"
+        ],
         "returns": "Quantity"
       },
       "q_room": {
-        "args": ["Quantity"],
+        "args": [
+          "Quantity"
+        ],
         "returns": "Quantity"
       },
       "q_store": {
-        "args": ["Quantity","Quantity"],
+        "args": [
+          "Quantity",
+          "Quantity"
+        ],
         "returns": "Quantity"
       },
       "road_at": {
-        "args": ["Region","Direction"],
+        "args": [
+          "Region",
+          "Direction"
+        ],
         "returns": "Road"
       },
       "road_open": {
-        "args": ["Road"],
+        "args": [
+          "Road"
+        ],
         "returns": "Bool"
       },
       "role": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Role"
       },
       "route_next_rank": {
-        "args": ["RouteDistance"],
+        "args": [
+          "RouteDistance"
+        ],
         "returns": "RouteDistance"
       },
       "settlement_agent": {
-        "args": ["Settlement"],
+        "args": [
+          "Settlement"
+        ],
         "returns": "Agent"
       },
       "settlement_at": {
-        "args": ["Region"],
+        "args": [
+          "Region"
+        ],
         "returns": "Settlement"
       },
       "settlement_region": {
-        "args": ["Settlement"],
+        "args": [
+          "Settlement"
+        ],
         "returns": "Region"
       },
       "source": {
-        "args": ["Road"],
+        "args": [
+          "Road"
+        ],
         "returns": "Region"
       },
       "stock": {
-        "args": ["Agent","Commodity"],
+        "args": [
+          "Agent",
+          "Commodity"
+        ],
         "returns": "Quantity"
       },
       "target": {
-        "args": ["Road"],
+        "args": [
+          "Road"
+        ],
         "returns": "Region"
       },
       "trade_good": {
-        "args": ["Agent"],
+        "args": [
+          "Agent"
+        ],
         "returns": "Commodity"
       },
       "turn": {
@@ -136,11 +220,15 @@
         "returns": "Agent"
       },
       "weekday": {
-        "args": ["Day"],
+        "args": [
+          "Day"
+        ],
         "returns": "Weekday"
       }
     },
-    "paths": ["route_distance"]
+    "paths": [
+      "route_distance"
+    ]
   },
   "declarations": {
     "predicates": {
@@ -149,24 +237,441 @@
           "s": "Settlement",
           "g": "Commodity"
         },
-        "body": ["and",["not",["get","q_less",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]],["get","lot"]]],["not",["get","m_less",["get","m_room",["get","money",["get","settlement_agent",["var","s"]]]],["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]]]]]]
+        "body": [
+          "and",
+          [
+            "not",
+            [
+              "get",
+              "q_less",
+              [
+                "get",
+                "stock",
+                [
+                  "get",
+                  "settlement_agent",
+                  [
+                    "var",
+                    "s"
+                  ]
+                ],
+                [
+                  "var",
+                  "g"
+                ]
+              ],
+              [
+                "get",
+                "lot"
+              ]
+            ]
+          ],
+          [
+            "not",
+            [
+              "get",
+              "m_less",
+              [
+                "get",
+                "m_room",
+                [
+                  "get",
+                  "money",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "ask_quote",
+                [
+                  "get",
+                  "stock",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "g"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
       },
       "market_bid": {
         "params": {
           "s": "Settlement",
           "g": "Commodity"
         },
-        "body": ["and",["not",["get","q_less",["get","q_room",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]]],["get","lot"]]],["not",["get","m_less",["get","money",["get","settlement_agent",["var","s"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]]]]]]
+        "body": [
+          "and",
+          [
+            "not",
+            [
+              "get",
+              "q_less",
+              [
+                "get",
+                "q_room",
+                [
+                  "get",
+                  "stock",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "g"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "lot"
+              ]
+            ]
+          ],
+          [
+            "not",
+            [
+              "get",
+              "m_less",
+              [
+                "get",
+                "money",
+                [
+                  "get",
+                  "settlement_agent",
+                  [
+                    "var",
+                    "s"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "bid_quote",
+                [
+                  "get",
+                  "stock",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "g"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
       }
     },
-    "visible_predicates": ["market_offer","market_bid"],
+    "visible_predicates": [
+      "market_offer",
+      "market_bid"
+    ],
     "observations": {
-      "local_ask": ["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","self"]]]],["get","trade_good",["var","self"]]]],
-      "local_bid": ["get","bid_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","self"]]]],["get","trade_good",["var","self"]]]]
+      "local_ask": [
+        "if",
+        [
+          "get",
+          "at_settlement",
+          [
+            "get",
+            "location",
+            [
+              "var",
+              "self"
+            ]
+          ]
+        ],
+        [
+          "get",
+          "ask_quote",
+          [
+            "get",
+            "stock",
+            [
+              "get",
+              "settlement_agent",
+              [
+                "get",
+                "settlement_at",
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "self"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "get",
+              "trade_good",
+              [
+                "var",
+                "self"
+              ]
+            ]
+          ]
+        ],
+        [
+          "const",
+          "Money",
+          "0"
+        ]
+      ],
+      "local_bid": [
+        "if",
+        [
+          "get",
+          "at_settlement",
+          [
+            "get",
+            "location",
+            [
+              "var",
+              "self"
+            ]
+          ]
+        ],
+        [
+          "get",
+          "bid_quote",
+          [
+            "get",
+            "stock",
+            [
+              "get",
+              "settlement_agent",
+              [
+                "get",
+                "settlement_at",
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "self"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "get",
+              "trade_good",
+              [
+                "var",
+                "self"
+              ]
+            ]
+          ]
+        ],
+        [
+          "const",
+          "Money",
+          "0"
+        ]
+      ],
+      "at_market": [
+        "get",
+        "at_settlement",
+        [
+          "get",
+          "location",
+          [
+            "var",
+            "self"
+          ]
+        ]
+      ]
     },
     "invariants": {
-      "cargo_lifecycle": ["forall","a","Agent",["or",["and",["eq",["get","mission",["var","a"]],["const","Mission","delivering"]],["eq",["get","cargo",["var","a"]],["get","lot"]],["not",["eq",["get","cargo_cost",["var","a"]],["const","Money","0"]]],["get","merchant",["var","a"]]],["and",["not",["eq",["get","mission",["var","a"]],["const","Mission","delivering"]]],["eq",["get","cargo",["var","a"]],["const","Quantity","0"]],["eq",["get","cargo_cost",["var","a"]],["const","Money","0"]]]]],
-      "merchants_are_people": ["forall","a","Agent",["or",["not",["get","merchant",["var","a"]]],["eq",["get","role",["var","a"]],["const","Role","person"]]]]
+      "cargo_lifecycle": [
+        "forall",
+        "a",
+        "Agent",
+        [
+          "or",
+          [
+            "and",
+            [
+              "eq",
+              [
+                "get",
+                "mission",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Mission",
+                "delivering"
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "cargo",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "get",
+                "lot"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "cargo_cost",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "const",
+                  "Money",
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ],
+          [
+            "and",
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "mission",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "const",
+                  "Mission",
+                  "delivering"
+                ]
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "cargo",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Quantity",
+                "0"
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "cargo_cost",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Money",
+                "0"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "merchants_are_people": [
+        "forall",
+        "a",
+        "Agent",
+        [
+          "or",
+          [
+            "not",
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ],
+          [
+            "eq",
+            [
+              "get",
+              "role",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "const",
+              "Role",
+              "person"
+            ]
+          ]
+        ]
+      ]
     },
     "decisions": {
       "purchase_cargo": {
@@ -175,18 +680,505 @@
           "s": "Settlement"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["or",["eq",["get","mission",["var","a"]],["const","Mission","idle"]],["and",["eq",["get","mission",["var","a"]],["const","Mission","seeking"]],["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]]]],["get","at_settlement",["get","location",["var","a"]]],["not",["eq",["var","a"],["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]]]],["eq",["get","cargo",["var","a"]],["const","Quantity","0"]],["and",["pred","market_offer",["get","settlement_at",["get","location",["var","a"]]],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]]],["and",["not",["eq",["get","settlement_at",["get","location",["var","a"]]],["var","s"]]],["pred","market_bid",["var","s"],["get","trade_good",["var","a"]]],["get","m_less",["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]],["not",["eq",["get","route_distance",["var","s"],["get","settlement_region",["get","settlement_at",["get","location",["var","a"]]]]],["const","RouteDistance","unreachable"]]]],["not",["get","m_less",["get","m_room",["get","m_remove",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "or",
+              [
+                "eq",
+                [
+                  "get",
+                  "mission",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "const",
+                  "Mission",
+                  "idle"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "mission",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Mission",
+                    "seeking"
+                  ]
+                ],
+                [
+                  "eq",
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "settlement_region",
+                    [
+                      "get",
+                      "market_goal",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "get",
+              "at_settlement",
+              [
+                "get",
+                "location",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "get",
+                  "settlement_agent",
+                  [
+                    "get",
+                    "settlement_at",
+                    [
+                      "get",
+                      "location",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "cargo",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Quantity",
+                "0"
+              ]
+            ],
+            [
+              "and",
+              [
+                "pred",
+                "market_offer",
+                [
+                  "get",
+                  "settlement_at",
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ],
+                [
+                  "get",
+                  "trade_good",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "get",
+                  "m_less",
+                  [
+                    "get",
+                    "money",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "ask_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "settlement_at",
+                          [
+                            "get",
+                            "location",
+                            [
+                              "var",
+                              "a"
+                            ]
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "settlement_at",
+                    [
+                      "get",
+                      "location",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "var",
+                    "s"
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "market_bid",
+                [
+                  "var",
+                  "s"
+                ],
+                [
+                  "get",
+                  "trade_good",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "m_less",
+                [
+                  "get",
+                  "ask_quote",
+                  [
+                    "get",
+                    "stock",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "get",
+                        "settlement_at",
+                        [
+                          "get",
+                          "location",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "get",
+                  "bid_quote",
+                  [
+                    "get",
+                    "stock",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "var",
+                        "s"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "route_distance",
+                    [
+                      "var",
+                      "s"
+                    ],
+                    [
+                      "get",
+                      "settlement_region",
+                      [
+                        "get",
+                        "settlement_at",
+                        [
+                          "get",
+                          "location",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "const",
+                    "RouteDistance",
+                    "unreachable"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "get",
+                "m_less",
+                [
+                  "get",
+                  "m_room",
+                  [
+                    "get",
+                    "m_remove",
+                    [
+                      "get",
+                      "money",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "ask_quote",
+                      [
+                        "get",
+                        "stock",
+                        [
+                          "get",
+                          "settlement_agent",
+                          [
+                            "get",
+                            "settlement_at",
+                            [
+                              "get",
+                              "location",
+                              [
+                                "var",
+                                "a"
+                              ]
+                            ]
+                          ]
+                        ],
+                        [
+                          "get",
+                          "trade_good",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "get",
+                  "bid_quote",
+                  [
+                    "get",
+                    "stock",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "var",
+                        "s"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": 300
           },
           {
-            "when": ["get","m_less",["const","Money","4"],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]],
+            "when": [
+              "get",
+              "m_less",
+              [
+                "const",
+                "Money",
+                "4"
+              ],
+              [
+                "get",
+                "bid_quote",
+                [
+                  "get",
+                  "stock",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "trade_good",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ]
+              ]
+            ],
             "weight": 20
           },
           {
-            "when": ["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","1"]],
+            "when": [
+              "eq",
+              [
+                "get",
+                "route_distance",
+                [
+                  "var",
+                  "s"
+                ],
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "RouteDistance",
+                "1"
+              ]
+            ],
             "weight": 5
           }
         ],
@@ -197,57 +1189,298 @@
               {
                 "field": "stock",
                 "at": [
-                  ["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],
-                  ["get","trade_good",["var","a"]]
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "get",
+                      "settlement_at",
+                      [
+                        "get",
+                        "location",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "trade_good",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
                 ],
-                "value": ["get","q_remove",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]],["get","lot"]]
+                "value": [
+                  "get",
+                  "q_remove",
+                  [
+                    "get",
+                    "stock",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "get",
+                        "settlement_at",
+                        [
+                          "get",
+                          "location",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "lot"
+                  ]
+                ]
               },
               {
                 "field": "money",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["get","m_remove",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]
+                "value": [
+                  "get",
+                  "m_remove",
+                  [
+                    "get",
+                    "money",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "ask_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "settlement_at",
+                          [
+                            "get",
+                            "location",
+                            [
+                              "var",
+                              "a"
+                            ]
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
               },
               {
                 "field": "money",
                 "at": [
-                  ["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]]
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "get",
+                      "settlement_at",
+                      [
+                        "get",
+                        "location",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
                 ],
-                "value": ["get","m_add",["get","money",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]
+                "value": [
+                  "get",
+                  "m_add",
+                  [
+                    "get",
+                    "money",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "get",
+                        "settlement_at",
+                        [
+                          "get",
+                          "location",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "ask_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "settlement_at",
+                          [
+                            "get",
+                            "location",
+                            [
+                              "var",
+                              "a"
+                            ]
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
               },
               {
                 "field": "cargo",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["get","lot"]
+                "value": [
+                  "get",
+                  "lot"
+                ]
               },
               {
                 "field": "cargo_cost",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]
+                "value": [
+                  "get",
+                  "ask_quote",
+                  [
+                    "get",
+                    "stock",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "get",
+                        "settlement_at",
+                        [
+                          "get",
+                          "location",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ]
               },
               {
                 "field": "mission",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["const","Mission","delivering"]
+                "value": [
+                  "const",
+                  "Mission",
+                  "delivering"
+                ]
               },
               {
                 "field": "market_goal",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["var","s"]
+                "value": [
+                  "var",
+                  "s"
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }
@@ -259,18 +1492,344 @@
           "s": "Settlement"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","idle"]],["not",["eq",["get","location",["var","a"]],["get","settlement_region",["var","s"]]]],["not",["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]],["and",["and",["pred","market_offer",["var","s"],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]]],["exists","b","Settlement",["and",["not",["eq",["var","s"],["var","b"]]],["pred","market_bid",["var","b"],["get","trade_good",["var","a"]]],["get","m_less",["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","b"]],["get","trade_good",["var","a"]]]]],["not",["eq",["get","route_distance",["var","b"],["get","settlement_region",["var","s"]]],["const","RouteDistance","unreachable"]]]]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "mission",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Mission",
+                "idle"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "get",
+                  "settlement_region",
+                  [
+                    "var",
+                    "s"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "route_distance",
+                  [
+                    "var",
+                    "s"
+                  ],
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "RouteDistance",
+                  "unreachable"
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                "and",
+                [
+                  "pred",
+                  "market_offer",
+                  [
+                    "var",
+                    "s"
+                  ],
+                  [
+                    "get",
+                    "trade_good",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "get",
+                    "m_less",
+                    [
+                      "get",
+                      "money",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "ask_quote",
+                      [
+                        "get",
+                        "stock",
+                        [
+                          "get",
+                          "settlement_agent",
+                          [
+                            "var",
+                            "s"
+                          ]
+                        ],
+                        [
+                          "get",
+                          "trade_good",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "exists",
+                "b",
+                "Settlement",
+                [
+                  "and",
+                  [
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "s"
+                      ],
+                      [
+                        "var",
+                        "b"
+                      ]
+                    ]
+                  ],
+                  [
+                    "pred",
+                    "market_bid",
+                    [
+                      "var",
+                      "b"
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "m_less",
+                    [
+                      "get",
+                      "ask_quote",
+                      [
+                        "get",
+                        "stock",
+                        [
+                          "get",
+                          "settlement_agent",
+                          [
+                            "var",
+                            "s"
+                          ]
+                        ],
+                        [
+                          "get",
+                          "trade_good",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "bid_quote",
+                      [
+                        "get",
+                        "stock",
+                        [
+                          "get",
+                          "settlement_agent",
+                          [
+                            "var",
+                            "b"
+                          ]
+                        ],
+                        [
+                          "get",
+                          "trade_good",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "get",
+                        "route_distance",
+                        [
+                          "var",
+                          "b"
+                        ],
+                        [
+                          "get",
+                          "settlement_region",
+                          [
+                            "var",
+                            "s"
+                          ]
+                        ]
+                      ],
+                      [
+                        "const",
+                        "RouteDistance",
+                        "unreachable"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": 150
           },
           {
-            "when": ["get","m_less",["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]],["const","Money","4"]],
+            "when": [
+              "get",
+              "m_less",
+              [
+                "get",
+                "ask_quote",
+                [
+                  "get",
+                  "stock",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "trade_good",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Money",
+                "4"
+              ]
+            ],
             "weight": 10
           },
           {
-            "when": ["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","1"]],
+            "when": [
+              "eq",
+              [
+                "get",
+                "route_distance",
+                [
+                  "var",
+                  "s"
+                ],
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "RouteDistance",
+                "1"
+              ]
+            ],
             "weight": 5
           }
         ],
@@ -281,21 +1840,49 @@
               {
                 "field": "mission",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["const","Mission","seeking"]
+                "value": [
+                  "const",
+                  "Mission",
+                  "seeking"
+                ]
               },
               {
                 "field": "market_goal",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["var","s"]
+                "value": [
+                  "var",
+                  "s"
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }
@@ -307,10 +1894,224 @@
           "d": "Direction"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["not",["eq",["get","mission",["var","a"]],["const","Mission","idle"]]],["not",["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]]],["not",["eq",["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]],["get","road_open",["get","road_at",["get","location",["var","a"]],["var","d"]]],["eq",["get","source",["get","road_at",["get","location",["var","a"]],["var","d"]]],["get","location",["var","a"]]],["eq",["get","route_next_rank",["get","route_distance",["get","market_goal",["var","a"]],["get","target",["get","road_at",["get","location",["var","a"]],["var","d"]]]]],["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "mission",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "const",
+                  "Mission",
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "get",
+                  "settlement_region",
+                  [
+                    "get",
+                    "market_goal",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "route_distance",
+                  [
+                    "get",
+                    "market_goal",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "RouteDistance",
+                  "unreachable"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "road_open",
+              [
+                "get",
+                "road_at",
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "var",
+                  "d"
+                ]
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "source",
+                [
+                  "get",
+                  "road_at",
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "d"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "location",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "route_next_rank",
+                [
+                  "get",
+                  "route_distance",
+                  [
+                    "get",
+                    "market_goal",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "target",
+                    [
+                      "get",
+                      "road_at",
+                      [
+                        "get",
+                        "location",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ],
+                      [
+                        "var",
+                        "d"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "route_distance",
+                [
+                  "get",
+                  "market_goal",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": 240
           }
         ],
@@ -321,14 +2122,51 @@
               {
                 "field": "location",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["get","target",["get","road_at",["get","location",["var","a"]],["var","d"]]]
+                "value": [
+                  "get",
+                  "target",
+                  [
+                    "get",
+                    "road_at",
+                    [
+                      "get",
+                      "location",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ],
+                    [
+                      "var",
+                      "d"
+                    ]
+                  ]
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }
@@ -339,14 +2177,227 @@
           "a": "Agent"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","delivering"]],["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]],["eq",["get","cargo",["var","a"]],["get","lot"]],["and",["pred","market_bid",["get","market_goal",["var","a"]],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","m_room",["get","money",["var","a"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]],["not",["eq",["var","a"],["get","settlement_agent",["get","market_goal",["var","a"]]]]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "mission",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Mission",
+                "delivering"
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "location",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "get",
+                "settlement_region",
+                [
+                  "get",
+                  "market_goal",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "cargo",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "get",
+                "lot"
+              ]
+            ],
+            [
+              "and",
+              [
+                "pred",
+                "market_bid",
+                [
+                  "get",
+                  "market_goal",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "get",
+                  "trade_good",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "get",
+                  "m_less",
+                  [
+                    "get",
+                    "m_room",
+                    [
+                      "get",
+                      "money",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "bid_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "market_goal",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "get",
+                      "market_goal",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": 300
           },
           {
-            "when": ["get","m_less",["get","cargo_cost",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]],
+            "when": [
+              "get",
+              "m_less",
+              [
+                "get",
+                "cargo_cost",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "get",
+                "bid_quote",
+                [
+                  "get",
+                  "stock",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "get",
+                      "market_goal",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "trade_good",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ]
+              ]
+            ],
             "weight": 30
           }
         ],
@@ -357,50 +2408,235 @@
               {
                 "field": "stock",
                 "at": [
-                  ["get","settlement_agent",["get","market_goal",["var","a"]]],
-                  ["get","trade_good",["var","a"]]
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "get",
+                      "market_goal",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "trade_good",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
                 ],
-                "value": ["get","q_store",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]],["get","lot"]]
+                "value": [
+                  "get",
+                  "q_store",
+                  [
+                    "get",
+                    "stock",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "get",
+                        "market_goal",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "lot"
+                  ]
+                ]
               },
               {
                 "field": "money",
                 "at": [
-                  ["get","settlement_agent",["get","market_goal",["var","a"]]]
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "get",
+                      "market_goal",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
                 ],
-                "value": ["get","m_remove",["get","money",["get","settlement_agent",["get","market_goal",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]
+                "value": [
+                  "get",
+                  "m_remove",
+                  [
+                    "get",
+                    "money",
+                    [
+                      "get",
+                      "settlement_agent",
+                      [
+                        "get",
+                        "market_goal",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "bid_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "market_goal",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
               },
               {
                 "field": "money",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["get","m_add",["get","money",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]
+                "value": [
+                  "get",
+                  "m_add",
+                  [
+                    "get",
+                    "money",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "bid_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "market_goal",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
               },
               {
                 "field": "cargo",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["const","Quantity","0"]
+                "value": [
+                  "const",
+                  "Quantity",
+                  "0"
+                ]
               },
               {
                 "field": "cargo_cost",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["const","Money","0"]
+                "value": [
+                  "const",
+                  "Money",
+                  "0"
+                ]
               },
               {
                 "field": "mission",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["const","Mission","idle"]
+                "value": [
+                  "const",
+                  "Mission",
+                  "idle"
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }
@@ -412,18 +2648,497 @@
           "s": "Settlement"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","delivering"]],["not",["eq",["var","s"],["get","market_goal",["var","a"]]]],["not",["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]],["and",["pred","market_bid",["var","s"],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","m_room",["get","money",["var","a"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]],["not",["eq",["var","a"],["get","settlement_agent",["var","s"]]]]],["or",["not",["not",["eq",["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]]],["not",["and",["pred","market_bid",["get","market_goal",["var","a"]],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","m_room",["get","money",["var","a"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]],["not",["eq",["var","a"],["get","settlement_agent",["get","market_goal",["var","a"]]]]]]],["and",["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]],["not",["get","m_less",["get","cargo_cost",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]],["get","m_less",["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "mission",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Mission",
+                "delivering"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "var",
+                  "s"
+                ],
+                [
+                  "get",
+                  "market_goal",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "route_distance",
+                  [
+                    "var",
+                    "s"
+                  ],
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "RouteDistance",
+                  "unreachable"
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                "pred",
+                "market_bid",
+                [
+                  "var",
+                  "s"
+                ],
+                [
+                  "get",
+                  "trade_good",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "get",
+                  "m_less",
+                  [
+                    "get",
+                    "m_room",
+                    [
+                      "get",
+                      "money",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "bid_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "var",
+                          "s"
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "or",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "route_distance",
+                      [
+                        "get",
+                        "market_goal",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ],
+                      [
+                        "get",
+                        "location",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "RouteDistance",
+                      "unreachable"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "and",
+                  [
+                    "pred",
+                    "market_bid",
+                    [
+                      "get",
+                      "market_goal",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "trade_good",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ],
+                  [
+                    "not",
+                    [
+                      "get",
+                      "m_less",
+                      [
+                        "get",
+                        "m_room",
+                        [
+                          "get",
+                          "money",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "bid_quote",
+                        [
+                          "get",
+                          "stock",
+                          [
+                            "get",
+                            "settlement_agent",
+                            [
+                              "get",
+                              "market_goal",
+                              [
+                                "var",
+                                "a"
+                              ]
+                            ]
+                          ],
+                          [
+                            "get",
+                            "trade_good",
+                            [
+                              "var",
+                              "a"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "market_goal",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "settlement_region",
+                    [
+                      "get",
+                      "market_goal",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "get",
+                    "m_less",
+                    [
+                      "get",
+                      "cargo_cost",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "bid_quote",
+                      [
+                        "get",
+                        "stock",
+                        [
+                          "get",
+                          "settlement_agent",
+                          [
+                            "get",
+                            "market_goal",
+                            [
+                              "var",
+                              "a"
+                            ]
+                          ]
+                        ],
+                        [
+                          "get",
+                          "trade_good",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "get",
+                  "m_less",
+                  [
+                    "get",
+                    "bid_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "get",
+                          "market_goal",
+                          [
+                            "var",
+                            "a"
+                          ]
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "bid_quote",
+                    [
+                      "get",
+                      "stock",
+                      [
+                        "get",
+                        "settlement_agent",
+                        [
+                          "var",
+                          "s"
+                        ]
+                      ],
+                      [
+                        "get",
+                        "trade_good",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": 260
           },
           {
-            "when": ["get","m_less",["get","cargo_cost",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]],
+            "when": [
+              "get",
+              "m_less",
+              [
+                "get",
+                "cargo_cost",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "get",
+                "bid_quote",
+                [
+                  "get",
+                  "stock",
+                  [
+                    "get",
+                    "settlement_agent",
+                    [
+                      "var",
+                      "s"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "trade_good",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ]
+              ]
+            ],
             "weight": 40
           },
           {
-            "when": ["eq",["get","location",["var","a"]],["get","settlement_region",["var","s"]]],
+            "when": [
+              "eq",
+              [
+                "get",
+                "location",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "get",
+                "settlement_region",
+                [
+                  "var",
+                  "s"
+                ]
+              ]
+            ],
             "weight": 5
           }
         ],
@@ -434,14 +3149,35 @@
               {
                 "field": "market_goal",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["var","s"]
+                "value": [
+                  "var",
+                  "s"
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }
@@ -452,10 +3188,114 @@
           "a": "Agent"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","seeking"]],["or",["not",["not",["eq",["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]]],["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "get",
+              "merchant",
+              [
+                "var",
+                "a"
+              ]
+            ],
+            [
+              "eq",
+              [
+                "get",
+                "mission",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Mission",
+                "seeking"
+              ]
+            ],
+            [
+              "or",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "route_distance",
+                      [
+                        "get",
+                        "market_goal",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ],
+                      [
+                        "get",
+                        "location",
+                        [
+                          "var",
+                          "a"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "RouteDistance",
+                      "unreachable"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "eq",
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "get",
+                  "settlement_region",
+                  [
+                    "get",
+                    "market_goal",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": 200
           }
         ],
@@ -466,14 +3306,36 @@
               {
                 "field": "mission",
                 "at": [
-                  ["var","a"]
+                  [
+                    "var",
+                    "a"
+                  ]
                 ],
-                "value": ["const","Mission","idle"]
+                "value": [
+                  "const",
+                  "Mission",
+                  "idle"
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }
@@ -485,10 +3347,93 @@
           "d": "Direction"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","institution"]],["not",["eq",["get","road_at",["get","location",["var","a"]],["var","d"]],["const","Road","no_road"]]],["get","road_open",["get","road_at",["get","location",["var","a"]],["var","d"]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "eq",
+              [
+                "get",
+                "role",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Role",
+                "institution"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "road_at",
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "d"
+                  ]
+                ],
+                [
+                  "const",
+                  "Road",
+                  "no_road"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "road_open",
+              [
+                "get",
+                "road_at",
+                [
+                  "get",
+                  "location",
+                  [
+                    "var",
+                    "a"
+                  ]
+                ],
+                [
+                  "var",
+                  "d"
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": -100
           }
         ],
@@ -499,14 +3444,48 @@
               {
                 "field": "road_open",
                 "at": [
-                  ["get","road_at",["get","location",["var","a"]],["var","d"]]
+                  [
+                    "get",
+                    "road_at",
+                    [
+                      "get",
+                      "location",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ],
+                    [
+                      "var",
+                      "d"
+                    ]
+                  ]
                 ],
-                "value": ["const","Bool",false]
+                "value": [
+                  "const",
+                  "Bool",
+                  false
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }
@@ -518,10 +3497,96 @@
           "d": "Direction"
         },
         "by": "a",
-        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","institution"]],["not",["eq",["get","road_at",["get","location",["var","a"]],["var","d"]],["const","Road","no_road"]]],["not",["get","road_open",["get","road_at",["get","location",["var","a"]],["var","d"]]]]]],
+        "requires": [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "turn"
+            ]
+          ],
+          [
+            "and",
+            [
+              "eq",
+              [
+                "get",
+                "role",
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              [
+                "const",
+                "Role",
+                "institution"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "road_at",
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "d"
+                  ]
+                ],
+                [
+                  "const",
+                  "Road",
+                  "no_road"
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "get",
+                "road_open",
+                [
+                  "get",
+                  "road_at",
+                  [
+                    "get",
+                    "location",
+                    [
+                      "var",
+                      "a"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "d"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
         "preferences": [
           {
-            "when": ["const","Bool",true],
+            "when": [
+              "const",
+              "Bool",
+              true
+            ],
             "weight": -100
           }
         ],
@@ -532,14 +3597,48 @@
               {
                 "field": "road_open",
                 "at": [
-                  ["get","road_at",["get","location",["var","a"]],["var","d"]]
+                  [
+                    "get",
+                    "road_at",
+                    [
+                      "get",
+                      "location",
+                      [
+                        "var",
+                        "a"
+                      ]
+                    ],
+                    [
+                      "var",
+                      "d"
+                    ]
+                  ]
                 ],
-                "value": ["const","Bool",true]
+                "value": [
+                  "const",
+                  "Bool",
+                  true
+                ]
               },
               {
                 "field": "turn",
                 "at": [],
-                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+                "value": [
+                  "get",
+                  "next_agent",
+                  [
+                    "get",
+                    "weekday",
+                    [
+                      "get",
+                      "day"
+                    ]
+                  ],
+                  [
+                    "var",
+                    "a"
+                  ]
+                ]
               }
             ]
           }

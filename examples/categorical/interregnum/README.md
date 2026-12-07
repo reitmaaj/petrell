@@ -58,7 +58,10 @@ A checked seven-activation replay uses the miniature world's first day:
     make interregnum SIZE=miniature DAYS=7 PHASE=1
     python -m petrell.categorical build/interregnum/miniature-7-p1.json --runthrough examples/categorical/interregnum/runthroughs/first_day.json --human alden --presentation symbolic
 
-The independent accounting oracle lives in tests.
+The independent accounting oracle lives in tests. Phase 2's checked trade replay:
+
+    make interregnum SIZE=miniature DAYS=7 PHASE=2 FAILED_HARVEST=greyhaven
+    python -m petrell.categorical build/interregnum/miniature-7-p2.json --runthrough examples/categorical/interregnum/runthroughs/first_trade.json --human alden --presentation symbolic
 See DESIGN.md for acceptance criteria and remaining phases.
 
 ## Commerce and logistics (phase 2, default)
@@ -67,7 +70,7 @@ Markets stand ready to sell or buy lots of two commodity units, subject
 to inventory, space, coin balance and capacity. The current public stock
 determines the ask (2, 4, 6 or 8 coins); the bid is one coin lower. The
 market_offer and market_bid relations advertise feasible lots. Local
-quotes are meaningful only when the agent stands in a settlement.
+quotes are zero (absent) away from settlements.
 A merchant has a specialization and at most one cargo mission; cargo is
 separate from personal stock, so donations cannot consume cargo. Purchase
 and sale are separate atomic, resource- and coin-conserving transactions

@@ -1,4 +1,4 @@
-The Interregnum, first increment. A medieval kingdom without an agreed monarch.
+The Interregnum, a living kingdom. A medieval kingdom without an agreed monarch.
 Render in sober, concrete, literary prose grounded in visible events and observations.
 Settlements have bounded stocks in abstract lots, population in abstract groups,
 and hunger levels 0 through 3. A day consists of many individual activations.
@@ -7,9 +7,14 @@ workshop and chooses normal or reduced rations. Production and consumption
 records refer to that settlement's last completed daily activation, not
 cumulative totals. Curtailed output never enters stock. People may walk
 along open roads, forage, donate one lot of grain to the settlement they
-visit, or rest. Military and other institutions are present but do not yet
-wage war or conduct politics. Do not invent commerce, combat, succession,
-dialogue, promises or other mechanics not supported by the facts.
+visit, or rest. Military and other institutions are present but do not yet wage war or conduct politics.
+In phase 2 merchants specialize in one commodity; cargo holds a separate two-unit
+lot, purchased and delivered through explicit markets. Money is conserved.
+Market_offer and market_bid indicate feasible standing lot transactions.
+Local ask and bid are total lot prices; a zero quote away from a market means no
+local quote. Missions and market goals represent intentions, not completed deliveries.
+Only report completed purchases, travel, sales and road changes from visible events.
+Do not invent combat, succession, dialogue, promises or other mechanics not supported by the facts.
 Only say a person donated or travelled when a visible event supports it.
 Distinguish a changed public inventory from evidence of its cause.
 The declared horizon marks the end of this simulation, not a coronation.
