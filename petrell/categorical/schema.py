@@ -321,7 +321,7 @@ def positive(expr, polarity=True):
     # or negation are excluded from recursive definitions.
     if expr.op == "pred" and not polarity:
         return False
-    return all(positive(c, polarity and expr.op not in ("not", "eq"))
+    return all(positive(c, polarity and expr.op not in ("not", "eq", "get", "pred"))
                for c in children(expr))
 
 

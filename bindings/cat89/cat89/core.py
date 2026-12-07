@@ -311,7 +311,7 @@ class FreeCategory(Category):
     """
     def __init__(self):
         vertices = {}
-        edges = []
+        edges = {}
         same = ffi.callback("int(void *, const void *, const void *)",
                             lambda ctx, a, b: int(a == b), error=0)
         source = ffi.callback("const void *(void *, const void *)",
@@ -338,9 +338,10 @@ class FreeCategory(Category):
         return self._object(result("const cat89_obj *", lib.cat89_free_obj,
                                    self._ptr, self._token(label)))
 
-    def edge(self, source, target):
-        token = ffi.new("void *[2]", [self._token(source), self._token(target)])
-        mor = self._morphism(result("cat89_mor *", lib.cat89_free_edge,
-                                    self._ptr, token))
-        self._edges.append(token)
-        return mor
+    def edge(self, source, target, *, key=None):
+        identity = (source, target, object() if key is None else key)
+        if identity not in self._edges:
+            self._edges[identity] = ffi.new("void *[2]",
+                                           [self._token(source), self._token(target)])
+        return self._morphism(result("cat89_mor *", lib.cat89_free_edge,
+                                     self._ptr, self._edges[identity]))

@@ -1,0 +1,270 @@
+"""Finite games: declared commands, outcome resolution, and native paths."""
+from dataclasses import dataclass
+from itertools import product
+import json
+from random import Random
+from weakref import WeakKeyDictionary, WeakSet
+
+from cat89 import FinSet, FreeCategory
+
+from .query import Evaluator, index_of
+from .schema import Specification, compile_specification
+
+
+class InvalidTransition(RuntimeError):
+    pass
+
+
+def label(name, args=()):
+    return name + "(" + ",".join(json.dumps(a, ensure_ascii=True) for a in args) + ")"
+
+
+@dataclass(frozen=True, eq=False)
+class Snapshot:
+    revision: int
+    values: tuple
+
+
+@dataclass(frozen=True, eq=False)
+class Decision:
+    actor: str
+    name: str
+    arguments: tuple
+
+    @property
+    def symbolic(self):
+        return label(self.name, tuple(v for _, v in self.arguments))
+
+
+@dataclass(frozen=True)
+class Event:
+    """Trusted trace, never send directly to a presenter."""
+    command: Decision
+    outcome: str
+    revealed: bool
+    before: Snapshot
+    after: Snapshot
+    arrow: object
+
+    def visible_to(self, agent):
+        if agent != self.command.actor:
+            return ()
+        if self.revealed:
+            return (label("outcome", (self.command.symbolic, self.outcome)),)
+        return (label("attempted", (self.command.symbolic,)),)
+
+
+@dataclass(frozen=True)
+class Observation:
+    actor: str
+    revision: int
+    facts: tuple
+
+
+class Game:
+    def __init__(self, spec):
+        if not isinstance(spec, Specification):
+            raise TypeError("expected compiled specification")
+        self.spec = spec
+        self.category = FinSet()
+        # The free category of executions. Paths remain distinct even when
+        # their endpoints agree. It is generated on demand, not enumerated.
+        self.paths = FreeCategory()
+        self.players = self.spec.types["Agent"]
+        self._states = WeakSet()
+        self._issued = WeakKeyDictionary()
+        self._fields = {f.name: (i, f) for i, f in enumerate(spec.fields)}
+        self._initial = self._snapshot(tuple(f.initial for f in spec.fields), 0)
+
+    @classmethod
+    def compile(cls, raw, *, max_cells=100000):
+        return cls(compile_specification(raw, max_cells=max_cells))
+
+    def _snapshot(self, values, revision):
+        s = Snapshot(revision, values)
+        self._states.add(s)
+        return s
+
+    def initial_state(self):
+        return self._initial
+
+    def _require_state(self, state):
+        if not isinstance(state, Snapshot) or state not in self._states:
+            raise ValueError("foreign or forged snapshot")
+
+    def _evaluator(self, state):
+        return Evaluator(self.spec, self.category, state.values)
+
+    def _terminal(self, evaluator):
+        return bool(evaluator.scalar(self.spec.terminal))
+
+    def finished(self, state):
+        self._require_state(state)
+        return self._terminal(self._evaluator(state))
+
+    def _violations(self, evaluator):
+        return tuple(k for k, e in self.spec.invariants.items()
+                     if not evaluator.scalar(e))
+
+    def _instances(self, evaluator, actor=None):
+        if self._terminal(evaluator):
+            return
+        for ri, rule in enumerate(self.spec.rules):
+            fixed = {} if actor is None else {rule.by: actor}
+            rows = evaluator.rows(rule.params, fixed)
+            allowed = evaluator.eval(rule.guard, rows, rule.by).values()
+            for row, valid in zip(rows, allowed):
+                if valid:
+                    yield ri, rule, row
+
+    def _command(self, rule, row):
+        return Decision(self.spec.decode("Agent", row[rule.by]), rule.name,
+                        tuple((k, self.spec.decode(t, row[k])) for k, t in rule.params))
+
+    def decisions(self, state, agent):
+        self._require_state(state)
+        actor = self.spec.encode("Agent", agent)
+        evaluator = self._evaluator(state)
+        result = []
+        for ri, rule, row in self._instances(evaluator, actor):
+            command = self._command(rule, row)
+            self._issued[command] = (state, ri, tuple(row.items()))
+            result.append(command)
+        return tuple(result)
+
+    def _choice(self, state, command):
+        self._require_state(state)
+        if not isinstance(command, Decision):
+            raise InvalidTransition("invalid decision handle")
+        record = self._issued.get(command)
+        if record is None or record[0] is not state:
+            raise InvalidTransition("stale or foreign decision handle")
+        _, ri, items = record
+        return ri, self.spec.rules[ri], dict(items)
+
+    def _outcomes(self, evaluator, rule, row):
+        return tuple((i, outcome) for i, outcome in enumerate(rule.outcomes)
+                     if evaluator.scalar(outcome.when, row))
+
+    def _apply(self, state, evaluator, outcome, row):
+        # Every index and new value reads the same pre-state. A duplicate
+        # write is rejected rather than relying on effect-list order.
+        updates = {}
+        for effect in outcome.effects:
+            fi, f = self._fields[effect.field]
+            indices = tuple(evaluator.scalar(x, row) for x in effect.at)
+            cell = index_of(self.spec, f.args, indices)
+            key = fi, cell
+            if key in updates:
+                raise InvalidTransition("multiple writes to one cell")
+            updates[key] = evaluator.scalar(effect.value, row)
+        tables = list(state.values)
+        changed = {}
+        for (fi, cell), value in updates.items():
+            if fi not in changed:
+                changed[fi] = list(tables[fi])
+            changed[fi][cell] = value
+        for fi, table in changed.items():
+            tables[fi] = tuple(table)
+        return tuple(tables)
+
+    def _record(self, state, values, ri, row, oi, command, outcome, revealed):
+        after = self._snapshot(values, state.revision + 1)
+        arrow = self.paths.edge(state.values, values,
+                                key=(ri, tuple(row.items()), oi))
+        return after, Event(command, outcome, revealed, state, after, arrow)
+
+    def _execute(self, state, command, ri, rule, row, rng, *, deny):
+        evaluator = self._evaluator(state)
+        invalid = self._violations(evaluator)
+        if invalid:
+            raise InvalidTransition("source violates invariant: " + invalid[0])
+        if self._terminal(evaluator) or not evaluator.scalar(rule.guard, row, rule.by):
+            if not deny:
+                raise InvalidTransition("decision no longer admissible")
+            return self._record(state, state.values, ri, row, -1,
+                                command, "denied", True)
+        outcomes = self._outcomes(evaluator, rule, row)
+        if not outcomes:
+            raise InvalidTransition("admitted decision has no enabled outcome")
+        # No implicit probability interpretation of span multiplicities.
+        pick = rng.randrange(sum(o.weight for _, o in outcomes))
+        for oi, outcome in outcomes:
+            if pick < outcome.weight:
+                break
+            pick -= outcome.weight
+        values = self._apply(state, evaluator, outcome, row)
+        invalid = self._violations(Evaluator(self.spec, self.category, values))
+        if invalid:
+            raise InvalidTransition("outcome violates invariant: " + invalid[0])
+        return self._record(state, values, ri, row, oi,
+                            command, outcome.name, outcome.reveal)
+
+    def execute(self, state, command, *, rng=None):
+        ri, rule, row = self._choice(state, command)
+        return self._execute(state, command, ri, rule, row,
+                             Random() if rng is None else rng, deny=False)
+
+    def execute_round(self, state, commands, *, rng=None, order="canonical"):
+        """Serial arbitration of proposals from one frozen snapshot.
+
+        Each actor proposes at most once. Later proposals are revalidated;
+        denied proposals produce a visible denial event, not hidden effects.
+        Nothing is published by this functional API until the round returns.
+        """
+        self._require_state(state)
+        rng = Random() if rng is None else rng
+        choices = [(c, *self._choice(state, c)) for c in commands]
+        actors = [c.actor for c, _, _, _ in choices]
+        if len(set(actors)) != len(actors):
+            raise InvalidTransition("multiple proposals by one agent")
+        choices.sort(key=lambda x: self.spec.encode("Agent", x[0].actor))
+        if order == "random":
+            rng.shuffle(choices)
+        elif order != "canonical":
+            raise ValueError("invalid arbitration order")
+        events = []
+        for command, ri, rule, row in choices:
+            state, event = self._execute(state, command, ri, rule, row, rng,
+                                         deny=True)
+            events.append(event)
+        return state, tuple(events)
+
+    def generators(self, state):
+        """Trusted semantic exploration; includes hidden execution witnesses."""
+        self._require_state(state)
+        e = self._evaluator(state)
+        for ri, rule, row in self._instances(e):
+            for oi, outcome in self._outcomes(e, rule, row):
+                values = self._apply(state, e, outcome, row)
+                yield self._record(state, values, ri, row, oi,
+                                   self._command(rule, row), outcome.name,
+                                   outcome.reveal)[1]
+
+    def observe(self, state, agent):
+        self._require_state(state)
+        actor = self.spec.encode("Agent", agent)
+        evaluator = self._evaluator(state)
+        facts = []
+        for f, values in zip(self.spec.fields, state.values):
+            if f.visibility == "hidden":
+                continue
+            domains = [range(self.spec.size(t)) for t in f.args]
+            if f.visibility == "private":
+                domains[0] = (actor,)
+            for indices in product(*domains):
+                args = tuple(self.spec.decode(t, i) for t, i in zip(f.args, indices))
+                value = self.spec.decode(f.returns, values[index_of(self.spec, f.args, indices)])
+                facts.append(label(f.name, args + (value,)))
+        for key, expr in self.spec.observations.items():
+            value = evaluator.scalar(expr, {"self": actor})
+            facts.append(label(key, (self.spec.decode(expr.typ, value),)))
+        return Observation(agent, state.revision, tuple(sorted(facts)))
+
+    def verify(self, *, max_states=10000, max_transitions=100000):
+        from .verify import verify
+        return verify(self, max_states=max_states, max_transitions=max_transitions)
+
+    def explore(self, *, max_states=10000, max_transitions=100000):
+        from .verify import explore
+        return explore(self, max_states=max_states, max_transitions=max_transitions)
