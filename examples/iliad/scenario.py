@@ -4,6 +4,7 @@ A first vertical slice, not yet a full 24-book simulation.
 """
 from collections import Counter
 from .policy import Policy
+from .agency import Resolver, world_options, label
 from .provenance import Provenance
 from .threads import Threads
 from .scheduling import Scheduler
@@ -108,9 +109,10 @@ def load_game():
 def decision(transition):
     return next(a.args for a in transition.rhs if a.name == "event")
 
-def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None, deliberation=None, activities=None):
+def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=None, deliberation=None, activities=None, before_choice=None):
     state, evaluator = load_game()
     policy = Policy(seed)
+    resolver = Resolver(seed)
     scheduler = Scheduler()
     history = []
     provenance = Provenance(state) if trace is not None else None
@@ -121,16 +123,40 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
         options = scheduler.options(options, decision)
         if not options:
             break
-        if human:
+        automatic = world_options(options, decision)
+        reactions = [t for t in options if decision(t)[1] == "rescue"]
+        chosen = None
+        if automatic:
+            if reactions and human and any(decision(t)[0] == human for t in reactions):
+                choices = [t for t in reactions if decision(t)[0] == human]
+                if before_choice:
+                    before_choice(history, choices)
+                print("\n".join(f"{i+1}. {label(decision(t))}" for i,t in enumerate(choices)))
+                while True:
+                    answer = input("Intervene? (empty declines): ").strip()
+                    if not answer:
+                        chosen = resolver.choose(automatic, decision)
+                        break
+                    if answer.isdigit() and 1 <= int(answer) <= len(choices):
+                        chosen = choices[int(answer)-1]
+                        break
+                    print("Invalid choice.")
+            else:
+                chosen = resolver.choose((*automatic,*reactions), decision)
+        elif human:
             choices = [t for t in options if decision(t)[0] == human]
-        else:
-            choices = []
-        if choices:
-            print("\n".join(f"{i+1}. {decision(t)}" for i,t in enumerate(choices)))
-            answer = input("Choice (empty delegates): ").strip()
-            chosen = choices[int(answer)-1] if answer.isdigit() and 1 <= int(answer) <= len(choices) else None
-        else:
-            chosen = None
+            if choices:
+                if before_choice:
+                    before_choice(history, choices)
+                print("\n".join(f"{i+1}. {label(decision(t))}" for i,t in enumerate(choices)))
+                while True:
+                    answer = input("Choice (empty delegates): ").strip()
+                    if not answer:
+                        break
+                    if answer.isdigit() and 1 <= int(answer) <= len(choices):
+                        chosen = choices[int(answer)-1]
+                        break
+                    print("Invalid choice.")
         policy.last_tradeoffs = ()
         policy.last_strategy_change = None
         if chosen is None:
