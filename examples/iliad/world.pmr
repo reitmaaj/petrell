@@ -74,7 +74,7 @@ priority(P,"avenge",Q,22) :- revenge(P,Q), victory(P,Q).
 priority(P,"ransom",Q,22) :- kin(P,C), corpse(C,Q), life(P,"alive").
 priority(Q,"release_body",P,25) :- ransom_request(P,Q,C), mourning(Q).
 priority(P,"bury",C,25) :- returned_body(C,P).
-ready(), petition_available(P), kin(P,C), ownership(C,Q), distinct(P,Q) -> kin(P,C), ownership(C,Q), distinct(P,Q), request(P,Q,C), encounter(P,Q,"supplication","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), event(P,"supplicate",Q).
+ready(), petition_available(P), kin(P,C), ownership(C,Q), distinct(P,Q) -> kin(P,C), ownership(C,Q), distinct(P,Q), request(P,Q,C), encounter(P,Q,"supplication","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), exchange_depth(P,Q,2), event(P,"supplicate",Q).
 ready(), request(P,Q,C), exchanged(P,Q,"supplication"), plague("none") -> refused(P,Q,C), plague("none"), event(Q,"refuse",P).
 ready(), request(P,Q,C), exchanged(P,Q,"supplication"), ownership(C,Q), plague("none") -> ownership(C,P), plague("none"), compensation_due(Q), event(Q,"return",P).
 ready(), refused(P,Q,C), plague("none"), patron(G,P) -> refused(P,Q,C), patron(G,P), plague("active"), request(P,Q,C), event(G,"punish",Q).
@@ -89,7 +89,7 @@ ready(), divine_rule("restricted"), favor("zeus","trojan"), divine_allegiance(G,
 ready(), bargain(G,H), sleep_power(H) -> sleep_power(H), aid(H,G), event(H,"grant_aid",G).
 ready(), aid(H,G), divine_rule("restricted"), favor("zeus","trojan") -> divine_rule("open"), favor("zeus","neutral"), event(G,"distract","zeus").
 ready(), divine_rule("open"), divine_allegiance(G,"achaean"), intervention_available(G), pressure(N), shift(N,-2,M) -> divine_rule("open"), divine_allegiance(G,"achaean"), pressure(M), event(G,"assist","achaeans").
-ready(), crisis(), embassy_available(P), service(Q,"withdrawn") -> service(Q,"withdrawn"), offer(P,Q), encounter(P,Q,"embassy","camp"), turn(P,Q,Q,P), exchange_pass(P,Q), exchange_idle(P,Q), event(P,"embassy",Q).
+ready(), crisis(), embassy_available(P), service(Q,"withdrawn") -> service(Q,"withdrawn"), offer(P,Q), encounter(P,Q,"embassy","camp"), turn(P,Q,Q,P), exchange_pass(P,Q), exchange_idle(P,Q), exchange_depth(P,Q,2), event(P,"embassy",Q).
 ready(), offer(P,Q), exchanged(P,Q,"embassy"), grievance(Q,R) -> grievance(Q,R), event(Q,"reject",P).
 ready(), offer(P,Q), exchanged(P,Q,"embassy"), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active"), reconciled(Q,R), event(Q,"accept",P).
 ready(), crisis(), active(P), bond(P,Q), service(Q,"withdrawn"), delegation_available(Q) -> bond(P,Q), service(Q,"withdrawn"), command_request(P,Q), event(P,"request_command",Q).
