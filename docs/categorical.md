@@ -177,3 +177,14 @@ reveals the outcome to the acting agent, and "public" reveals the command
 and resolved outcome to every agent. This is explicit declassification in
 the game specification; use it only for outcomes intended to be public.
 The existing visibility checks for menus and preferences remain unchanged.
+
+## Command phases and autonomous activations
+
+A public controller expression can schedule commander agents and subordinate
+unit agents in a declaratively specified sequence. Persistent missions are
+ordinary typed state, not queued Python functions. Unit decisions read their
+mission and current world, and autonomous preferences resolve choices.
+The generic CLI flag --coalesce (one human and explicit controller required)
+accumulates visible execution records between human menus. It changes only
+presentation cadence, not scheduling or the --rounds primitive-step budget.
+The replay engine can still examine every primitive step.

@@ -24,7 +24,7 @@ def print_report(report, write=print):
 
 
 def play(game, *, humans, rounds, rng, order="canonical", session=None,
-         read=input, write=print):
+         read=input, write=print, coalesce=False):
     state = game.initial_state()
     previous = {}
     presenter = SymbolicPresenter()
@@ -47,6 +47,7 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
         display(make_frame(observation, menu, previous=previous.get(agent), events=events))
         previous[agent] = observation
 
+    pending = []
     menus = menus_at(state)
     for agent in viewers:
         if agent in humans and menus[agent]:
@@ -81,8 +82,11 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
         menus = {} if done else menus_at(state)
         # One frame per perspective combines the committed consequence and
         # the next menu. Do not narrate the identical snapshot twice.
-        for agent in viewers:
-            show(agent, menus.get(agent, ()) if agent in humans else (), events)
+        pending.extend(events)
+        if not coalesce or done or any(menus.get(a) for a in humans):
+            for agent in viewers:
+                show(agent, menus.get(agent, ()) if agent in humans else (), tuple(pending))
+            pending.clear()
         if done:
             break
     return state
@@ -102,6 +106,8 @@ def main():
     parser.add_argument("--max-cells", type=int, default=100000)
     parser.add_argument("--human", default="all", help="all, none, or one agent name")
     parser.add_argument("--rounds", type=int, default=30)
+    parser.add_argument("--coalesce", action="store_true",
+                        help="combine autonomous activations until next human menu")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--order", choices=("canonical", "random"), default="canonical")
     add_arguments(parser)
@@ -138,6 +144,8 @@ def main():
                   if args.human == "none" else {args.human})
         if not humans <= set(game.players):
             parser.error("unknown human agent")
+        if args.coalesce and (len(humans) != 1 or game.spec.controller is None):
+            parser.error("--coalesce requires exactly one human and an explicit controller")
         if args.spectator or args.presentation_mode == "trace":
             parser.error("categorical spectator and trace modes are not implemented")
         with configured_session(args, parser, args.spec.parent) as session:
@@ -158,7 +166,7 @@ def main():
                           "finished =", game.finished(result.state))
                 else:
                     play(game, humans=humans, rounds=args.rounds, rng=Random(args.seed),
-                         order=args.order, session=session)
+                         order=args.order, session=session, coalesce=args.coalesce)
             except (EOFError, KeyboardInterrupt):
                 return 0
     except (OSError, ValueError, SpecificationError, InvalidTransition) as exc:
