@@ -79,6 +79,8 @@ def main():
     parser.add_argument("spec", type=Path)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--explore", action="store_true")
+    parser.add_argument("--winning", nargs=2, metavar=("AGENT", "GOAL"),
+                        help="perfect-information winning-region analysis")
     parser.add_argument("--max-states", type=int, default=10000)
     parser.add_argument("--max-transitions", type=int, default=100000)
     parser.add_argument("--max-cells", type=int, default=100000)
@@ -96,7 +98,7 @@ def main():
         parser.error("install bindings/cat89 against the pinned libcat89 revision: " + str(exc))
     try:
         game = Game(compile_specification(load(args.spec), max_cells=args.max_cells))
-        if args.verify or args.explore:
+        if args.verify or args.explore or args.winning:
             reports = []
             for flag, action in ((args.verify, game.verify), (args.explore, game.explore)):
                 if flag:
@@ -105,6 +107,14 @@ def main():
                     print_report(report)
                     reports.append(report)
             statuses = {f.status for r in reports for f in r.findings.values()}
+            if args.winning:
+                result = game.winning_region(*args.winning, max_states=args.max_states,
+                                             max_transitions=args.max_transitions)
+                print("winning_region:", result.status,
+                      "initial_winning=", result.initial_winning,
+                      "states=", result.states, "winning=", result.winning,
+                      result.reason)
+                statuses.add("disproved" if result.status == "invalid" else result.status)
             return 1 if "disproved" in statuses else 2 if "unknown" in statuses else 0
         humans = (set(game.players) if args.human == "all" else set()
                   if args.human == "none" else {args.human})

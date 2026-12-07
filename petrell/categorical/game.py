@@ -106,9 +106,18 @@ class Game:
         return tuple(k for k, e in self.spec.invariants.items()
                      if not evaluator.scalar(e))
 
+    def _controller(self, evaluator):
+        return (None if self.spec.controller is None else
+                evaluator.scalar(self.spec.controller))
+
     def _instances(self, evaluator, actor=None):
         if self._terminal(evaluator):
             return
+        controller = self._controller(evaluator)
+        if controller is not None:
+            if actor is not None and actor != controller:
+                return
+            actor = controller
         for ri, rule in enumerate(self.spec.rules):
             fixed = {} if actor is None else {rule.by: actor}
             rows = evaluator.rows(rule.params, fixed)
@@ -179,7 +188,10 @@ class Game:
         invalid = self._violations(evaluator)
         if invalid:
             raise InvalidTransition("source violates invariant: " + invalid[0])
-        if self._terminal(evaluator) or not evaluator.scalar(rule.guard, row, rule.by):
+        controller = self._controller(evaluator)
+        if (self._terminal(evaluator) or
+                (controller is not None and row[rule.by] != controller) or
+                not evaluator.scalar(rule.guard, row, rule.by)):
             if not deny:
                 raise InvalidTransition("decision no longer admissible")
             return self._record(state, state.values, ri, row, -1,
@@ -276,3 +288,9 @@ class Game:
     def explore(self, *, max_states=10000, max_transitions=100000):
         from .verify import explore
         return explore(self, max_states=max_states, max_transitions=max_transitions)
+
+    def winning_region(self, agent, goal, *, max_states=10000,
+                       max_transitions=100000):
+        from .strategy import winning_region
+        return winning_region(self, agent, goal, max_states=max_states,
+                              max_transitions=max_transitions)

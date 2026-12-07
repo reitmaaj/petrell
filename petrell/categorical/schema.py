@@ -94,6 +94,8 @@ class Specification:
     invariants: object
     rules: tuple
     terminal: Expr
+    controller: object
+    goals: object
     max_cells: int
 
     def size(self, typ):
@@ -113,7 +115,7 @@ class Specification:
 class Compiler:
     def __init__(self, raw, max_cells):
         keys(raw, ("types", "fields", "decisions"),
-             ("predicates", "observations", "invariants", "terminal"))
+             ("predicates", "observations", "invariants", "terminal", "controller", "goals"))
         require(type(max_cells) is int and max_cells > 0, "invalid cell limit")
         self.raw = raw
         self.max_cells = max_cells
@@ -303,13 +305,20 @@ class Compiler:
         terminal = self.bool_expr(self.raw.get("terminal", ["const", "Bool", False]), {})
         require(visible(terminal, None, self.fields, public),
                 "terminal condition must be public")
+        controller = None
+        if "controller" in self.raw:
+            controller = self.expect(self.expr(self.raw["controller"], {}), "Agent")
+            require(visible(controller, None, self.fields, public),
+                    "turn controller must be public")
+        goals = {name(k): self.bool_expr(v, {}) for k, v in
+                 mapping(self.raw.get("goals", {}), "goals").items()}
         rules = tuple(self.build_rule(k, d, public) for k, d in
                       mapping(self.raw["decisions"], "decisions").items())
         return Specification(MappingProxyType(dict(self.types)),
                              tuple(self.fields.values()), predicates,
                              MappingProxyType(dict(self.observations)),
                              MappingProxyType(invariants), rules, terminal,
-                             self.max_cells)
+                             controller, MappingProxyType(goals), self.max_cells)
 
 
 def children(expr):

@@ -45,6 +45,9 @@ The JSON specification contains:
   variable self. These explicitly reveal derived information to that agent.
 - invariants: optional named closed Boolean expressions.
 - terminal: optional public closed Boolean expression (default false).
+- controller: optional public closed Agent-valued expression identifying
+  who controls the next decision. If absent, any agent may propose.
+- goals: optional named closed Boolean expressions for strategic analysis.
 - decisions: named rules with params, by (an Agent parameter), requires
   (default true), and outcomes. Each outcome contains effects, when
   (default true), weight (positive integer, default one), reveal (default
@@ -92,7 +95,14 @@ preservation for every admitted decision/outcome. Results are proved,
 disproved with counterexample, or unknown on resource exhaustion. The
 reachability explorer checks serial nondeterministic executions for safety,
 deadlocks and existence of a terminal. No guarantee of a winning strategy
-is implied.
+is implied by reachability alone. With an explicit controller and a named
+goal, --winning AGENT GOAL computes a finite perfect-information reachability
+game: an agent-controlled state requires some command whose every outcome
+is winning; opponent-controlled states require every command and outcome to
+be winning. A non-goal deadlock loses. Native quantification and a least
+fixed point compute the winning region; the extracted strategy decreases
+the first-entry rank. This analysis uses authoritative states and is not
+an executable hidden-information NPC policy.
 
 Menu noninterference follows from the conservative visibility type check:
 equal observation facts and identical public types/specification imply equal
@@ -118,8 +128,8 @@ categorical CLI does not implement spectator or trace modes.
 ## Limits of this first implementation
 
 No SMT backend, symbolic proof terms, general module gluing, dynamic domain
-allocation, simultaneous independent tensor execution, explicit strategy
-synthesis, optimized sparse/incremental query planner or textual DSL yet.
+allocation, simultaneous independent tensor execution, partial-information
+strategy synthesis, optimized sparse/incremental query planner or textual DSL yet.
 The reference evaluator can materialize large finite parameter products;
 max_cells bounds individual tables and query row sets. Native free-category
 tokens persist for the lifetime of the game. The CFFI package covers only
