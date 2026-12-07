@@ -40,3 +40,16 @@ casualty, army-size or weapon simulation.
 Historical background: Simon MacDowall, “The Battle of Catalaunians Plains”,
 Osprey Publishing, 2022,
 https://www.ospreypublishing.com/us/osprey-blog/2022/the-battle-of-catalaunians-plains/
+
+## Checked runthrough
+
+    python -m petrell.categorical examples/categorical/catalaunian_plains/game.json \
+        --runthrough examples/categorical/catalaunian_plains/runthroughs/ridge_battle.json \
+        --human aetius --presentation symbolic
+
+The 140-activation runthrough delegates all subordinate and
+Attila decisions to the declared autonomous preferences. It terminates with
+battle_result=aetius. The independent evaluator checked
+the full trace, invariants, visibility, and the map's rotational symmetry.
+Native Python/FFI regression tests remain to be run locally. Exhaustive
+state-space verification is not claimed.
