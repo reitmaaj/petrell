@@ -9,8 +9,11 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "eea567f4dc9b0cb9555adcc72d4e08654e966a6c"
+REVISION = "fa8ea010bfd638d1b8cdc3833b4ac19915b8e633"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
+optimization = os.environ.get("CAT89_OPT", "-O2")
+if optimization not in ("-O0", "-O1", "-O2", "-O3"):
+    raise ValueError("CAT89_OPT must be -O0, -O1, -O2 or -O3")
 
 
 def native_archive():
@@ -31,7 +34,7 @@ def native_archive():
     for source in sorted((root / "src").glob("*.c")):
         target = build / (source.stem + ".o")
         subprocess.run(cc + ["-std=c89", "-pedantic-errors", "-Wall", "-Wextra",
-                             "-Werror", "-fPIC", "-I" + str(root / "include"),
+                             "-Werror", optimization, "-fPIC", "-I" + str(root / "include"),
                              "-I" + str(root / "src"), "-c", str(source),
                              "-o", str(target)], check=True)
         objects.append(str(target))
@@ -126,4 +129,5 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/free.h>
 #include <cat89/fixpoint.h>
 #include <cat89/span.h>
-""", include_dirs=[str(root / "include")], extra_objects=[str(native_archive())])
+""", include_dirs=[str(root / "include")], extra_objects=[str(native_archive())],
+     extra_compile_args=[optimization])
