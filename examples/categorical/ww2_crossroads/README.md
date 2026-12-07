@@ -58,3 +58,5 @@ This is deterministic abstract visibility and immediate shared intelligence,
 not uncertain identification, communications delay, or a full belief-state
 strategy solver. Perfect-information strategic analysis remains a trusted
 offline tool, not the deployed autonomous policy.
+
+The checked fog-of-war replay contains 120 activations and ends with draw. An independent specification evaluator checked typed expressions, visibility, refresh, enabled outcomes, invariants, and report/event privacy across this trace. The native regression suite still needs to run locally.

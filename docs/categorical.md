@@ -193,3 +193,32 @@ The runtime caches only the most recently evaluated immutable snapshot,
 so its native predicate closure can serve admission, selection, observation
 and execution without recalculation. Controlled games enumerate only the
 scheduled agent's menu in the CLI.
+
+## Stateful intelligence and scoped events
+
+A refresh declaration maps a mutable field name to ordered typed params,
+a value expression and an optional when condition. Its parameter types
+must match the field's argument types. All refreshes run at initialization
+and after ordinary effects, simultaneously, using one provisional world
+with the preceding memory values. A false condition retains the cell's
+previous value. Rules cannot directly assign managed fields. Refreshes
+are explicit declassifications when they copy hidden world facts to a
+private or public field. Store observer-indexed memory in private fields;
+the existing visibility check then prevents guards/preferences from
+reading other agents' memory or hidden authoritative fields. Refresh
+state participates in snapshot equality, reachability, replay and branching.
+It is not a trusted external cache. Use ["if", condition, true_branch,
+false_branch] for a typed conditional expression.
+
+An outcome with reveal: true may specify an audience Boolean expression
+over the rule parameters and the reserved Agent variable observer.
+It is evaluated in the pre-state. The actor always receives its own
+revealed outcome; additional recipients are selected explicitly.
+Do not declare an audience that exposes hidden command information.
+Replay --human NAME restricts displayed events and observations to that
+viewer; checked assertions continue to use the acting agent's view.
+
+This mechanism protects against unauthorized reads through the supported
+menu and preference evaluator, not arbitrary trusted Python code, malicious
+specifications, or side channels. Full-state strategy and exhaustive
+verification are offline analysis tools, not observation-safe policies.
