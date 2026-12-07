@@ -51,6 +51,7 @@ class Field:
     initial: tuple
     visibility: str
     mutable: bool
+    observe: bool
 
 
 @dataclass(frozen=True)
@@ -83,6 +84,7 @@ class Rule:
     by: str
     guard: Expr
     outcomes: tuple
+    preferences: tuple
 
 
 @dataclass(frozen=True)
@@ -154,7 +156,7 @@ class Compiler:
     def build_fields(self):
         for field, decl in mapping(self.raw["fields"], "fields").items():
             name(field)
-            keys(decl, ("args", "returns", "initial"), ("visibility", "mutable"))
+            keys(decl, ("args", "returns", "initial"), ("visibility", "mutable", "observe"))
             args = tuple(self.typ(t) for t in sequence(decl["args"], field))
             returns = self.typ(decl["returns"])
             visibility = decl.get("visibility", "hidden")
@@ -164,11 +166,14 @@ class Compiler:
             require(visibility != "private" or args[:1] == ("Agent",),
                     "private fields need an Agent first argument")
             require(type(mutable) is bool, "mutable must be Boolean")
+            observe = decl.get("observe", True)
+            require(type(observe) is bool, "observe must be Boolean")
+            require(observe or not mutable, "only immutable fields may omit observation")
             values = sequence(decl["initial"], field)
             require(len(values) == self.cells(args), "wrong table size: " + field)
             initial = tuple(self.encode(returns, v) for v in values)
             self.fields[field] = Field(field, args, returns, initial,
-                                       visibility, mutable)
+                                       visibility, mutable, observe)
 
     def params(self, raw):
         params = tuple((name(k), self.typ(v)) for k, v in
@@ -254,7 +259,7 @@ class Compiler:
 
     def build_rule(self, key, decl, public):
         name(key)
-        keys(decl, ("params", "by", "outcomes"), ("requires",))
+        keys(decl, ("params", "by", "outcomes"), ("requires", "preferences"))
         params = self.params(decl["params"])
         env = dict(params)
         by = decl["by"]
@@ -267,7 +272,17 @@ class Compiler:
         outcomes = tuple(self.build_outcome(k, d, env) for k, d in
                          mapping(decl["outcomes"], "outcomes").items())
         require(bool(outcomes), "decision requires at least one outcome")
-        return Rule(key, params, by, guard, outcomes)
+        preferences = []
+        for pref in sequence(decl.get("preferences", []), "preferences"):
+            keys(pref, ("when", "weight"))
+            condition = self.bool_expr(pref["when"], env, allow_obs=True)
+            require(visible(condition, by, self.fields, public),
+                    "command preference reads hidden information: " + key)
+            weight = pref["weight"]
+            require(type(weight) is int and -1000000 <= weight <= 1000000,
+                    "preference weight must be a bounded integer")
+            preferences.append((condition, weight))
+        return Rule(key, params, by, guard, outcomes, tuple(preferences))
 
     def build_outcome(self, key, decl, env):
         name(key)

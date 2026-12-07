@@ -58,7 +58,7 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
             if not menu:
                 continue
             if agent not in humans:
-                commands.append(rng.choice(menu))
+                commands.append(game.autonomous_choice(state, menu, rng=rng))
                 continue
             while True:
                 answer = read(terminal_text(agent, multiline=False) + "> ").strip()

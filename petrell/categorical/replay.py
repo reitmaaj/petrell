@@ -40,24 +40,37 @@ def replay(game, script, *, on_step=None):
     state = game.initial_state()
     events = []
     for number, row in enumerate(sequence(script["steps"], "steps"), 1):
-        keys(row, ("actor", "decision", "arguments"),
-             ("outcome", "present", "absent", "before_present", "before_absent"))
+        keys(row, ("actor",),
+             ("decision", "arguments", "auto", "outcome", "present", "absent",
+              "before_present", "before_absent"))
         actor = row["actor"]
-        args = mapping(row["arguments"], "arguments")
-        require(type(actor) is str and type(row["decision"]) is str,
-                "runthrough requires named actor and decision")
+        auto = row.get("auto", False)
+        require(type(actor) is str and type(auto) is bool,
+                "runthrough requires a named actor and Boolean auto flag")
+        require(not auto or "decision" not in row and "arguments" not in row,
+                "autonomous replay cannot also prescribe a command")
+        if not auto:
+            require(type(row.get("decision")) is str and "arguments" in row,
+                    "runthrough requires named decision and arguments")
+            args = mapping(row["arguments"], "arguments")
         prefix = "step " + str(number) + ": "
         before = game.observe(state, actor)
         require(_facts(row, "before_present") <= set(before.facts),
                 prefix + "missing required precondition fact")
         require(not (_facts(row, "before_absent") & set(before.facts)),
                 prefix + "unexpected precondition fact")
-        matches = [d for d in game.decisions(state, actor)
-                   if d.name == row["decision"] and len(d.arguments) == len(args)
-                   and all(k in args and type(args[k]) is type(v) and args[k] == v
-                           for k, v in d.arguments)]
-        require(len(matches) == 1, prefix + "decision is not uniquely admissible")
-        state, event = game.execute(state, matches[0], rng=rng)
+        menu = game.decisions(state, actor)
+        if auto:
+            require(bool(menu), prefix + "no autonomous decision available")
+            command = game.autonomous_choice(state, menu, rng=rng)
+        else:
+            matches = [d for d in menu if d.name == row["decision"]
+                       and len(d.arguments) == len(args)
+                       and all(k in args and type(args[k]) is type(v) and args[k] == v
+                               for k, v in d.arguments)]
+            require(len(matches) == 1, prefix + "decision is not uniquely admissible")
+            command = matches[0]
+        state, event = game.execute(state, command, rng=rng)
         after = game.observe(state, actor)
         require("outcome" not in row or row["outcome"] == event.outcome,
                 prefix + "unexpected execution outcome")

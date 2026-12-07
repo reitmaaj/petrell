@@ -141,6 +141,26 @@ class Game:
             result.append(command)
         return tuple(result)
 
+    def autonomous_choice(self, state, menu, *, rng):
+        """Rank already admitted commands using observation-safe preferences.
+
+        With no preferences, preserve uniform seeded selection. Otherwise
+        maximize the declared sum, breaking ties in stable menu order.
+        """
+        menu = tuple(menu)
+        if not menu:
+            raise InvalidTransition("empty autonomous menu")
+        choices = [self._choice(state, command) for command in menu]
+        if len({c.actor for c in menu}) != 1:
+            raise InvalidTransition("mixed agent menu")
+        if not any(rule.preferences for _, rule, _ in choices):
+            return rng.choice(menu)
+        evaluator = self._evaluator(state)
+        scores = [sum(weight for condition, weight in rule.preferences
+                      if evaluator.scalar(condition, row, rule.by))
+                  for _, rule, row in choices]
+        return menu[max(range(len(menu)), key=scores.__getitem__)]
+
     def _choice(self, state, command):
         self._require_state(state)
         if not isinstance(command, Decision):
@@ -267,7 +287,7 @@ class Game:
         evaluator = self._evaluator(state)
         facts = []
         for f, values in zip(self.spec.fields, state.values):
-            if f.visibility == "hidden":
+            if f.visibility == "hidden" or not f.observe:
                 continue
             domains = [range(self.spec.size(t)) for t in f.args]
             if f.visibility == "private":

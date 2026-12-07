@@ -149,3 +149,23 @@ max_cells bounds individual tables and query row sets. Native free-category
 tokens persist for the lifetime of the game. The CFFI package covers only
 the subset of libcat89 required by the reference engine. Native library
 build and test verification remain outstanding.
+
+## Declarative command preferences
+
+A rule may declare preferences: a list of objects with when (an
+observation-safe Boolean expression over its parameters) and weight
+(a signed integer between -1000000 and 1000000). An autonomous agent
+chooses the admitted command with maximum sum of satisfied weights.
+Ties use stable menu order; games without preferences retain seeded
+uniform selection. This is reactive decision ranking, not strategic
+search or an LLM policy. Human menus are unfiltered by preference.
+
+Runthrough steps can supply {"actor": "...", "auto": true} instead
+of a named decision and arguments. These execute the same autonomous
+policy as the CLI, while retaining before/after and outcome assertions.
+
+An immutable field can set observe to false to omit its fixed table
+from observation output. This does not change its visibility to
+expressions or its value within the specification. Mutable fields
+cannot opt out through this flag. Observation-safe preference and
+menu claims assume the same specification, including static tables.
