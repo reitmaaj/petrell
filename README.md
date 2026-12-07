@@ -312,6 +312,7 @@ CFFI package. The legacy PMR engine does not import it. See
 [the categorical guide](docs/categorical.md) for installation, the data-only
 game format, inference and proof obligations.
 
+    python -m pip install cffi  # first installation only
     make binding  # sibling libcat89 checkout, -O2 by default
     # or: make binding CAT89_SOURCE=/absolute/path/to/libcat89 OPT=-O3
     python -m petrell.categorical examples/categorical/treasure/game.json --verify --explore

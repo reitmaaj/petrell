@@ -38,6 +38,17 @@ class IncrementalGameTests(unittest.TestCase):
         for key in ref.derived:
             self.assertEqual(e.derived[key][1].values(), ref.derived[key][1].values())
 
+    def test_shared_refresh_uses_provisional_world(self):
+        spec = raw()
+        spec["fields"]["copy"] = dict(spec["fields"]["remember"])
+        spec["refresh"]["copy"] = dict(spec["refresh"]["remember"])
+        game = Game.compile(spec)
+        state = game.initial_state()
+        choice = next(d for d in game.decisions(state, "a") if d.name == "toggle")
+        state, _ = game.execute(state, choice, rng=Random(1))
+        self.assertEqual(state.values, ((1,), (1,), (1,)))
+        self.assert_reference(game, state)
+
     def test_successor_cache_and_branch(self):
         game = Game.compile(raw())
         initial = game.initial_state()

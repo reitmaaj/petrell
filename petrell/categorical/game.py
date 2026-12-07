@@ -228,11 +228,18 @@ class Game:
             return self._new_evaluator(values, previous) if evaluated else values
         evaluator = self._new_evaluator(values, previous)
         tables = list(values)
+        cache = {}
+
+        def evaluate(params, expr):
+            key = (params, expr)
+            if key not in cache:
+                cache[key] = evaluator.eval(expr, evaluator.rows(params)).values()
+            return cache[key]
+
         for update in self.spec.refresh:
             fi, _ = self._fields[update.field]
-            rows = evaluator.rows(update.params)
-            enabled = evaluator.eval(update.when, rows).values()
-            fresh = evaluator.eval(update.value, rows).values()
+            enabled = evaluate(update.params, update.when)
+            fresh = evaluate(update.params, update.value)
             tables[fi] = tuple(new if flag else old for flag, new, old
                                in zip(enabled, fresh, values[fi]))
         values = tuple(tables)

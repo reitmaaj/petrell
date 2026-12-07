@@ -2,6 +2,7 @@
 from collections import OrderedDict
 from itertools import product
 from math import prod
+from types import MappingProxyType
 
 from .schema import Expr
 
@@ -260,7 +261,8 @@ class InferencePlan:
         if count > self.spec.max_cells:
             raise EvaluationLimit("parameter space exceeds cell budget")
         names = tuple(k for k, _ in params)
-        rows = tuple(dict(zip(names, row)) for row in product(*domains))
+        rows = tuple(MappingProxyType(dict(zip(names, row)))
+                     for row in product(*domains))
         while self._domains and (len(self._domains) >= 128 or
                                  self._row_count + count > 2 * self.spec.max_cells):
             _, old = self._domains.popitem(last=False)
@@ -282,6 +284,7 @@ class Evaluator(ReferenceEvaluator):
             raise ValueError("foreign predecessor evaluator")
         self.logic = self.plan.logic
         self.values = values
+        self._scalars = OrderedDict()
         self.tables = {}
         changed = set()
         for i, (field, table) in enumerate(zip(spec.fields, values)):
@@ -343,6 +346,17 @@ class Evaluator(ReferenceEvaluator):
             return self.function(expr.typ, (y if flag else n for flag, y, n in
                                            zip(flags, yes, no)))
         return super().eval(expr, rows, actor)
+
+    def scalar(self, expr, row=None, actor=None):
+        key = (expr, tuple(sorted(row.items())) if row is not None else (), actor)
+        if key in self._scalars:
+            self._scalars.move_to_end(key)
+            return self._scalars[key]
+        value = super().scalar(expr, row, actor)
+        if len(self._scalars) >= 512:
+            self._scalars.popitem(last=False)
+        self._scalars[key] = value
+        return value
 
     def batched_values(self, expr, rows, actor=None):
         """Bound intermediate products; scalar evaluation remains the limit."""

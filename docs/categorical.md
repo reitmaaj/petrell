@@ -299,3 +299,22 @@ optimized plan avoids.
 This increment does not implement a general native expression compiler,
 cell-level incremental recursive maintenance, or automatic recognition of
 specialized native reachability closures.
+
+The evaluator additionally memoizes bounded scalar queries within one
+immutable world, and shares repeated refresh expressions within a single
+simultaneous refresh. Cached parameter rows are read-only.
+
+To rebuild and run the complete categorical checks and a checked campaign
+benchmark (Linux GNU time):
+
+    make binding OPT=-O2
+    make test-binding
+    make test-categorical
+    make bench-categorical
+    make bench-categorical SCENARIO=ww2_crossroads RUNTHROUGH=standing_orders VIEWER=allied
+
+The benchmark includes complete rule admission, outcome resolution,
+observation and invariant checking. It discards symbolic output, not
+inference work. Record wall/CPU time and peak RSS. The same pinned
+libcat89 revision and compiler optimization level should be used for
+before/after comparisons.
