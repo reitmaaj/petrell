@@ -80,6 +80,10 @@ def world_module(c, *, phase=1):
     agents = towns + people + formations + weekly + ["calendar"]
     factions = ["crown", "house_north", "house_east", "house_south"][:c["factions"]]
     factions += numbered("house", c["factions"] - len(factions))
+    councils = ["council_" + faction for faction in factions] if phase >= 4 else []
+    council_factions = dict(zip(councils, factions))
+    weekly += councils
+    agents = towns + people + formations + weekly + ["calendar"]
     settlement_region = {s: regions[(c["seed"] + i * n // ns) % n]
                          for i, s in enumerate(settlements)}
     region_settlement = {v: k for k, v in settlement_region.items()}
@@ -159,7 +163,7 @@ def world_module(c, *, phase=1):
     add("location", ("Agent",), "Region",
         lambda a: settlement_region[homes[a]], mutable=True)
     add("allegiance", ("Agent",), "Faction",
-        lambda a: factions[settlements.index(homes[a]) % len(factions)], mutable=True)
+        lambda a: council_factions.get(a, factions[settlements.index(homes[a]) % len(factions)]), mutable=True)
 
     add("day", (), "Day", lambda: "0", mutable=True)
     add("end_day", (), "Day", lambda: days[-1], observe=True)
@@ -227,7 +231,8 @@ def world_module(c, *, phase=1):
             lambda a: goods.get(a, "grain"), observe=True)
         add("money", ("Agent",), "Money",
             lambda a: str(48 if roles[a] == "settlement" else 16 if a in merchants else
-                          8 if phase >= 3 and roles[a] == "formation" else 0),
+                          8 if phase >= 3 and roles[a] == "formation" else
+                          8 if a in councils else 0),
             mutable=True)
         add("cargo", ("Agent",), "Quantity", lambda a: "0", mutable=True)
         add("mission", ("Agent",), "Mission", lambda a: "idle", mutable=True)
@@ -282,6 +287,37 @@ def world_module(c, *, phase=1):
         add("cohesion_gain", ("Cohesion",), "Cohesion", lambda n: str(min(3, int(n) + 1)))
         add("cohesion_less", ("Cohesion", "Cohesion"), "Bool", lambda x, y: int(x) < int(y))
         add("fort_loss", ("Fortification",), "Fortification", lambda n: str(max(0, int(n) - 1)))
+    if phase >= 4:
+        extra = {"Grievance": numbered_values(3), "Commission": ["none", "offered", "active"],
+                 "Standing": numbered_values(3), "VoteCount": numbered_values(len(factions))}
+        types.update(extra)
+        domains.update(extra)
+        council_of = dict(zip(factions, councils))
+        add("council_of", ("Faction",), "Agent", council_of.__getitem__, observe=True)
+        add("is_council", ("Agent",), "Bool", lambda a: a in council_factions, observe=True)
+        add("recognition", ("Settlement",), "Faction",
+            lambda s: factions[settlements.index(s) % len(factions)], mutable=True)
+        add("grievance", ("Settlement",), "Grievance", lambda s: "0", mutable=True)
+        add("tax_paid", ("Settlement",), "Money", lambda s: "0", mutable=True)
+        add("grievance_gain", ("Grievance",), "Grievance", lambda x: str(min(3, int(x) + 1)))
+        add("grievance_loss", ("Grievance",), "Grievance", lambda x: str(max(0, int(x) - 1)))
+        add("pact", ("Faction", "Faction"), "Bool", lambda f, g: f == g, mutable=True)
+        add("peace_offer", ("Faction", "Faction"), "Bool", lambda f, g: False, mutable=True)
+        add("council_goal", ("Faction",), "Settlement",
+            lambda f: settlements[(factions.index(f) + 1) % ns], mutable=True)
+        add("commission", ("Agent",), "Commission", lambda a: "none", mutable=True)
+        add("commission_goal", ("Agent",), "Settlement", homes.__getitem__, mutable=True)
+        add("service_standing", ("Agent",), "Standing", lambda a: "1", mutable=True)
+        add("standing_gain", ("Standing",), "Standing", lambda x: str(min(3, int(x) + 1)))
+        add("standing_loss", ("Standing",), "Standing", lambda x: str(max(0, int(x) - 1)))
+        add("endorsement", ("Faction",), "Faction", lambda f: f, mutable=True)
+        add("votes", ("Faction",), "VoteCount", lambda f: "1", mutable=True)
+        add("vote_gain", ("VoteCount",), "VoteCount",
+            lambda x: str(min(len(factions), int(x) + 1)))
+        add("vote_loss", ("VoteCount",), "VoteCount", lambda x: str(max(0, int(x) - 1)))
+        add("majority_count", ("VoteCount",), "Bool", lambda x: 2 * int(x) > len(factions))
+        add("crown_vacant", (), "Bool", lambda: True, mutable=True)
+        add("sovereign", (), "Faction", lambda: factions[0], mutable=True)
     return {"name": "world", "declarations": declarations}
 
 def ask_quote(stock):
@@ -308,8 +344,8 @@ def grain_yield(fertility, season, population, allocation):
     return max(0, base - (2 if allocation == "workshop" else 0))
 
 
-def specification(c, *, modular=True, phase=3):
-    if phase not in (1, 2, 3):
+def specification(c, *, modular=True, phase=4):
+    if phase not in (1, 2, 3, 4):
         raise ValueError("unsupported Interregnum phase")
     names = json.loads((ROOT / "world.json").read_text())["modules"]
     if phase >= 2:
@@ -317,6 +353,9 @@ def specification(c, *, modular=True, phase=3):
     if phase >= 3:
         names = [name + "_military" if name in ("calendar", "economy") else name
                  for name in names] + ["military"]
+    if phase >= 4:
+        names = [{"economy_military": "economy_political", "military": "military_political"}.get(name, name)
+                 for name in names] + ["politics"]
     parts = [world_module(c, phase=phase)] + [
         json.loads((ROOT / "modules" / (name + ".json")).read_text())
         for name in names]
@@ -334,7 +373,7 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--failed-harvest", action="append", default=None)
     parser.add_argument("--closed-road", action="append", default=None)
-    parser.add_argument("--phase", choices=(1, 2, 3), type=int, default=3)
+    parser.add_argument("--phase", choices=(1, 2, 3, 4), type=int, default=4)
     parser.add_argument("--monolithic", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
