@@ -408,9 +408,9 @@ class VectorEvaluation:
         if index is None:
             witnesses = self.e.rows(((var, typ),))
             accepted = tuple(all(flags) for flags in zip(
-                *(self.values(t, witnesses, actor) for t in inner))) if inner else (
+                *(self.residual_values(t, witnesses, actor) for t in inner))) if inner else (
                     True,) * len(witnesses)
-            columns = tuple(self.values(k, witnesses, actor) for _, k in keys)
+            columns = tuple(self.residual_values(k, witnesses, actor) for _, k in keys)
             index = {}
             for j, (flag, values) in enumerate(zip(accepted, zip(*columns))):
                 if flag:
@@ -427,9 +427,9 @@ class VectorEvaluation:
             self.e._fibres.move_to_end(cache_key)
             self.plan.count("join_index_reuses")
         accepted = tuple(all(flags) for flags in zip(
-            *(self.values(t, rows, actor) for t in outer))) if outer else (
+            *(self.residual_values(t, rows, actor) for t in outer))) if outer else (
                 True,) * len(rows)
-        columns = tuple(self.values(k, rows, actor) for k, _ in keys)
+        columns = tuple(self.residual_values(k, rows, actor) for k, _ in keys)
         result = [0] * len(rows)
         matched, owners = [], []
         self.plan.count("indexed_quantifiers")
