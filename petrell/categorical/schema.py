@@ -97,6 +97,18 @@ class Refresh:
 
 
 @dataclass(frozen=True)
+class PathRanks:
+    name: str
+    source: str
+    target: str
+    enabled: str
+    seed: str
+    family: str
+    vertex: str
+    distance: str
+
+
+@dataclass(frozen=True)
 class Specification:
     types: object
     fields: tuple
@@ -110,6 +122,7 @@ class Specification:
     goals: object
     max_cells: int
     refresh: tuple
+    paths: tuple = ()
 
     def size(self, typ):
         return len(self.types[typ])
@@ -128,7 +141,7 @@ class Specification:
 class Compiler:
     def __init__(self, raw, max_cells):
         keys(raw, ("types", "fields", "decisions"),
-             ("predicates", "observations", "visible_predicates", "invariants", "terminal", "controller", "goals", "refresh"))
+             ("predicates", "observations", "visible_predicates", "invariants", "terminal", "controller", "goals", "refresh", "paths"))
         require(type(max_cells) is int and max_cells > 0, "invalid cell limit")
         self.raw = raw
         self.max_cells = max_cells
@@ -146,6 +159,8 @@ class Compiler:
             self.types[typ] = tuple(values)
         require(bool(self.types.get("Agent")), "nonempty Agent type required")
         self.build_fields()
+        self.state_fields = tuple(self.fields.values())
+        self.paths = self.build_paths()
 
     def typ(self, value):
         require(type(value) is str and value in self.types,
@@ -184,6 +199,40 @@ class Compiler:
             initial = tuple(self.encode(returns, v) for v in values)
             self.fields[field] = Field(field, args, returns, initial,
                                        visibility, mutable, observe)
+
+    def build_paths(self):
+        """Read-only public shortest-path rank functions on finite spans."""
+        paths = []
+        stored = dict(self.fields)
+        for key, decl in mapping(self.raw.get("paths", {}), "paths").items():
+            name(key)
+            require(key not in self.fields, "path name collides with field " + key)
+            keys(decl, ("source", "target", "enabled", "seed", "distance"))
+            names = tuple(decl[k] for k in ("source", "target", "enabled", "seed"))
+            require(all(type(k) is str and k in stored for k in names),
+                    "path inputs must be stored fields")
+            source, target, enabled, seed = (stored[k] for k in names)
+            require(all(f.visibility == "public" for f in (source, target, enabled, seed)),
+                    "path inputs must be public")
+            require(not source.mutable and not target.mutable and not seed.mutable,
+                    "path endpoints and seeds must be immutable")
+            require(len(source.args) == 1 and source.args == target.args == enabled.args
+                    and source.returns == target.returns and enabled.returns == "Bool",
+                    "incompatible path span")
+            require(len(seed.args) == 1 and seed.returns == source.returns,
+                    "incompatible path seed function")
+            family, vertex = seed.args[0], source.returns
+            distance = self.typ(decl["distance"])
+            n = len(self.types[vertex])
+            require(distance != "Bool" and len(self.types[distance]) == n + 1,
+                    "path distance requires |Vertex| finite ranks plus infinity")
+            require(self.types[distance] == tuple(str(i) for i in range(n)) + ("unreachable",),
+                    "path distance domain must be 0..|Vertex|-1, unreachable")
+            self.cells((family, vertex))
+            paths.append(PathRanks(key, *names, family, vertex, distance))
+            self.fields[key] = Field(key, (family, vertex), distance, (),
+                                     "public", False, False)
+        return tuple(paths)
 
     def params(self, raw):
         params = tuple((name(k), self.typ(v)) for k, v in
@@ -378,10 +427,10 @@ class Compiler:
         rules = tuple(self.build_rule(k, d, public) for k, d in
                       mapping(self.raw["decisions"], "decisions").items())
         return Specification(MappingProxyType(dict(self.types)),
-                             tuple(self.fields.values()), predicates,
+                             self.state_fields, predicates,
                              MappingProxyType(dict(self.observations)), exported,
                              MappingProxyType(invariants), rules, terminal,
-                             controller, MappingProxyType(goals), self.max_cells, refresh)
+                             controller, MappingProxyType(goals), self.max_cells, refresh, self.paths)
 
 
 def children(expr):

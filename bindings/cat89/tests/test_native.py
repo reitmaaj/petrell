@@ -74,6 +74,22 @@ class NativeTests(unittest.TestCase):
         gc.collect()
         self.assertEqual(f.values(), (0, 1))
 
+    def test_family_reachability(self):
+        c = FinSet()
+        edges, vertices, families = c.ordinal(3), c.ordinal(3), c.ordinal(2)
+        source = c.function(edges, vertices, (0, 1, 0))
+        target = c.function(edges, vertices, (1, 2, 2))
+        solver = c.reachability(families, source, target)
+        logic = c.logic()
+        seeds = logic.characteristic([False, False, True, True, False, False])
+        for mask, expected in (
+            ([True, True, True], (1, 1, 0, 0, None, None)),
+            ([True, True, False], (2, 1, 0, 0, None, None)),
+            ([False, True, False], (None, 1, 0, 0, None, None)),
+            ([True, True, True], (1, 1, 0, 0, None, None)),
+        ):
+            self.assertEqual(solver.distances(seeds, logic.characteristic(mask)), expected)
+
     def test_free_category_indexed_history(self):
         c = FreeCategory()
         previous = c.vertex(("world", 0))

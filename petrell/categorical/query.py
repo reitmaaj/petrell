@@ -1,5 +1,5 @@
 """Finite categorical evaluation with dependency-ordered incremental closure."""
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from itertools import product
 from math import prod
 from types import MappingProxyType
@@ -26,8 +26,35 @@ class ReferenceEvaluator:
         self.tables = {}
         for field, table in zip(spec.fields, values):
             self.tables[field.name] = (field.args, self.function(field.returns, table))
+        for path in spec.paths:
+            self.tables[path.name] = ((path.family, path.vertex),
+                                      self.function(path.distance, self.path_ranks(path)))
         self.derived = {}
         self.close_predicates()
+
+    def path_ranks(self, path):
+        """Independent reverse BFS, matching the first-discovery LFP ranks."""
+        n = self.spec.size(path.vertex)
+        source, target, enabled, seeds = (
+            self.tables[k][1].values() for k in
+            (path.source, path.target, path.enabled, path.seed))
+        incoming = [[] for _ in range(n)]
+        for s, t, yes in zip(source, target, enabled):
+            if yes:
+                incoming[t].append(s)
+        result = []
+        for seed in seeds:
+            distances = [n] * n
+            distances[seed] = 0
+            todo = deque([seed])
+            while todo:
+                here = todo.popleft()
+                for other in incoming[here]:
+                    if distances[other] == n:
+                        distances[other] = distances[here] + 1
+                        todo.append(other)
+            result.extend(distances)
+        return tuple(result)
 
     def function(self, typ, values):
         values = tuple(values)
@@ -210,6 +237,7 @@ class InferencePlan:
         self._ordinals = {}
         self._projections = OrderedDict()
         self._projection_cells = 0
+        self._path_solvers = {}
         self.guards = {rule.name: tuple((term, free_variables(term, rule.by))
                                        for term in conjuncts(rule.guard))
                        for rule in spec.rules}
@@ -302,8 +330,34 @@ class Evaluator(ReferenceEvaluator):
                 self.plan.count("field_tables_built")
                 changed.add(field.name)
                 self.tables[field.name] = (field.args, self.function(field.returns, table))
+        for path in spec.paths:
+            if previous is not None and path.enabled not in changed:
+                self.tables[path.name] = previous.tables[path.name]
+                self.plan.count("path_tables_reused")
+                continue
+            table = self.function(path.distance, self.path_ranks(path))
+            self.plan.count("path_updates")
+            if previous is not None and table.equal(previous.tables[path.name][1]):
+                self.tables[path.name] = previous.tables[path.name]
+            else:
+                self.tables[path.name] = ((path.family, path.vertex), table)
+                changed.add(path.name)
         self.derived = {}
         self.close_predicates(previous, changed)
+
+    def path_ranks(self, path):
+        if path.name not in self.plan._path_solvers:
+            n = self.spec.size(path.vertex)
+            source, target, seeds = (self.tables[k][1] for k in
+                                     (path.source, path.target, path.seed))
+            solver = self.category.reachability(self.plan.ordinal(self.spec.size(path.family)),
+                                                source, target)
+            seed = self.logic.characteristic(i == s for s in seeds.values() for i in range(n))
+            self.plan._path_solvers[path.name] = (solver, seed)
+        solver, seed = self.plan._path_solvers[path.name]
+        n = self.spec.size(path.vertex)
+        ranks = solver.distances(seed, self.tables[path.enabled][1])
+        return tuple(n if rank is None else rank for rank in ranks)
 
     def function(self, typ, values):
         values = tuple(values)

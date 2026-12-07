@@ -5,7 +5,7 @@ from .schema import keys, mapping, name, require, sequence
 
 
 SECTIONS = ("types", "fields", "predicates", "observations", "invariants",
-            "decisions", "goals", "refresh")
+            "decisions", "goals", "refresh", "paths")
 SINGLETONS = ("controller", "terminal", "board")
 
 
@@ -48,7 +48,11 @@ def compose_modules(modules):
                 target.append(key)
         imports.append((ident, module.get("requires", {})))
     for ident, required in imports:
-        keys(required, (), ("types", "fields", "predicates"))
+        keys(required, (), ("types", "fields", "predicates", "paths"))
+        for key in sequence(required.get("paths", []), "required paths"):
+            name(key)
+            require(exports.get(("paths", key)) not in (None, ident),
+                    ident + ": missing imported path " + key)
         for typ in sequence(required.get("types", []), "required types"):
             name(typ)
             require(typ == "Bool" or exports.get(("types", typ)) not in (None, ident),

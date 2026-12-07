@@ -61,6 +61,7 @@ typedef struct cat89_cone cat89_cone;
 typedef struct cat89_monoidal cat89_monoidal;
 typedef struct cat89_symmetric cat89_symmetric;
 typedef struct cat89_predicate_doctrine cat89_predicate_doctrine;
+typedef struct cat89_finset_reachability cat89_finset_reachability;
 
 const char *cat89_status_name(cat89_status);
 void cat89_category_release(cat89_category *);
@@ -79,6 +80,9 @@ cat89_status cat89_finset_mor(cat89_category *, const cat89_obj *, const cat89_o
 cat89_status cat89_finset_cardinality(const cat89_category *, const cat89_obj *, size_t *);
 cat89_status cat89_finset_apply(const cat89_category *, const cat89_mor *, size_t, size_t *);
 cat89_status cat89_finset_copy(const cat89_category *, const cat89_mor *, size_t *, size_t);
+cat89_status cat89_finset_reachability_new_family(cat89_category *, const cat89_obj *, const cat89_mor *, const cat89_mor *, const cat89_allocator *, cat89_finset_reachability **);
+void cat89_finset_reachability_release(cat89_finset_reachability *);
+cat89_status cat89_finset_reachability_update(cat89_finset_reachability *, const cat89_mor *, const cat89_mor *, size_t *, size_t);
 
 typedef struct cat89_free_graph_ops {
     int (*vertex_same)(void *, const void *, const void *);
@@ -129,6 +133,7 @@ cat89_status cat89_fixpoint_iterate(cat89_category *, const cat89_eq *, cat89_mo
 ffibuilder.set_source("cat89._native", """
 #include <cat89.h>
 #include <cat89/finset.h>
+#include <cat89/finset_reachability.h>
 #include <cat89/free.h>
 #include <cat89/fixpoint.h>
 #include <cat89/span.h>

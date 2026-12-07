@@ -350,3 +350,26 @@ still intern to the same vertex; the execution graph is not truncated.
 Expected vertex interning cost is amortized constant in history size.
 Native object/morphism provenance scans and hashing of Python semantic
 labels remain separate costs.
+
+## Typed shortest-path ranks
+
+An optional paths section declares read-only derived finite functions.
+For example rank has source and target (immutable public Edge -> Vertex
+fields), enabled (public Edge -> Bool), seed (immutable public Family ->
+Vertex), and distance (nominal domain of string labels "0" through
+"|Vertex|-1", then "unreachable"). The output Family x Vertex -> Distance
+is available through get but not part of mutable snapshot storage or
+automatically emitted in observations. Modules can import path names.
+The compiler checks all signatures, visibility, immutability and budgets.
+
+Semantics: reverse reachability along enabled directed edges, with each
+family's seed at rank zero and first-discovery rank equal to shortest
+unweighted path length. Reference evaluation uses independent reverse BFS;
+the normal evaluator uses libcat89's implicit family-product indexed
+least-fixed-point capability, reusing unchanged rank morphisms and
+updating the native solver after mask changes. Predicate dependencies on
+rank functions participate in ordinary invalidation. The solver cache is
+not semantic state and accepts arbitrary historical branch masks.
+The distance sentinel is the final ordinal. Use a static successor
+function on Distance to admit exactly rank-decreasing edges without
+a quadratic comparison table.

@@ -196,11 +196,35 @@ class FinSet(Category):
         check(lib.cat89_pullback_make(cap, a, b, out, *points))
         return Pullback(self, out[0], tuple(p[0] for p in points))
 
+    def reachability(self, family, source, target):
+        return FamilyReachability(self, family, source, target)
+
     def logic(self):
         return PredicateDoctrine(self)
 
     def cartesian(self):
         return Cartesian(self)
+
+
+class FamilyReachability:
+    """Native reverse shortest ranks for an implicit family-product span."""
+    def __init__(self, category, family, source, target):
+        self.category = category
+        f = category._require(family, Object)
+        s, t = (category._require(m, Morphism) for m in (source, target))
+        self.length = family.cardinality * source.cod.cardinality
+        self._ptr = ffi.gc(result("cat89_finset_reachability *",
+                                  lib.cat89_finset_reachability_new_family,
+                                  category._ptr, f, s, t, ffi.NULL),
+                           lib.cat89_finset_reachability_release)
+
+    def distances(self, seed, enabled):
+        s, e = (self.category._require(m, Morphism) for m in (seed, enabled))
+        n = self.length
+        buf = ffi.new("size_t[]", n) if n else ffi.NULL
+        check(lib.cat89_finset_reachability_update(self._ptr, s, e, buf, n))
+        infinity = int(ffi.cast("size_t", -1))
+        return tuple(None if d == infinity else d for d in ffi.unpack(buf, n)) if n else ()
 
 
 class Pullback:
