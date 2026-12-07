@@ -20,6 +20,35 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(logic.forall(f, p).values(), (0, 0))
         self.assertEqual(c.cartesian().tensor(a, b).cardinality, 6)
 
+    def test_bulk_values_and_cached_endpoints(self):
+        c = FinSet()
+        for n, m in ((0, 0), (0, 2), (129, 2), (129, 7)):
+            values = tuple(i % m for i in range(n))
+            f = c.function(c.ordinal(n), c.ordinal(m), values)
+            self.assertEqual(f.values(), values)
+            self.assertEqual(tuple(f(i) for i in range(n)), values)
+            self.assertIs(f.values(), f.values())
+            self.assertIs(f.dom, f.dom)
+            self.assertIs(f.cod, f.cod)
+        self.assertEqual(c.identity(c.ordinal(129)).values(), tuple(range(129)))
+        with self.assertRaises(ValueError):
+            c.function(c.ordinal(2), c.ordinal(2), [0, 2])
+        with self.assertRaises(ValueError):
+            c.function(c.ordinal(1), c.ordinal(2), [True])
+
+    def test_reused_pullback_provider(self):
+        c = FinSet()
+        a, b = c.ordinal(3), c.ordinal(2)
+        f = c.function(a, b, [0, 1, 0])
+        g = c.function(a, b, [0, 0, 1])
+        first = c.pullback(f, g)
+        second = c.pullback(f, g)
+        third = c.pullback(f, c.identity(b))
+        self.assertEqual(first.apex.cardinality, 5)
+        self.assertEqual(second.apex.cardinality, 5)
+        self.assertEqual(third.apex.cardinality, 3)
+        self.assertTrue((f @ first.leg(0)).equal(g @ first.leg(1)))
+
     def test_fixpoint_and_span(self):
         c = FinSet()
         logic = c.logic()

@@ -78,6 +78,7 @@ cat89_status cat89_finset_obj(cat89_category *, size_t, const cat89_obj **);
 cat89_status cat89_finset_mor(cat89_category *, const cat89_obj *, const cat89_obj *, const size_t *, size_t, cat89_mor **);
 cat89_status cat89_finset_cardinality(const cat89_category *, const cat89_obj *, size_t *);
 cat89_status cat89_finset_apply(const cat89_category *, const cat89_mor *, size_t, size_t *);
+cat89_status cat89_finset_copy(const cat89_category *, const cat89_mor *, size_t *, size_t);
 
 typedef struct cat89_free_graph_ops {
     int (*vertex_same)(void *, const void *, const void *);

@@ -1,4 +1,6 @@
 """Native handles are owned by their wrappers; no raw pointer crosses games."""
+from functools import cached_property
+
 from ._native import ffi, lib
 
 
@@ -38,7 +40,7 @@ class Object:
         self.category = category
         self._ptr = ptr
 
-    @property
+    @cached_property
     def cardinality(self):
         if not isinstance(self.category, FinSet):
             raise NotSupported("not a finite ordinal")
@@ -57,12 +59,12 @@ class Morphism:
         # The closure retains the category even if this wrapper is collected.
         self._ptr = ffi.gc(ptr, lambda p: lib.cat89_mor_release(category._ptr, p))
 
-    @property
+    @cached_property
     def dom(self):
         return self.category._object(result("const cat89_obj *", lib.cat89_dom,
                                             self.category._ptr, self._ptr))
 
-    @property
+    @cached_property
     def cod(self):
         return self.category._object(result("const cat89_obj *", lib.cat89_cod,
                                             self.category._ptr, self._ptr))
@@ -85,8 +87,17 @@ class Morphism:
         return result("size_t", lib.cat89_finset_apply,
                       self.category._ptr, self._ptr, index)
 
+    @cached_property
+    def _values(self):
+        if not isinstance(self.category, FinSet):
+            raise NotSupported("not a finite function")
+        n = self.dom.cardinality
+        arr = ffi.new("size_t[]", n) if n else ffi.NULL
+        check(lib.cat89_finset_copy(self.category._ptr, self._ptr, arr, n))
+        return tuple(ffi.unpack(arr, n)) if n else ()
+
     def values(self):
-        return tuple(self(i) for i in range(self.dom.cardinality))
+        return self._values
 
 
 class Category:
@@ -164,17 +175,22 @@ class FinSet(Category):
     def function(self, dom, cod, values):
         a, b = self._require(dom, Object), self._require(cod, Object)
         values = tuple(values)
-        if len(values) != dom.cardinality or any(
-                type(x) is not int or not 0 <= x < cod.cardinality for x in values):
+        n, m = dom.cardinality, cod.cardinality
+        if len(values) != n or any(
+                type(x) is not int or not 0 <= x < m for x in values):
             raise ValueError("invalid total function")
         arr = ffi.new("size_t[]", values) if values else ffi.NULL
         return self._morphism(result("cat89_mor *", lib.cat89_finset_mor,
                                      self._ptr, a, b, arr, len(values)))
 
+    @cached_property
+    def _pullback(self):
+        return ffi.gc(result("cat89_pullback *", lib.cat89_finset_pullback_new,
+                             self._ptr, ffi.NULL), lib.cat89_pullback_release)
+
     def pullback(self, f, g):
         a, b = self._require(f, Morphism), self._require(g, Morphism)
-        cap = ffi.gc(result("cat89_pullback *", lib.cat89_finset_pullback_new,
-                            self._ptr, ffi.NULL), lib.cat89_pullback_release)
+        cap = self._pullback
         out = ffi.new("cat89_limit **")
         points = [ffi.new("const cat89_obj **") for _ in range(3)]
         check(lib.cat89_pullback_make(cap, a, b, out, *points))
