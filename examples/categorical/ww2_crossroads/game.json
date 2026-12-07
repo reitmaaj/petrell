@@ -99,6 +99,77 @@
       "3",
       "4",
       "5"
+    ],
+    "ReportZone": [
+      "unknown",
+      "allied_rear",
+      "allied_reserve",
+      "allied_road",
+      "orchard",
+      "south_junction",
+      "low_woods",
+      "hill",
+      "village",
+      "bridge",
+      "north_woods",
+      "station",
+      "east_road",
+      "german_road",
+      "german_reserve",
+      "german_rear"
+    ],
+    "ReportCohesion": [
+      "unknown",
+      "steady",
+      "shaken",
+      "routed"
+    ],
+    "ReportOrder": [
+      "unknown",
+      "advance",
+      "defend",
+      "withdraw",
+      "reserve"
+    ],
+    "ReportMission": [
+      "unknown",
+      "active",
+      "completed",
+      "failed",
+      "cancelled",
+      "idle"
+    ],
+    "ReportDelay": [
+      "unknown",
+      "0",
+      "1"
+    ],
+    "ReportBool": [
+      "unknown",
+      "false",
+      "true"
+    ],
+    "ReportCycle": [
+      "unknown",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "Result": [
+      "ongoing",
+      "allied",
+      "german",
+      "draw"
     ]
   },
   "fields": {
@@ -137,7 +208,7 @@
         "allied_reserve",
         "german_reserve"
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -156,7 +227,7 @@
         "steady",
         "steady"
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -175,7 +246,7 @@
         "reserve",
         "reserve"
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -194,7 +265,7 @@
         "allied_reserve",
         "german_reserve"
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -213,7 +284,7 @@
         "idle",
         "idle"
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -232,7 +303,7 @@
         "0",
         "0"
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -251,7 +322,7 @@
         false,
         false
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -270,7 +341,7 @@
         false,
         false
       ],
-      "visibility": "public",
+      "visibility": "hidden",
       "mutable": true,
       "observe": true
     },
@@ -4417,6 +4488,1894 @@
       "visibility": "public",
       "mutable": false,
       "observe": false
+    },
+    "team": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Side",
+      "initial": [
+        "allied",
+        "german",
+        "allied",
+        "german",
+        "allied",
+        "german",
+        "allied",
+        "german",
+        "allied",
+        "german"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "sensor_range": {
+      "args": [
+        "Kind",
+        "Zone",
+        "Zone"
+      ],
+      "returns": "Bool",
+      "initial": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_contact": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "encode_Zone": {
+      "args": [
+        "Zone"
+      ],
+      "returns": "ReportZone",
+      "initial": [
+        "allied_rear",
+        "allied_reserve",
+        "allied_road",
+        "orchard",
+        "south_junction",
+        "low_woods",
+        "hill",
+        "village",
+        "bridge",
+        "north_woods",
+        "station",
+        "east_road",
+        "german_road",
+        "german_reserve",
+        "german_rear"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "decode_Zone": {
+      "args": [
+        "ReportZone"
+      ],
+      "returns": "Zone",
+      "initial": [
+        "allied_rear",
+        "allied_rear",
+        "allied_reserve",
+        "allied_road",
+        "orchard",
+        "south_junction",
+        "low_woods",
+        "hill",
+        "village",
+        "bridge",
+        "north_woods",
+        "station",
+        "east_road",
+        "german_road",
+        "german_reserve",
+        "german_rear"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_position": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportZone",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "encode_Cohesion": {
+      "args": [
+        "Cohesion"
+      ],
+      "returns": "ReportCohesion",
+      "initial": [
+        "steady",
+        "shaken",
+        "routed"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "decode_Cohesion": {
+      "args": [
+        "ReportCohesion"
+      ],
+      "returns": "Cohesion",
+      "initial": [
+        "steady",
+        "steady",
+        "shaken",
+        "routed"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_cohesion": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportCohesion",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "encode_Order": {
+      "args": [
+        "Order"
+      ],
+      "returns": "ReportOrder",
+      "initial": [
+        "advance",
+        "defend",
+        "withdraw",
+        "reserve"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "decode_Order": {
+      "args": [
+        "ReportOrder"
+      ],
+      "returns": "Order",
+      "initial": [
+        "advance",
+        "advance",
+        "defend",
+        "withdraw",
+        "reserve"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_standing_order": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportOrder",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "report_destination": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportZone",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "encode_Mission": {
+      "args": [
+        "Mission"
+      ],
+      "returns": "ReportMission",
+      "initial": [
+        "active",
+        "completed",
+        "failed",
+        "cancelled",
+        "idle"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "decode_Mission": {
+      "args": [
+        "ReportMission"
+      ],
+      "returns": "Mission",
+      "initial": [
+        "active",
+        "active",
+        "completed",
+        "failed",
+        "cancelled",
+        "idle"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_mission": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportMission",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "encode_Delay": {
+      "args": [
+        "Delay"
+      ],
+      "returns": "ReportDelay",
+      "initial": [
+        "0",
+        "1"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "decode_Delay": {
+      "args": [
+        "ReportDelay"
+      ],
+      "returns": "Delay",
+      "initial": [
+        "0",
+        "0",
+        "1"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_blocked": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportDelay",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "encode_Bool": {
+      "args": [
+        "Bool"
+      ],
+      "returns": "ReportBool",
+      "initial": [
+        "false",
+        "true"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "decode_Bool": {
+      "args": [
+        "ReportBool"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        true
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_entrenched": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportBool",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "report_rallied": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportBool",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "encode_Cycle": {
+      "args": [
+        "Cycle"
+      ],
+      "returns": "ReportCycle",
+      "initial": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "decode_Cycle": {
+      "args": [
+        "ReportCycle"
+      ],
+      "returns": "Cycle",
+      "initial": [
+        "0",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "mutable": false,
+      "visibility": "public",
+      "observe": false
+    },
+    "report_last_seen": {
+      "args": [
+        "Agent",
+        "Unit"
+      ],
+      "returns": "ReportCycle",
+      "initial": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "mutable": true,
+      "visibility": "private",
+      "observe": true
+    },
+    "battle_result": {
+      "args": [],
+      "returns": "Result",
+      "initial": [
+        "ongoing"
+      ],
+      "mutable": true,
+      "visibility": "public",
+      "observe": true
     }
   },
   "predicates": {
@@ -5115,13 +7074,112 @@
           ]
         ]
       ]
+    },
+    "observed": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "body": [
+        "or",
+        [
+          "eq",
+          [
+            "get",
+            "team",
+            [
+              "var",
+              "observer"
+            ]
+          ],
+          [
+            "get",
+            "army",
+            [
+              "var",
+              "subject"
+            ]
+          ]
+        ],
+        [
+          "exists",
+          "sensor",
+          "Unit",
+          [
+            "and",
+            [
+              "eq",
+              [
+                "get",
+                "team",
+                [
+                  "var",
+                  "observer"
+                ]
+              ],
+              [
+                "get",
+                "army",
+                [
+                  "var",
+                  "sensor"
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "sensor"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "routed"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "sensor_range",
+              [
+                "get",
+                "kind",
+                [
+                  "var",
+                  "sensor"
+                ]
+              ],
+              [
+                "get",
+                "position",
+                [
+                  "var",
+                  "sensor"
+                ]
+              ],
+              [
+                "get",
+                "position",
+                [
+                  "var",
+                  "subject"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
     }
   },
   "visible_predicates": [
     "route",
-    "objective_held",
-    "line_broken",
-    "victory",
     "dusk"
   ],
   "invariants": {
@@ -5480,51 +7538,27 @@
   ],
   "goals": {
     "allied_victory": [
-      "and",
+      "eq",
       [
-        "pred",
-        "victory",
-        [
-          "const",
-          "Side",
-          "allied"
-        ]
+        "get",
+        "battle_result"
       ],
       [
-        "not",
-        [
-          "pred",
-          "victory",
-          [
-            "const",
-            "Side",
-            "german"
-          ]
-        ]
+        "const",
+        "Result",
+        "allied"
       ]
     ],
     "german_victory": [
-      "and",
+      "eq",
       [
-        "pred",
-        "victory",
-        [
-          "const",
-          "Side",
-          "german"
-        ]
+        "get",
+        "battle_result"
       ],
       [
-        "not",
-        [
-          "pred",
-          "victory",
-          [
-            "const",
-            "Side",
-            "allied"
-          ]
-        ]
+        "const",
+        "Result",
+        "german"
       ]
     ]
   },
@@ -5560,21 +7594,44 @@
             ]
           ],
           [
-            "not",
+            "and",
             [
-              "eq",
+              "get",
+              "report_contact",
               [
-                "get",
-                "cohesion",
-                [
-                  "var",
-                  "u"
-                ]
+                "var",
+                "a"
               ],
               [
-                "const",
-                "Cohesion",
-                "routed"
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "decode_Cohesion",
+                  [
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "routed"
+                ]
               ]
             ]
           ]
@@ -5593,10 +7650,18 @@
             "eq",
             [
               "get",
-              "position",
+              "decode_Zone",
               [
-                "var",
-                "u"
+                "get",
+                "report_position",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -5613,10 +7678,18 @@
               "eq",
               [
                 "get",
-                "mission",
+                "decode_Mission",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_mission",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -5632,10 +7705,18 @@
               "eq",
               [
                 "get",
-                "standing_order",
+                "decode_Order",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_standing_order",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -5651,10 +7732,18 @@
               "eq",
               [
                 "get",
-                "destination",
+                "decode_Zone",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_destination",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -5766,7 +7855,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": [
@@ -5786,10 +7894,18 @@
               "eq",
               [
                 "get",
-                "mission",
+                "decode_Mission",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_mission",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -5835,10 +7951,18 @@
             "eq",
             [
               "get",
-              "cohesion",
+              "decode_Cohesion",
               [
-                "var",
-                "u"
+                "get",
+                "report_cohesion",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -5854,10 +7978,18 @@
             "eq",
             [
               "get",
-              "cohesion",
+              "decode_Cohesion",
               [
-                "var",
-                "u"
+                "get",
+                "report_cohesion",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -5899,21 +8031,44 @@
             ]
           ],
           [
-            "not",
+            "and",
             [
-              "eq",
+              "get",
+              "report_contact",
               [
-                "get",
-                "cohesion",
-                [
-                  "var",
-                  "u"
-                ]
+                "var",
+                "a"
               ],
               [
-                "const",
-                "Cohesion",
-                "routed"
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "decode_Cohesion",
+                  [
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "routed"
+                ]
               ]
             ]
           ]
@@ -5926,10 +8081,18 @@
               "eq",
               [
                 "get",
-                "mission",
+                "decode_Mission",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_mission",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -5945,10 +8108,18 @@
               "eq",
               [
                 "get",
-                "standing_order",
+                "decode_Order",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_standing_order",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -6065,7 +8236,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": [
@@ -6087,10 +8277,18 @@
                 "eq",
                 [
                   "get",
-                  "mission",
+                  "decode_Mission",
                   [
-                    "var",
-                    "u"
+                    "get",
+                    "report_mission",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
                   ]
                 ],
                 [
@@ -6105,10 +8303,18 @@
               "objective",
               [
                 "get",
-                "position",
+                "decode_Zone",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_position",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ]
             ]
@@ -6120,10 +8326,18 @@
             "eq",
             [
               "get",
-              "cohesion",
+              "decode_Cohesion",
               [
-                "var",
-                "u"
+                "get",
+                "report_cohesion",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -6165,21 +8379,44 @@
             ]
           ],
           [
-            "not",
+            "and",
             [
-              "eq",
+              "get",
+              "report_contact",
               [
-                "get",
-                "cohesion",
-                [
-                  "var",
-                  "u"
-                ]
+                "var",
+                "a"
               ],
               [
-                "const",
-                "Cohesion",
-                "routed"
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "decode_Cohesion",
+                  [
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "routed"
+                ]
               ]
             ]
           ]
@@ -6190,10 +8427,18 @@
             "eq",
             [
               "get",
-              "position",
+              "decode_Zone",
               [
-                "var",
-                "u"
+                "get",
+                "report_position",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -6218,10 +8463,18 @@
               "eq",
               [
                 "get",
-                "mission",
+                "decode_Mission",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_mission",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -6237,10 +8490,18 @@
               "eq",
               [
                 "get",
-                "standing_order",
+                "decode_Order",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_standing_order",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -6361,7 +8622,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": [
@@ -6381,10 +8661,18 @@
               "eq",
               [
                 "get",
-                "cohesion",
+                "decode_Cohesion",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_cohesion",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -6394,11 +8682,111 @@
               ]
             ],
             [
-              "pred",
-              "threatened",
+              "exists",
+              "q_1",
+              "Unit",
               [
-                "var",
-                "u"
+                "and",
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "u"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "q_1"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "and",
+                  [
+                    "get",
+                    "report_contact",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "q_1"
+                    ]
+                  ],
+                  [
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "get",
+                        "decode_Cohesion",
+                        [
+                          "get",
+                          "report_cohesion",
+                          [
+                            "var",
+                            "a"
+                          ],
+                          [
+                            "var",
+                            "q_1"
+                          ]
+                        ]
+                      ],
+                      [
+                        "const",
+                        "Cohesion",
+                        "routed"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "get",
+                  "adjacent",
+                  [
+                    "get",
+                    "decode_Zone",
+                    [
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "u"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "decode_Zone",
+                    [
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_1"
+                      ]
+                    ]
+                  ]
+                ]
               ]
             ]
           ]
@@ -6435,21 +8823,44 @@
             ]
           ],
           [
-            "not",
+            "and",
             [
-              "eq",
+              "get",
+              "report_contact",
               [
-                "get",
-                "cohesion",
-                [
-                  "var",
-                  "u"
-                ]
+                "var",
+                "a"
               ],
               [
-                "const",
-                "Cohesion",
-                "routed"
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "decode_Cohesion",
+                  [
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "routed"
+                ]
               ]
             ]
           ]
@@ -6458,10 +8869,18 @@
           "eq",
           [
             "get",
-            "mission",
+            "decode_Mission",
             [
-              "var",
-              "u"
+              "get",
+              "report_mission",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -6531,7 +8950,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": [
@@ -6609,7 +9047,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": [
@@ -6648,21 +9105,44 @@
           ]
         ],
         [
-          "not",
+          "and",
           [
-            "eq",
+            "get",
+            "report_contact",
             [
-              "get",
-              "cohesion",
-              [
-                "var",
-                "u"
-              ]
+              "var",
+              "a"
             ],
             [
-              "const",
-              "Cohesion",
-              "routed"
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "decode_Cohesion",
+                [
+                  "get",
+                  "report_cohesion",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Cohesion",
+                "routed"
+              ]
             ]
           ]
         ],
@@ -6672,10 +9152,18 @@
             "eq",
             [
               "get",
-              "mission",
+              "decode_Mission",
               [
-                "var",
-                "u"
+                "get",
+                "report_mission",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -6690,10 +9178,18 @@
               "eq",
               [
                 "get",
-                "standing_order",
+                "decode_Order",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_standing_order",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -6706,10 +9202,18 @@
               "eq",
               [
                 "get",
-                "standing_order",
+                "decode_Order",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_standing_order",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -6721,15 +9225,125 @@
           ]
         ],
         [
-          "pred",
-          "march_step",
+          "and",
           [
-            "var",
-            "u"
+            "get",
+            "toward",
+            [
+              "get",
+              "decode_Zone",
+              [
+                "get",
+                "report_destination",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "decode_Zone",
+              [
+                "get",
+                "report_position",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
+              ]
+            ],
+            [
+              "var",
+              "to"
+            ]
           ],
           [
-            "var",
-            "to"
+            "forall",
+            "q_2",
+            "Unit",
+            [
+              "or",
+              [
+                "not",
+                [
+                  "and",
+                  [
+                    "get",
+                    "report_contact",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "q_2"
+                    ]
+                  ],
+                  [
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "get",
+                        "decode_Cohesion",
+                        [
+                          "get",
+                          "report_cohesion",
+                          [
+                            "var",
+                            "a"
+                          ],
+                          [
+                            "var",
+                            "q_2"
+                          ]
+                        ]
+                      ],
+                      [
+                        "const",
+                        "Cohesion",
+                        "routed"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "decode_Zone",
+                    [
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_2"
+                      ]
+                    ]
+                  ],
+                  [
+                    "var",
+                    "to"
+                  ]
+                ]
+              ]
+            ]
           ]
         ]
       ],
@@ -6820,7 +9434,7 @@
               ]
             }
           ],
-          "reveal": "public",
+          "reveal": true,
           "when": [
             "eq",
             [
@@ -6833,6 +9447,25 @@
               [
                 "var",
                 "u"
+              ]
+            ]
+          ],
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
               ]
             ]
           ]
@@ -6909,7 +9542,7 @@
               ]
             }
           ],
-          "reveal": "public",
+          "reveal": true,
           "when": [
             "not",
             [
@@ -6925,6 +9558,25 @@
                   "var",
                   "u"
                 ]
+              ]
+            ]
+          ],
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
               ]
             ]
           ]
@@ -6949,10 +9601,18 @@
             ],
             [
               "get",
-              "destination",
+              "decode_Zone",
               [
-                "var",
-                "u"
+                "get",
+                "report_destination",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ]
           ]
@@ -7007,21 +9667,44 @@
           ]
         ],
         [
-          "not",
+          "and",
           [
-            "eq",
+            "get",
+            "report_contact",
             [
-              "get",
-              "cohesion",
-              [
-                "var",
-                "u"
-              ]
+              "var",
+              "a"
             ],
             [
-              "const",
-              "Cohesion",
-              "routed"
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "decode_Cohesion",
+                [
+                  "get",
+                  "report_cohesion",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Cohesion",
+                "routed"
+              ]
             ]
           ]
         ],
@@ -7029,10 +9712,18 @@
           "eq",
           [
             "get",
-            "mission",
+            "decode_Mission",
             [
-              "var",
-              "u"
+              "get",
+              "report_mission",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -7045,10 +9736,18 @@
           "eq",
           [
             "get",
-            "standing_order",
+            "decode_Order",
             [
-              "var",
-              "u"
+              "get",
+              "report_standing_order",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -7058,15 +9757,122 @@
           ]
         ],
         [
-          "pred",
-          "contact_step",
+          "and",
           [
-            "var",
-            "u"
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "army",
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              [
+                "get",
+                "army",
+                [
+                  "var",
+                  "target"
+                ]
+              ]
+            ]
           ],
           [
-            "var",
-            "target"
+            "and",
+            [
+              "get",
+              "report_contact",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "target"
+              ]
+            ],
+            [
+              "not",
+              [
+                "eq",
+                [
+                  "get",
+                  "decode_Cohesion",
+                  [
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "routed"
+                ]
+              ]
+            ]
+          ],
+          [
+            "get",
+            "toward",
+            [
+              "get",
+              "decode_Zone",
+              [
+                "get",
+                "report_destination",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "decode_Zone",
+              [
+                "get",
+                "report_position",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
+              ]
+            ],
+            [
+              "get",
+              "decode_Zone",
+              [
+                "get",
+                "report_position",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "target"
+                ]
+              ]
+            ]
           ]
         ]
       ],
@@ -7194,7 +10000,7 @@
               ]
             }
           ],
-          "reveal": "public",
+          "reveal": true,
           "when": [
             "get",
             "greater",
@@ -7356,6 +10162,25 @@
                 ]
               ]
             ]
+          ],
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
           ]
         },
         "repulsed": {
@@ -7467,7 +10292,7 @@
               ]
             }
           ],
-          "reveal": "public",
+          "reveal": true,
           "when": [
             "get",
             "greater",
@@ -7627,6 +10452,25 @@
                 "const",
                 "Bool",
                 false
+              ]
+            ]
+          ],
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
               ]
             ]
           ]
@@ -7804,7 +10648,7 @@
               ]
             }
           ],
-          "reveal": "public",
+          "reveal": true,
           "when": [
             "eq",
             [
@@ -7965,6 +10809,25 @@
                 ]
               ]
             ]
+          ],
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
           ]
         }
       },
@@ -7981,10 +10844,18 @@
                 "eq",
                 [
                   "get",
-                  "cohesion",
+                  "decode_Cohesion",
                   [
-                    "var",
-                    "u"
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
                   ]
                 ],
                 [
@@ -8009,27 +10880,138 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ]
               ],
               [
-                "pred",
-                "supported",
+                "exists",
+                "q_3",
+                "Unit",
                 [
-                  "var",
-                  "u"
-                ],
-                [
-                  "get",
-                  "position",
+                  "and",
                   [
-                    "var",
-                    "target"
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "u"
+                      ],
+                      [
+                        "var",
+                        "q_3"
+                      ]
+                    ]
+                  ],
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "u"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "q_3"
+                      ]
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "get",
+                      "report_contact",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_3"
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Cohesion",
+                          [
+                            "get",
+                            "report_cohesion",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_3"
+                            ]
+                          ]
+                        ],
+                        [
+                          "const",
+                          "Cohesion",
+                          "routed"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "adjacent",
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_3"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "target"
+                        ]
+                      ]
+                    ]
                   ]
                 ]
               ],
@@ -8051,10 +11033,18 @@
                 "eq",
                 [
                   "get",
-                  "cohesion",
+                  "decode_Cohesion",
                   [
-                    "var",
-                    "target"
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "target"
+                    ]
                   ]
                 ],
                 [
@@ -8079,36 +11069,155 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ]
               ],
               [
-                "pred",
-                "supported",
+                "exists",
+                "q_4",
+                "Unit",
                 [
-                  "var",
-                  "target"
-                ],
-                [
-                  "get",
-                  "position",
+                  "and",
                   [
-                    "var",
-                    "target"
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "target"
+                      ],
+                      [
+                        "var",
+                        "q_4"
+                      ]
+                    ]
+                  ],
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "q_4"
+                      ]
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "get",
+                      "report_contact",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_4"
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Cohesion",
+                          [
+                            "get",
+                            "report_cohesion",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_4"
+                            ]
+                          ]
+                        ],
+                        [
+                          "const",
+                          "Cohesion",
+                          "routed"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "adjacent",
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_4"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "target"
+                        ]
+                      ]
+                    ]
                   ]
                 ]
               ],
               [
                 "get",
-                "entrenched",
+                "decode_Bool",
                 [
-                  "var",
-                  "target"
+                  "get",
+                  "report_entrenched",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "target"
+                  ]
                 ]
               ],
               [
@@ -8118,10 +11227,18 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ],
@@ -8145,10 +11262,18 @@
                 "eq",
                 [
                   "get",
-                  "cohesion",
+                  "decode_Cohesion",
                   [
-                    "var",
-                    "u"
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
                   ]
                 ],
                 [
@@ -8173,27 +11298,138 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ]
               ],
               [
-                "pred",
-                "supported",
+                "exists",
+                "q_5",
+                "Unit",
                 [
-                  "var",
-                  "u"
-                ],
-                [
-                  "get",
-                  "position",
+                  "and",
                   [
-                    "var",
-                    "target"
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "u"
+                      ],
+                      [
+                        "var",
+                        "q_5"
+                      ]
+                    ]
+                  ],
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "u"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "q_5"
+                      ]
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "get",
+                      "report_contact",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_5"
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Cohesion",
+                          [
+                            "get",
+                            "report_cohesion",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_5"
+                            ]
+                          ]
+                        ],
+                        [
+                          "const",
+                          "Cohesion",
+                          "routed"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "adjacent",
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_5"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "target"
+                        ]
+                      ]
+                    ]
                   ]
                 ]
               ],
@@ -8215,10 +11451,18 @@
                 "eq",
                 [
                   "get",
-                  "cohesion",
+                  "decode_Cohesion",
                   [
-                    "var",
-                    "target"
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "target"
+                    ]
                   ]
                 ],
                 [
@@ -8243,36 +11487,155 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ]
               ],
               [
-                "pred",
-                "supported",
+                "exists",
+                "q_6",
+                "Unit",
                 [
-                  "var",
-                  "target"
-                ],
-                [
-                  "get",
-                  "position",
+                  "and",
                   [
-                    "var",
-                    "target"
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "target"
+                      ],
+                      [
+                        "var",
+                        "q_6"
+                      ]
+                    ]
+                  ],
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "q_6"
+                      ]
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "get",
+                      "report_contact",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_6"
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Cohesion",
+                          [
+                            "get",
+                            "report_cohesion",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_6"
+                            ]
+                          ]
+                        ],
+                        [
+                          "const",
+                          "Cohesion",
+                          "routed"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "adjacent",
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_6"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "target"
+                        ]
+                      ]
+                    ]
                   ]
                 ]
               ],
               [
                 "get",
-                "entrenched",
+                "decode_Bool",
                 [
-                  "var",
-                  "target"
+                  "get",
+                  "report_entrenched",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "target"
+                  ]
                 ]
               ],
               [
@@ -8282,10 +11645,18 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ],
@@ -8310,10 +11681,18 @@
                 "eq",
                 [
                   "get",
-                  "cohesion",
+                  "decode_Cohesion",
                   [
-                    "var",
-                    "target"
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "target"
+                    ]
                   ]
                 ],
                 [
@@ -8338,36 +11717,155 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ]
               ],
               [
-                "pred",
-                "supported",
+                "exists",
+                "q_7",
+                "Unit",
                 [
-                  "var",
-                  "target"
-                ],
-                [
-                  "get",
-                  "position",
+                  "and",
                   [
-                    "var",
-                    "target"
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "target"
+                      ],
+                      [
+                        "var",
+                        "q_7"
+                      ]
+                    ]
+                  ],
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "q_7"
+                      ]
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "get",
+                      "report_contact",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_7"
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Cohesion",
+                          [
+                            "get",
+                            "report_cohesion",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_7"
+                            ]
+                          ]
+                        ],
+                        [
+                          "const",
+                          "Cohesion",
+                          "routed"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "adjacent",
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_7"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "target"
+                        ]
+                      ]
+                    ]
                   ]
                 ]
               ],
               [
                 "get",
-                "entrenched",
+                "decode_Bool",
                 [
-                  "var",
-                  "target"
+                  "get",
+                  "report_entrenched",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "target"
+                  ]
                 ]
               ],
               [
@@ -8377,10 +11875,18 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ],
@@ -8398,10 +11904,18 @@
                 "eq",
                 [
                   "get",
-                  "cohesion",
+                  "decode_Cohesion",
                   [
-                    "var",
-                    "u"
+                    "get",
+                    "report_cohesion",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
                   ]
                 ],
                 [
@@ -8426,27 +11940,138 @@
                   "ground",
                   [
                     "get",
-                    "position",
+                    "decode_Zone",
                     [
-                      "var",
-                      "target"
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "target"
+                      ]
                     ]
                   ]
                 ]
               ],
               [
-                "pred",
-                "supported",
+                "exists",
+                "q_8",
+                "Unit",
                 [
-                  "var",
-                  "u"
-                ],
-                [
-                  "get",
-                  "position",
+                  "and",
                   [
-                    "var",
-                    "target"
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "var",
+                        "u"
+                      ],
+                      [
+                        "var",
+                        "q_8"
+                      ]
+                    ]
+                  ],
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "u"
+                      ]
+                    ],
+                    [
+                      "get",
+                      "army",
+                      [
+                        "var",
+                        "q_8"
+                      ]
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "get",
+                      "report_contact",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_8"
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Cohesion",
+                          [
+                            "get",
+                            "report_cohesion",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_8"
+                            ]
+                          ]
+                        ],
+                        [
+                          "const",
+                          "Cohesion",
+                          "routed"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "adjacent",
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_8"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "target"
+                        ]
+                      ]
+                    ]
                   ]
                 ]
               ],
@@ -8489,21 +12114,44 @@
           ]
         ],
         [
-          "not",
+          "and",
           [
-            "eq",
+            "get",
+            "report_contact",
             [
-              "get",
-              "cohesion",
-              [
-                "var",
-                "u"
-              ]
+              "var",
+              "a"
             ],
             [
-              "const",
-              "Cohesion",
-              "routed"
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "decode_Cohesion",
+                [
+                  "get",
+                  "report_cohesion",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Cohesion",
+                "routed"
+              ]
             ]
           ]
         ],
@@ -8513,10 +12161,18 @@
             "eq",
             [
               "get",
-              "mission",
+              "decode_Mission",
               [
-                "var",
-                "u"
+                "get",
+                "report_mission",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -8531,10 +12187,18 @@
               "eq",
               [
                 "get",
-                "standing_order",
+                "decode_Order",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_standing_order",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -8547,10 +12211,18 @@
               "eq",
               [
                 "get",
-                "standing_order",
+                "decode_Order",
                 [
-                  "var",
-                  "u"
+                  "get",
+                  "report_standing_order",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
                 ]
               ],
               [
@@ -8564,11 +12236,284 @@
         [
           "not",
           [
-            "pred",
-            "progress",
+            "or",
             [
-              "var",
-              "u"
+              "exists",
+              "q_9",
+              "Zone",
+              [
+                "and",
+                [
+                  "get",
+                  "toward",
+                  [
+                    "get",
+                    "decode_Zone",
+                    [
+                      "get",
+                      "report_destination",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "u"
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "decode_Zone",
+                    [
+                      "get",
+                      "report_position",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "u"
+                      ]
+                    ]
+                  ],
+                  [
+                    "var",
+                    "q_9"
+                  ]
+                ],
+                [
+                  "forall",
+                  "q_11",
+                  "Unit",
+                  [
+                    "or",
+                    [
+                      "not",
+                      [
+                        "and",
+                        [
+                          "get",
+                          "report_contact",
+                          [
+                            "var",
+                            "a"
+                          ],
+                          [
+                            "var",
+                            "q_11"
+                          ]
+                        ],
+                        [
+                          "not",
+                          [
+                            "eq",
+                            [
+                              "get",
+                              "decode_Cohesion",
+                              [
+                                "get",
+                                "report_cohesion",
+                                [
+                                  "var",
+                                  "a"
+                                ],
+                                [
+                                  "var",
+                                  "q_11"
+                                ]
+                              ]
+                            ],
+                            [
+                              "const",
+                              "Cohesion",
+                              "routed"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Zone",
+                          [
+                            "get",
+                            "report_position",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_11"
+                            ]
+                          ]
+                        ],
+                        [
+                          "var",
+                          "q_9"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                "eq",
+                [
+                  "get",
+                  "decode_Order",
+                  [
+                    "get",
+                    "report_standing_order",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
+                  ]
+                ],
+                [
+                  "const",
+                  "Order",
+                  "advance"
+                ]
+              ],
+              [
+                "exists",
+                "q_10",
+                "Unit",
+                [
+                  "and",
+                  [
+                    "not",
+                    [
+                      "eq",
+                      [
+                        "get",
+                        "army",
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ],
+                      [
+                        "get",
+                        "army",
+                        [
+                          "var",
+                          "q_10"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "and",
+                    [
+                      "get",
+                      "report_contact",
+                      [
+                        "var",
+                        "a"
+                      ],
+                      [
+                        "var",
+                        "q_10"
+                      ]
+                    ],
+                    [
+                      "not",
+                      [
+                        "eq",
+                        [
+                          "get",
+                          "decode_Cohesion",
+                          [
+                            "get",
+                            "report_cohesion",
+                            [
+                              "var",
+                              "a"
+                            ],
+                            [
+                              "var",
+                              "q_10"
+                            ]
+                          ]
+                        ],
+                        [
+                          "const",
+                          "Cohesion",
+                          "routed"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "get",
+                    "toward",
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_destination",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "get",
+                      "decode_Zone",
+                      [
+                        "get",
+                        "report_position",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_10"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
             ]
           ]
         ]
@@ -8619,7 +12564,7 @@
               ]
             }
           ],
-          "reveal": "public",
+          "reveal": true,
           "when": [
             "eq",
             [
@@ -8634,6 +12579,25 @@
               "const",
               "Delay",
               "0"
+            ]
+          ],
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
             ]
           ]
         },
@@ -8696,7 +12660,7 @@
               ]
             }
           ],
-          "reveal": "public",
+          "reveal": true,
           "when": [
             "eq",
             [
@@ -8711,6 +12675,25 @@
               "const",
               "Delay",
               "1"
+            ]
+          ],
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
             ]
           ]
         }
@@ -8741,21 +12724,44 @@
           ]
         ],
         [
-          "not",
+          "and",
           [
-            "eq",
+            "get",
+            "report_contact",
             [
-              "get",
-              "cohesion",
-              [
-                "var",
-                "u"
-              ]
+              "var",
+              "a"
             ],
             [
-              "const",
-              "Cohesion",
-              "routed"
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "decode_Cohesion",
+                [
+                  "get",
+                  "report_cohesion",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Cohesion",
+                "routed"
+              ]
             ]
           ]
         ],
@@ -8763,10 +12769,18 @@
           "eq",
           [
             "get",
-            "mission",
+            "decode_Mission",
             [
-              "var",
-              "u"
+              "get",
+              "report_mission",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -8779,10 +12793,18 @@
           "eq",
           [
             "get",
-            "standing_order",
+            "decode_Order",
             [
-              "var",
-              "u"
+              "get",
+              "report_standing_order",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -8795,10 +12817,18 @@
           "not",
           [
             "get",
-            "entrenched",
+            "decode_Bool",
             [
-              "var",
-              "u"
+              "get",
+              "report_entrenched",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ]
         ]
@@ -8849,7 +12879,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": []
@@ -8878,21 +12927,44 @@
           ]
         ],
         [
-          "not",
+          "and",
           [
-            "eq",
+            "get",
+            "report_contact",
             [
-              "get",
-              "cohesion",
-              [
-                "var",
-                "u"
-              ]
+              "var",
+              "a"
             ],
             [
-              "const",
-              "Cohesion",
-              "routed"
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "decode_Cohesion",
+                [
+                  "get",
+                  "report_cohesion",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "u"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Cohesion",
+                "routed"
+              ]
             ]
           ]
         ],
@@ -8900,10 +12972,18 @@
           "eq",
           [
             "get",
-            "mission",
+            "decode_Mission",
             [
-              "var",
-              "u"
+              "get",
+              "report_mission",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -8916,10 +12996,18 @@
           "eq",
           [
             "get",
-            "standing_order",
+            "decode_Order",
             [
-              "var",
-              "u"
+              "get",
+              "report_standing_order",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -8930,10 +13018,18 @@
         ],
         [
           "get",
-          "entrenched",
+          "decode_Bool",
           [
-            "var",
-            "u"
+            "get",
+            "report_entrenched",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "var",
+              "u"
+            ]
           ]
         ]
       ],
@@ -8969,7 +13065,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": []
@@ -9001,10 +13116,18 @@
           "eq",
           [
             "get",
-            "cohesion",
+            "decode_Cohesion",
             [
-              "var",
-              "u"
+              "get",
+              "report_cohesion",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ],
           [
@@ -9019,10 +13142,18 @@
             "eq",
             [
               "get",
-              "mission",
+              "decode_Mission",
               [
-                "var",
-                "u"
+                "get",
+                "report_mission",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -9035,11 +13166,111 @@
         [
           "not",
           [
-            "pred",
-            "threatened",
+            "exists",
+            "q_12",
+            "Unit",
             [
-              "var",
-              "u"
+              "and",
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "army",
+                    [
+                      "var",
+                      "u"
+                    ]
+                  ],
+                  [
+                    "get",
+                    "army",
+                    [
+                      "var",
+                      "q_12"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "and",
+                [
+                  "get",
+                  "report_contact",
+                  [
+                    "var",
+                    "a"
+                  ],
+                  [
+                    "var",
+                    "q_12"
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "decode_Cohesion",
+                      [
+                        "get",
+                        "report_cohesion",
+                        [
+                          "var",
+                          "a"
+                        ],
+                        [
+                          "var",
+                          "q_12"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "Cohesion",
+                      "routed"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "adjacent",
+                [
+                  "get",
+                  "decode_Zone",
+                  [
+                    "get",
+                    "report_position",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "u"
+                    ]
+                  ]
+                ],
+                [
+                  "get",
+                  "decode_Zone",
+                  [
+                    "get",
+                    "report_position",
+                    [
+                      "var",
+                      "a"
+                    ],
+                    [
+                      "var",
+                      "q_12"
+                    ]
+                  ]
+                ]
+              ]
             ]
           ]
         ],
@@ -9047,10 +13278,18 @@
           "not",
           [
             "get",
-            "rallied",
+            "decode_Bool",
             [
-              "var",
-              "u"
+              "get",
+              "report_rallied",
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "u"
+              ]
             ]
           ]
         ]
@@ -9115,7 +13354,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": [
@@ -9158,10 +13416,18 @@
             "eq",
             [
               "get",
-              "mission",
+              "decode_Mission",
               [
-                "var",
-                "u"
+                "get",
+                "report_mission",
+                [
+                  "var",
+                  "a"
+                ],
+                [
+                  "var",
+                  "u"
+                ]
               ]
             ],
             [
@@ -9204,7 +13470,26 @@
               ]
             }
           ],
-          "reveal": "public"
+          "reveal": true,
+          "audience": [
+            "eq",
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "observer"
+              ]
+            ],
+            [
+              "get",
+              "team",
+              [
+                "var",
+                "a"
+              ]
+            ]
+          ]
         }
       },
       "preferences": [
@@ -9220,28 +13505,444 @@
     }
   },
   "terminal": [
-    "or",
+    "not",
     [
-      "pred",
-      "dusk"
-    ],
-    [
-      "pred",
-      "line_broken",
+      "eq",
+      [
+        "get",
+        "battle_result"
+      ],
       [
         "const",
-        "Side",
-        "allied"
-      ]
-    ],
-    [
-      "pred",
-      "line_broken",
-      [
-        "const",
-        "Side",
-        "german"
+        "Result",
+        "ongoing"
       ]
     ]
-  ]
+  ],
+  "refresh": {
+    "report_contact": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "value": [
+        "pred",
+        "observed",
+        [
+          "var",
+          "observer"
+        ],
+        [
+          "var",
+          "subject"
+        ]
+      ]
+    },
+    "report_position": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "pred",
+        "observed",
+        [
+          "var",
+          "observer"
+        ],
+        [
+          "var",
+          "subject"
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Zone",
+        [
+          "get",
+          "position",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_cohesion": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "pred",
+        "observed",
+        [
+          "var",
+          "observer"
+        ],
+        [
+          "var",
+          "subject"
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Cohesion",
+        [
+          "get",
+          "cohesion",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_standing_order": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "eq",
+        [
+          "get",
+          "team",
+          [
+            "var",
+            "observer"
+          ]
+        ],
+        [
+          "get",
+          "army",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Order",
+        [
+          "get",
+          "standing_order",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_destination": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "eq",
+        [
+          "get",
+          "team",
+          [
+            "var",
+            "observer"
+          ]
+        ],
+        [
+          "get",
+          "army",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Zone",
+        [
+          "get",
+          "destination",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_mission": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "eq",
+        [
+          "get",
+          "team",
+          [
+            "var",
+            "observer"
+          ]
+        ],
+        [
+          "get",
+          "army",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Mission",
+        [
+          "get",
+          "mission",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_blocked": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "eq",
+        [
+          "get",
+          "team",
+          [
+            "var",
+            "observer"
+          ]
+        ],
+        [
+          "get",
+          "army",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Delay",
+        [
+          "get",
+          "blocked",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_entrenched": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "pred",
+        "observed",
+        [
+          "var",
+          "observer"
+        ],
+        [
+          "var",
+          "subject"
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Bool",
+        [
+          "get",
+          "entrenched",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_rallied": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "eq",
+        [
+          "get",
+          "team",
+          [
+            "var",
+            "observer"
+          ]
+        ],
+        [
+          "get",
+          "army",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Bool",
+        [
+          "get",
+          "rallied",
+          [
+            "var",
+            "subject"
+          ]
+        ]
+      ]
+    },
+    "report_last_seen": {
+      "params": {
+        "observer": "Agent",
+        "subject": "Unit"
+      },
+      "when": [
+        "pred",
+        "observed",
+        [
+          "var",
+          "observer"
+        ],
+        [
+          "var",
+          "subject"
+        ]
+      ],
+      "value": [
+        "get",
+        "encode_Cycle",
+        [
+          "get",
+          "cycle"
+        ]
+      ]
+    },
+    "battle_result": {
+      "params": {},
+      "value": [
+        "if",
+        [
+          "or",
+          [
+            "pred",
+            "dusk"
+          ],
+          [
+            "pred",
+            "line_broken",
+            [
+              "const",
+              "Side",
+              "allied"
+            ]
+          ],
+          [
+            "pred",
+            "line_broken",
+            [
+              "const",
+              "Side",
+              "german"
+            ]
+          ]
+        ],
+        [
+          "if",
+          [
+            "and",
+            [
+              "pred",
+              "victory",
+              [
+                "const",
+                "Side",
+                "allied"
+              ]
+            ],
+            [
+              "not",
+              [
+                "pred",
+                "victory",
+                [
+                  "const",
+                  "Side",
+                  "german"
+                ]
+              ]
+            ]
+          ],
+          [
+            "const",
+            "Result",
+            "allied"
+          ],
+          [
+            "if",
+            [
+              "and",
+              [
+                "pred",
+                "victory",
+                [
+                  "const",
+                  "Side",
+                  "german"
+                ]
+              ],
+              [
+                "not",
+                [
+                  "pred",
+                  "victory",
+                  [
+                    "const",
+                    "Side",
+                    "allied"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "const",
+              "Result",
+              "german"
+            ],
+            [
+              "const",
+              "Result",
+              "draw"
+            ]
+          ]
+        ],
+        [
+          "const",
+          "Result",
+          "ongoing"
+        ]
+      ]
+    }
+  }
 }
