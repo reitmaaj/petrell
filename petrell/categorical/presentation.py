@@ -22,10 +22,15 @@ def make_frame(observation, commands=(), *, previous=None, events=()):
         raise ValueError("cannot present another agent's commands")
     state = Counter(observation.facts)
     old = Counter(() if previous is None else previous.facts)
-    visible = tuple(record for event in events
-                    for record in event.visible_to(observation.actor))
+    visible = []
+    number = 1
+    for event in events:
+        records = event.visible_to(observation.actor, event_id=f"e{number}")
+        if records:
+            visible.extend(records)
+            number += 1
     options = tuple(command_option(i, c) for i, c in enumerate(commands, 1))
     return Frame(component=observation.actor, epoch=observation.revision,
                  kind="categorical_decision" if options else "categorical_event", state=facts(state),
                  added=facts(state - old), removed=facts(old - state),
-                 derived=visible, options=options)
+                 derived=tuple(visible), options=options)

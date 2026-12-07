@@ -37,5 +37,12 @@ class CoalesceTests(unittest.TestCase):
                      write=lambda _: None, coalesce=True)
         self.assertEqual(state.revision, 2)
         self.assertEqual([f.epoch for f in frames], [0, 2])
-        self.assertEqual(len(frames[1].derived), 2)
+        self.assertEqual(frames[1].derived, (
+            'event("e1","act","commander")',
+            'argument("e1","a","commander")',
+            'outcome("e1","acted")',
+            'event("e2","act","unit")',
+            'argument("e2","a","unit")',
+            'outcome("e2","acted")',
+        ))
         self.assertTrue(frames[1].options)

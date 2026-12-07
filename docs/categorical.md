@@ -240,3 +240,24 @@ Distances ignore current occupancy; order execution still checks occupancy
 and resolves failures. The map is finite, connected and budget-checked.
 --map prints a textual board with current and last-known contact markers
 from the observation only, never from authoritative hidden position fields.
+
+## Flat presentation event records
+
+Presentation and symbolic replay represent visible events using scalar
+facts of fixed arity:
+
+    event("e1","advance_to","attila")
+    argument("e1","a","attila")
+    argument("e1","u","gepid_reserve")
+    argument("e1","to","h04_03")
+    outcome("e1","ordered")
+
+The argument relation retains every named command parameter, including
+the actor binding. A nonrevealed outcome instead supplies attempted("e1").
+The event ID is local to the frame (or one symbolic replay step), assigned
+in chronological order to visible events only. Distinct occurrences of
+identical commands receive distinct IDs; hidden events contribute no facts
+or ID gaps. The trusted event, outcome resolution, command menu, replay
+assertions and scenario schema are unchanged. IDs are not persistent world
+objects. Presentation chunks keep each event's facts together; if a whole
+event exceeds the request limit, the existing symbolic fallback applies.

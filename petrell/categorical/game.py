@@ -47,13 +47,18 @@ class Event:
     arrow: object
     audience: tuple = ()
 
-    def visible_to(self, agent):
+    def visible_to(self, agent, *, event_id="e1"):
+        """Flat event facts; identifiers belong to one presentation frame."""
         if (agent != self.command.actor and self.revealed != "public"
                 and agent not in self.audience):
             return ()
-        if self.revealed:
-            return (label("outcome", (self.command.symbolic, self.outcome)),)
-        return (label("attempted", (self.command.symbolic,)),)
+        records = [label("event", (event_id, self.command.name,
+                                   self.command.actor))]
+        records.extend(label("argument", (event_id, name, value))
+                       for name, value in self.command.arguments)
+        records.append(label("outcome", (event_id, self.outcome))
+                       if self.revealed else label("attempted", (event_id,)))
+        return tuple(records)
 
 
 @dataclass(frozen=True)
