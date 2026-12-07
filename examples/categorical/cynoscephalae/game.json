@@ -1,0 +1,3475 @@
+{
+  "types": {
+    "Agent": [
+      "rome",
+      "macedon"
+    ],
+    "Unit": [
+      "hastati",
+      "principes",
+      "velites",
+      "roman_horse",
+      "right_phalanx",
+      "left_phalanx",
+      "peltasts",
+      "macedonian_horse"
+    ],
+    "Zone": [
+      "roman_camp",
+      "roman_west",
+      "roman_centre",
+      "roman_east",
+      "west_ridge",
+      "saddle",
+      "east_ravine",
+      "macedon_west",
+      "macedon_centre",
+      "macedon_east",
+      "macedon_camp"
+    ],
+    "Kind": [
+      "legion",
+      "light",
+      "horse",
+      "phalanx"
+    ],
+    "Ground": [
+      "plain",
+      "ridge",
+      "ravine"
+    ],
+    "Cohesion": [
+      "steady",
+      "shaken",
+      "routed"
+    ],
+    "Tick": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36"
+    ],
+    "Grade": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  },
+  "fields": {
+    "turn": {
+      "args": [],
+      "returns": "Agent",
+      "initial": [
+        "rome"
+      ],
+      "visibility": "public",
+      "mutable": true,
+      "observe": true
+    },
+    "tick": {
+      "args": [],
+      "returns": "Tick",
+      "initial": [
+        "0"
+      ],
+      "visibility": "public",
+      "mutable": true,
+      "observe": true
+    },
+    "position": {
+      "args": [
+        "Unit"
+      ],
+      "returns": "Zone",
+      "initial": [
+        "roman_west",
+        "roman_centre",
+        "roman_east",
+        "roman_camp",
+        "macedon_centre",
+        "macedon_west",
+        "macedon_east",
+        "macedon_camp"
+      ],
+      "visibility": "public",
+      "mutable": true,
+      "observe": true
+    },
+    "cohesion": {
+      "args": [
+        "Unit"
+      ],
+      "returns": "Cohesion",
+      "initial": [
+        "steady",
+        "steady",
+        "steady",
+        "steady",
+        "steady",
+        "steady",
+        "steady",
+        "steady"
+      ],
+      "visibility": "public",
+      "mutable": true,
+      "observe": true
+    },
+    "braced": {
+      "args": [
+        "Unit"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "visibility": "public",
+      "mutable": true,
+      "observe": true
+    },
+    "rallied": {
+      "args": [
+        "Unit"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "visibility": "public",
+      "mutable": true,
+      "observe": true
+    },
+    "army": {
+      "args": [
+        "Unit"
+      ],
+      "returns": "Agent",
+      "initial": [
+        "rome",
+        "rome",
+        "rome",
+        "rome",
+        "macedon",
+        "macedon",
+        "macedon",
+        "macedon"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": true
+    },
+    "kind": {
+      "args": [
+        "Unit"
+      ],
+      "returns": "Kind",
+      "initial": [
+        "legion",
+        "legion",
+        "light",
+        "horse",
+        "phalanx",
+        "phalanx",
+        "light",
+        "horse"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": true
+    },
+    "ground": {
+      "args": [
+        "Zone"
+      ],
+      "returns": "Ground",
+      "initial": [
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "ridge",
+        "plain",
+        "ravine",
+        "plain",
+        "plain",
+        "plain",
+        "plain"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": true
+    },
+    "adjacent": {
+      "args": [
+        "Zone",
+        "Zone"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "opponent": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Agent",
+      "initial": [
+        "macedon",
+        "rome"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "camp": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Zone",
+      "initial": [
+        "roman_camp",
+        "macedon_camp"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": true
+    },
+    "next_tick": {
+      "args": [
+        "Tick"
+      ],
+      "returns": "Tick",
+      "initial": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "36"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "loss": {
+      "args": [
+        "Cohesion"
+      ],
+      "returns": "Cohesion",
+      "initial": [
+        "shaken",
+        "routed",
+        "routed"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "favored": {
+      "args": [
+        "Kind",
+        "Ground"
+      ],
+      "returns": "Bool",
+      "initial": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "grade": {
+      "args": [
+        "Bool",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Bool"
+      ],
+      "returns": "Grade",
+      "initial": [
+        "0",
+        "1",
+        "1",
+        "2",
+        "1",
+        "2",
+        "2",
+        "3",
+        "1",
+        "2",
+        "2",
+        "3",
+        "2",
+        "3",
+        "3",
+        "4",
+        "1",
+        "2",
+        "2",
+        "3",
+        "2",
+        "3",
+        "3",
+        "4",
+        "2",
+        "3",
+        "3",
+        "4",
+        "3",
+        "4",
+        "4",
+        "5"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "greater": {
+      "args": [
+        "Grade",
+        "Grade"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "advance": {
+      "args": [
+        "Agent",
+        "Zone",
+        "Zone"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    }
+  },
+  "predicates": {
+    "active": {
+      "params": {
+        "u": "Unit"
+      },
+      "body": [
+        "not",
+        [
+          "eq",
+          [
+            "get",
+            "cohesion",
+            [
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "const",
+            "Cohesion",
+            "routed"
+          ]
+        ]
+      ]
+    },
+    "occupied": {
+      "params": {
+        "at": "Zone"
+      },
+      "body": [
+        "exists",
+        "w",
+        "Unit",
+        [
+          "and",
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "w"
+            ]
+          ],
+          [
+            "eq",
+            [
+              "get",
+              "position",
+              [
+                "var",
+                "w"
+              ]
+            ],
+            [
+              "var",
+              "at"
+            ]
+          ]
+        ]
+      ]
+    },
+    "supported": {
+      "params": {
+        "u": "Unit",
+        "at": "Zone"
+      },
+      "body": [
+        "exists",
+        "w",
+        "Unit",
+        [
+          "and",
+          [
+            "not",
+            [
+              "eq",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "w"
+              ]
+            ]
+          ],
+          [
+            "eq",
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "w"
+              ]
+            ]
+          ],
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "w"
+            ]
+          ],
+          [
+            "get",
+            "adjacent",
+            [
+              "get",
+              "position",
+              [
+                "var",
+                "w"
+              ]
+            ],
+            [
+              "var",
+              "at"
+            ]
+          ]
+        ]
+      ]
+    },
+    "threatened": {
+      "params": {
+        "u": "Unit"
+      },
+      "body": [
+        "exists",
+        "w",
+        "Unit",
+        [
+          "and",
+          [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "army",
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              [
+                "get",
+                "army",
+                [
+                  "var",
+                  "w"
+                ]
+              ]
+            ]
+          ],
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "w"
+            ]
+          ],
+          [
+            "get",
+            "adjacent",
+            [
+              "get",
+              "position",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "get",
+              "position",
+              [
+                "var",
+                "w"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "line_broken": {
+      "params": {
+        "side": "Agent"
+      },
+      "body": [
+        "not",
+        [
+          "exists",
+          "x",
+          "Unit",
+          [
+            "exists",
+            "y",
+            "Unit",
+            [
+              "and",
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "var",
+                    "x"
+                  ],
+                  [
+                    "var",
+                    "y"
+                  ]
+                ]
+              ],
+              [
+                "eq",
+                [
+                  "get",
+                  "army",
+                  [
+                    "var",
+                    "x"
+                  ]
+                ],
+                [
+                  "var",
+                  "side"
+                ]
+              ],
+              [
+                "eq",
+                [
+                  "get",
+                  "army",
+                  [
+                    "var",
+                    "y"
+                  ]
+                ],
+                [
+                  "var",
+                  "side"
+                ]
+              ],
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "cohesion",
+                    [
+                      "var",
+                      "x"
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Cohesion",
+                    "routed"
+                  ]
+                ]
+              ],
+              [
+                "not",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "cohesion",
+                    [
+                      "var",
+                      "y"
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Cohesion",
+                    "routed"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "camp_taken": {
+      "params": {
+        "side": "Agent"
+      },
+      "body": [
+        "exists",
+        "w",
+        "Unit",
+        [
+          "and",
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "w"
+            ]
+          ],
+          [
+            "eq",
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "w"
+              ]
+            ],
+            [
+              "var",
+              "side"
+            ]
+          ],
+          [
+            "eq",
+            [
+              "get",
+              "position",
+              [
+                "var",
+                "w"
+              ]
+            ],
+            [
+              "get",
+              "camp",
+              [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "side"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "victory": {
+      "params": {
+        "side": "Agent"
+      },
+      "body": [
+        "or",
+        [
+          "pred",
+          "line_broken",
+          [
+            "get",
+            "opponent",
+            [
+              "var",
+              "side"
+            ]
+          ]
+        ],
+        [
+          "pred",
+          "camp_taken",
+          [
+            "var",
+            "side"
+          ]
+        ]
+      ]
+    },
+    "dusk": {
+      "params": {},
+      "body": [
+        "eq",
+        [
+          "get",
+          "tick"
+        ],
+        [
+          "const",
+          "Tick",
+          "36"
+        ]
+      ]
+    },
+    "route": {
+      "params": {
+        "from": "Zone",
+        "to": "Zone"
+      },
+      "body": [
+        "get",
+        "adjacent",
+        [
+          "var",
+          "from"
+        ],
+        [
+          "var",
+          "to"
+        ]
+      ]
+    }
+  },
+  "visible_predicates": [
+    "victory",
+    "line_broken",
+    "camp_taken",
+    "dusk",
+    "route"
+  ],
+  "invariants": {
+    "exclusive_ground": [
+      "forall",
+      "x",
+      "Unit",
+      [
+        "forall",
+        "y",
+        "Unit",
+        [
+          "or",
+          [
+            "eq",
+            [
+              "var",
+              "x"
+            ],
+            [
+              "var",
+              "y"
+            ]
+          ],
+          [
+            "not",
+            [
+              "pred",
+              "active",
+              [
+                "var",
+                "x"
+              ]
+            ]
+          ],
+          [
+            "not",
+            [
+              "pred",
+              "active",
+              [
+                "var",
+                "y"
+              ]
+            ]
+          ],
+          [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "position",
+                [
+                  "var",
+                  "x"
+                ]
+              ],
+              [
+                "get",
+                "position",
+                [
+                  "var",
+                  "y"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    ],
+    "routed_not_braced": [
+      "forall",
+      "u",
+      "Unit",
+      [
+        "or",
+        [
+          "pred",
+          "active",
+          [
+            "var",
+            "u"
+          ]
+        ],
+        [
+          "not",
+          [
+            "get",
+            "braced",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "controller": [
+    "get",
+    "turn"
+  ],
+  "terminal": [
+    "or",
+    [
+      "pred",
+      "victory",
+      [
+        "const",
+        "Agent",
+        "rome"
+      ]
+    ],
+    [
+      "pred",
+      "victory",
+      [
+        "const",
+        "Agent",
+        "macedon"
+      ]
+    ],
+    [
+      "pred",
+      "dusk"
+    ]
+  ],
+  "goals": {
+    "roman_victory": [
+      "and",
+      [
+        "pred",
+        "victory",
+        [
+          "const",
+          "Agent",
+          "rome"
+        ]
+      ],
+      [
+        "not",
+        [
+          "pred",
+          "victory",
+          [
+            "const",
+            "Agent",
+            "macedon"
+          ]
+        ]
+      ]
+    ],
+    "macedonian_victory": [
+      "and",
+      [
+        "pred",
+        "victory",
+        [
+          "const",
+          "Agent",
+          "macedon"
+        ]
+      ],
+      [
+        "not",
+        [
+          "pred",
+          "victory",
+          [
+            "const",
+            "Agent",
+            "rome"
+          ]
+        ]
+      ]
+    ]
+  },
+  "decisions": {
+    "assault": {
+      "params": {
+        "a": "Agent",
+        "u": "Unit",
+        "target": "Unit"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "var",
+              "a"
+            ]
+          ],
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ],
+        [
+          "pred",
+          "active",
+          [
+            "var",
+            "target"
+          ]
+        ],
+        [
+          "not",
+          [
+            "eq",
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "target"
+              ]
+            ]
+          ]
+        ],
+        [
+          "get",
+          "adjacent",
+          [
+            "get",
+            "position",
+            [
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "get",
+            "position",
+            [
+              "var",
+              "target"
+            ]
+          ]
+        ]
+      ],
+      "outcomes": {
+        "press": {
+          "effects": [
+            {
+              "field": "braced",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                false
+              ]
+            },
+            {
+              "field": "cohesion",
+              "at": [
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              "value": [
+                "get",
+                "loss",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ]
+            },
+            {
+              "field": "braced",
+              "at": [
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                false
+              ]
+            },
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "tick",
+              "at": [],
+              "value": [
+                "get",
+                "next_tick",
+                [
+                  "get",
+                  "tick"
+                ]
+              ]
+            }
+          ],
+          "reveal": true,
+          "when": [
+            "get",
+            "greater",
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "u"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ]
+            ],
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "target"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "braced",
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "ground",
+                    [
+                      "get",
+                      "position",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Ground",
+                    "ridge"
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "ground",
+                      [
+                        "get",
+                        "position",
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "Ground",
+                      "ridge"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        "repulsed": {
+          "effects": [
+            {
+              "field": "cohesion",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "get",
+                "loss",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ]
+              ]
+            },
+            {
+              "field": "braced",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                false
+              ]
+            },
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "tick",
+              "at": [],
+              "value": [
+                "get",
+                "next_tick",
+                [
+                  "get",
+                  "tick"
+                ]
+              ]
+            }
+          ],
+          "reveal": true,
+          "when": [
+            "get",
+            "greater",
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "target"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "braced",
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "ground",
+                    [
+                      "get",
+                      "position",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Ground",
+                    "ridge"
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "ground",
+                      [
+                        "get",
+                        "position",
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "Ground",
+                      "ridge"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "u"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ]
+            ]
+          ]
+        },
+        "mutual_loss": {
+          "effects": [
+            {
+              "field": "cohesion",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "get",
+                "loss",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ]
+              ]
+            },
+            {
+              "field": "braced",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                false
+              ]
+            },
+            {
+              "field": "cohesion",
+              "at": [
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              "value": [
+                "get",
+                "loss",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ]
+            },
+            {
+              "field": "braced",
+              "at": [
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                false
+              ]
+            },
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "tick",
+              "at": [],
+              "value": [
+                "get",
+                "next_tick",
+                [
+                  "get",
+                  "tick"
+                ]
+              ]
+            }
+          ],
+          "reveal": true,
+          "when": [
+            "eq",
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "u"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ]
+            ],
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "target"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "braced",
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "ground",
+                    [
+                      "get",
+                      "position",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Ground",
+                    "ridge"
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "ground",
+                      [
+                        "get",
+                        "position",
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "Ground",
+                      "ridge"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "preferences": [
+        {
+          "weight": 100,
+          "when": [
+            "get",
+            "greater",
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "u"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ]
+            ],
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "target"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "braced",
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "ground",
+                    [
+                      "get",
+                      "position",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Ground",
+                    "ridge"
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "ground",
+                      [
+                        "get",
+                        "position",
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "Ground",
+                      "ridge"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "weight": 42,
+          "when": [
+            "eq",
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "u"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ]
+            ],
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "target"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "braced",
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "ground",
+                    [
+                      "get",
+                      "position",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Ground",
+                    "ridge"
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "ground",
+                      [
+                        "get",
+                        "position",
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "Ground",
+                      "ridge"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "weight": -80,
+          "when": [
+            "get",
+            "greater",
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "target"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "get",
+                "braced",
+                [
+                  "var",
+                  "target"
+                ]
+              ],
+              [
+                "and",
+                [
+                  "eq",
+                  [
+                    "get",
+                    "ground",
+                    [
+                      "get",
+                      "position",
+                      [
+                        "var",
+                        "target"
+                      ]
+                    ]
+                  ],
+                  [
+                    "const",
+                    "Ground",
+                    "ridge"
+                  ]
+                ],
+                [
+                  "not",
+                  [
+                    "eq",
+                    [
+                      "get",
+                      "ground",
+                      [
+                        "get",
+                        "position",
+                        [
+                          "var",
+                          "u"
+                        ]
+                      ]
+                    ],
+                    [
+                      "const",
+                      "Ground",
+                      "ridge"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "get",
+              "grade",
+              [
+                "eq",
+                [
+                  "get",
+                  "cohesion",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "const",
+                  "Cohesion",
+                  "steady"
+                ]
+              ],
+              [
+                "get",
+                "favored",
+                [
+                  "get",
+                  "kind",
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                [
+                  "get",
+                  "ground",
+                  [
+                    "get",
+                    "position",
+                    [
+                      "var",
+                      "target"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "pred",
+                "supported",
+                [
+                  "var",
+                  "u"
+                ],
+                [
+                  "get",
+                  "position",
+                  [
+                    "var",
+                    "target"
+                  ]
+                ]
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ],
+              [
+                "const",
+                "Bool",
+                false
+              ]
+            ]
+          ]
+        },
+        {
+          "weight": 12,
+          "when": [
+            "eq",
+            [
+              "get",
+              "cohesion",
+              [
+                "var",
+                "target"
+              ]
+            ],
+            [
+              "const",
+              "Cohesion",
+              "shaken"
+            ]
+          ]
+        }
+      ]
+    },
+    "rally": {
+      "params": {
+        "a": "Agent",
+        "u": "Unit"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "var",
+              "a"
+            ]
+          ],
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ],
+        [
+          "eq",
+          [
+            "get",
+            "cohesion",
+            [
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "const",
+            "Cohesion",
+            "shaken"
+          ]
+        ],
+        [
+          "not",
+          [
+            "get",
+            "rallied",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ],
+        [
+          "not",
+          [
+            "pred",
+            "threatened",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ]
+      ],
+      "outcomes": {
+        "rallied": {
+          "effects": [
+            {
+              "field": "cohesion",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "const",
+                "Cohesion",
+                "steady"
+              ]
+            },
+            {
+              "field": "rallied",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                true
+              ]
+            },
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "tick",
+              "at": [],
+              "value": [
+                "get",
+                "next_tick",
+                [
+                  "get",
+                  "tick"
+                ]
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      },
+      "preferences": [
+        {
+          "weight": 55,
+          "when": [
+            "const",
+            "Bool",
+            true
+          ]
+        }
+      ]
+    },
+    "brace": {
+      "params": {
+        "a": "Agent",
+        "u": "Unit"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "var",
+              "a"
+            ]
+          ],
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ],
+        [
+          "not",
+          [
+            "get",
+            "braced",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ]
+      ],
+      "outcomes": {
+        "braced": {
+          "effects": [
+            {
+              "field": "braced",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                true
+              ]
+            },
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "tick",
+              "at": [],
+              "value": [
+                "get",
+                "next_tick",
+                [
+                  "get",
+                  "tick"
+                ]
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      },
+      "preferences": [
+        {
+          "weight": -15,
+          "when": [
+            "const",
+            "Bool",
+            true
+          ]
+        },
+        {
+          "weight": 48,
+          "when": [
+            "pred",
+            "threatened",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        }
+      ]
+    },
+    "move": {
+      "params": {
+        "a": "Agent",
+        "u": "Unit",
+        "to": "Zone"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              "army",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "var",
+              "a"
+            ]
+          ],
+          [
+            "pred",
+            "active",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        ],
+        [
+          "get",
+          "adjacent",
+          [
+            "get",
+            "position",
+            [
+              "var",
+              "u"
+            ]
+          ],
+          [
+            "var",
+            "to"
+          ]
+        ],
+        [
+          "not",
+          [
+            "pred",
+            "occupied",
+            [
+              "var",
+              "to"
+            ]
+          ]
+        ]
+      ],
+      "outcomes": {
+        "moved": {
+          "effects": [
+            {
+              "field": "position",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "var",
+                "to"
+              ]
+            },
+            {
+              "field": "braced",
+              "at": [
+                [
+                  "var",
+                  "u"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                false
+              ]
+            },
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "tick",
+              "at": [],
+              "value": [
+                "get",
+                "next_tick",
+                [
+                  "get",
+                  "tick"
+                ]
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      },
+      "preferences": [
+        {
+          "weight": 8,
+          "when": [
+            "const",
+            "Bool",
+            true
+          ]
+        },
+        {
+          "weight": 20,
+          "when": [
+            "get",
+            "advance",
+            [
+              "var",
+              "a"
+            ],
+            [
+              "get",
+              "position",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "var",
+              "to"
+            ]
+          ]
+        },
+        {
+          "weight": 8,
+          "when": [
+            "get",
+            "favored",
+            [
+              "get",
+              "kind",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "get",
+              "ground",
+              [
+                "var",
+                "to"
+              ]
+            ]
+          ]
+        },
+        {
+          "weight": 65,
+          "when": [
+            "eq",
+            [
+              "var",
+              "to"
+            ],
+            [
+              "get",
+              "camp",
+              [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "weight": -10,
+          "when": [
+            "eq",
+            [
+              "get",
+              "cohesion",
+              [
+                "var",
+                "u"
+              ]
+            ],
+            [
+              "const",
+              "Cohesion",
+              "shaken"
+            ]
+          ]
+        },
+        {
+          "weight": -8,
+          "when": [
+            "get",
+            "braced",
+            [
+              "var",
+              "u"
+            ]
+          ]
+        }
+      ]
+    },
+    "hold": {
+      "params": {
+        "a": "Agent"
+      },
+      "by": "a",
+      "requires": [
+        "const",
+        "Bool",
+        true
+      ],
+      "outcomes": {
+        "held": {
+          "effects": [
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "opponent",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "tick",
+              "at": [],
+              "value": [
+                "get",
+                "next_tick",
+                [
+                  "get",
+                  "tick"
+                ]
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      },
+      "preferences": [
+        {
+          "weight": -200,
+          "when": [
+            "const",
+            "Bool",
+            true
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -325,3 +325,7 @@ test gates have passed.
 
 See [the Ashford example](examples/categorical/ashford/README.md), a data-only adventure with
 persistent promises, conditional quests and two checked runthroughs.
+
+### Cynoscephalae: ancient battle
+
+See [the categorical battle example](examples/categorical/cynoscephalae/README.md): terrain, formation cohesion, support, reserves and a declarative opponent with a checked runthrough.

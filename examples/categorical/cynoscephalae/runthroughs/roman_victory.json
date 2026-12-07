@@ -1,0 +1,153 @@
+{
+  "seed": 7,
+  "finished": true,
+  "steps": [
+    {
+      "actor": "rome",
+      "decision": "move",
+      "arguments": {
+        "a": "rome",
+        "u": "hastati",
+        "to": "west_ridge"
+      },
+      "outcome": "moved",
+      "present": [
+        "tick(\"1\")",
+        "turn(\"macedon\")",
+        "position(\"hastati\",\"west_ridge\")"
+      ]
+    },
+    {
+      "actor": "macedon",
+      "auto": true,
+      "outcome": "moved",
+      "present": [
+        "tick(\"2\")",
+        "turn(\"rome\")",
+        "position(\"right_phalanx\",\"saddle\")"
+      ]
+    },
+    {
+      "actor": "rome",
+      "decision": "assault",
+      "arguments": {
+        "a": "rome",
+        "u": "hastati",
+        "target": "right_phalanx"
+      },
+      "outcome": "mutual_loss",
+      "present": [
+        "tick(\"3\")",
+        "turn(\"macedon\")",
+        "cohesion(\"hastati\",\"shaken\")",
+        "cohesion(\"right_phalanx\",\"shaken\")"
+      ]
+    },
+    {
+      "actor": "macedon",
+      "auto": true,
+      "outcome": "moved",
+      "present": [
+        "tick(\"4\")",
+        "turn(\"rome\")",
+        "position(\"peltasts\",\"east_ravine\")"
+      ]
+    },
+    {
+      "actor": "rome",
+      "decision": "assault",
+      "arguments": {
+        "a": "rome",
+        "u": "principes",
+        "target": "right_phalanx"
+      },
+      "outcome": "press",
+      "present": [
+        "tick(\"5\")",
+        "turn(\"macedon\")",
+        "cohesion(\"principes\",\"steady\")",
+        "cohesion(\"right_phalanx\",\"routed\")"
+      ]
+    },
+    {
+      "actor": "macedon",
+      "auto": true,
+      "outcome": "moved",
+      "present": [
+        "tick(\"6\")",
+        "turn(\"rome\")",
+        "position(\"macedonian_horse\",\"macedon_centre\")"
+      ]
+    },
+    {
+      "actor": "rome",
+      "decision": "move",
+      "arguments": {
+        "a": "rome",
+        "u": "principes",
+        "to": "saddle"
+      },
+      "outcome": "moved",
+      "present": [
+        "tick(\"7\")",
+        "turn(\"macedon\")",
+        "position(\"principes\",\"saddle\")"
+      ]
+    },
+    {
+      "actor": "macedon",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "tick(\"8\")",
+        "turn(\"rome\")",
+        "cohesion(\"macedonian_horse\",\"shaken\")",
+        "cohesion(\"principes\",\"shaken\")"
+      ]
+    },
+    {
+      "actor": "rome",
+      "decision": "assault",
+      "arguments": {
+        "a": "rome",
+        "u": "velites",
+        "target": "peltasts"
+      },
+      "outcome": "press",
+      "present": [
+        "tick(\"9\")",
+        "turn(\"macedon\")",
+        "cohesion(\"velites\",\"steady\")",
+        "cohesion(\"peltasts\",\"shaken\")"
+      ]
+    },
+    {
+      "actor": "macedon",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "tick(\"10\")",
+        "turn(\"rome\")",
+        "cohesion(\"macedonian_horse\",\"routed\")",
+        "cohesion(\"principes\",\"routed\")"
+      ]
+    },
+    {
+      "actor": "rome",
+      "decision": "assault",
+      "arguments": {
+        "a": "rome",
+        "u": "velites",
+        "target": "peltasts"
+      },
+      "outcome": "press",
+      "present": [
+        "tick(\"11\")",
+        "turn(\"macedon\")",
+        "cohesion(\"velites\",\"steady\")",
+        "cohesion(\"peltasts\",\"routed\")",
+        "victory(\"rome\")"
+      ]
+    }
+  ]
+}
