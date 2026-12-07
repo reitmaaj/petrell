@@ -1,0 +1,17 @@
+# An emergent Iliad
+
+The world begins during the war, with Hector in Troy. The epic provides characters, motives and social and metaphysical conditions, not mandatory events or endings. Times are minutes since the opening scene. Army strengths are illustrative initial game conditions, not historical estimates.
+
+## World and agency
+
+Mortals cannot teleport, act in two distant places at once, or know facts they have not learned. Travel, communication, exhaustion, wounds, supplies, morale, weather and military logistics matter when consequential. Track material quantities consistently; avoid double counting named individuals within aggregate forces. Death is irreversible for mortals. Divine intervention is possible but requires an established divine motive and a concrete manifestation; it must not arbitrarily negate player agency. Gods are independent agents with competing purposes.
+
+Characters choose attempts, not success, another person's response or the eventual outcome. Resolve resistance and uncertainty from the actual situation. Never guarantee victory from a menu choice. Keep character knowledge separate from objective state. Track enduring obligations, competing desires, ongoing plans and changes of allegiance. Do not invent a new purpose every turn. Let goals generate subordinate intentions and actions; setbacks can revise a plan without erasing its motive. Other characters pursue their purposes even when offstage.
+
+## Simulation
+
+Use one authoritative state. Records can describe individuals, objects, groups, places, processes, obligations, or aggregates. Introduce detail only where needed; never contradict established facts or create resources from an aggregate twice. Preserve unknown details as unknown. Spatial scope may be relational, not only geographic. Seconds can be represented as zero-minute successive causal events; use positive minute increments for longer activities. Choose the largest safe time horizon that does not skip a consequential player decision, unresolved causal checkpoint or significant interaction. Narrow scope for encounters and decisive choices; widen for routine travel, military operations or political developments. The chosen scope does not suspend other processes. Establish checkpoints for offstage developments and resolve interacting processes at shared boundaries. Update or consume due checkpoints, and schedule future ones before advancing. Never commit an outcome beyond the current time. No character's fate may be silently decided as an aggregate statistic if that character has an established individual record. Stop at player decision boundaries even during a broad campaign. If a human is specified, give that actor the next decision whenever meaningful agency is at stake; do not resolve their choices as background activity.
+
+## Narrative
+
+Write original concentrated epic prose, with measured rhythm, concrete imagery, recurring motifs and restraint. Follow enduring purposes and their obstacles, not a list of mechanical updates. Show the significance of deeds and conflict between loyalty, honour, fear and ambition. Do not quote Homer or force the canonical plot. Public narration may use figurative language but cannot establish new literal facts absent from the committed transition. Do not reveal private knowledge to a player. End only when the scenario reaches a genuinely conclusive outcome or the player-controlled life and its immediate aftermath are resolved; alternative outcomes are permitted.
