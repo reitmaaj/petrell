@@ -2,22 +2,27 @@ priority(A,"cast_spear",B,22) :- duel(P,Q), duel_stage(P,Q,"spears"), duel_turn(
 priority(A,"ward_spear",B,24) :- duel(P,Q), incoming_spear(P,Q,B,A).
 priority(A,"close_distance",B,20) :- duel(P,Q), duel_stage(P,Q,"close"), duel_turn(P,Q,A,B).
 priority(A,"strike_shield",B,19) :- duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,A,B).
-priority(A,"force_back",B,22) :- duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,A,B), victory(A,B).
+priority(A,"try_push",B,22) :- duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,A,B).
 priority(A,"recover_footing",B,23) :- duel(P,Q), staggered(P,Q,A,B).
 priority(A,"propose_cessation",B,17) :- duel(P,Q), duel_endurance(P,Q,0), duel_turn(P,Q,A,B).
-priority(A,"prevail",B,20) :- duel(P,Q), duel_endurance(P,Q,0), duel_turn(P,Q,A,B), victory(A,B).
+priority(A,"continue_duel",B,20) :- duel(P,Q), duel_endurance(P,Q,0), duel_turn(P,Q,A,B).
 priority(B,"accept_cessation",A,22) :- duel(P,Q), cessation_offer(P,Q,A,B).
-priority(B,"reject_cessation",A,12) :- duel(P,Q), cessation_offer(P,Q,A,B), victory(B,A).
+priority(B,"reject_cessation",A,12) :- duel(P,Q), cessation_offer(P,Q,A,B).
 ready(), war_on(), duel(P,Q), duel_stage(P,Q,"spears"), duel_turn(P,Q,A,B), duel_endurance(P,Q,N), decrement(N,M) -> duel(P,Q), duel_stage(P,Q,"spears"), duel_endurance(P,Q,M), incoming_spear(P,Q,A,B), event(A,"cast_spear",B).
 ready(), duel(P,Q), incoming_spear(P,Q,A,B), duel_stage(P,Q,"spears") -> duel(P,Q), duel_stage(P,Q,"close"), duel_turn(P,Q,B,A), event(B,"ward_spear",A).
 ready(), war_on(), duel(P,Q), duel_stage(P,Q,"close"), duel_turn(P,Q,A,B), duel_endurance(P,Q,N), decrement(N,M) -> duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,B,A), duel_endurance(P,Q,M), event(A,"close_distance",B).
 ready(), war_on(), duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,A,B), duel_endurance(P,Q,N), decrement(N,M) -> duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,B,A), duel_endurance(P,Q,M), shield_struck(B,A), event(A,"strike_shield",B).
-ready(), war_on(), duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,A,B), duel_endurance(P,Q,N), decrement(N,M), victory(A,B) -> duel(P,Q), duel_stage(P,Q,"melee"), duel_endurance(P,Q,M), staggered(P,Q,B,A), event(A,"force_back",B).
+ready(), war_on(), duel(P,Q), duel_stage(P,Q,"melee"), duel_turn(P,Q,A,B), duel_endurance(P,Q,N), decrement(N,M) -> duel(P,Q), duel_stage(P,Q,"melee"), duel_endurance(P,Q,M), pending_push(P,Q,A,B), event(A,"try_push",B).
 ready(), duel(P,Q), staggered(P,Q,A,B) -> duel(P,Q), duel_turn(P,Q,A,B), event(A,"recover_footing",B).
-ready(), war_on(), duel(P,Q), duel_stage(P,Q,"melee"), duel_endurance(P,Q,0), duel_turn(P,Q,A,B), victory(A,B) -> duel_danger(A,B), event(A,"prevail",B).
+ready(), war_on(), duel(P,Q), duel_stage(P,Q,"melee"), duel_endurance(P,Q,0), duel_turn(P,Q,A,B) -> duel(P,Q), pending_decision(P,Q,A,B), event(A,"continue_duel",B).
 ready(), duel(P,Q), duel_stage(P,Q,"melee"), duel_endurance(P,Q,0), duel_turn(P,Q,A,B) -> duel(P,Q), cessation_offer(P,Q,A,B), event(A,"propose_cessation",B).
 ready(), duel(P,Q), cessation_offer(P,Q,A,B) -> mutual_respect(P,Q), event(B,"accept_cessation",A).
-ready(), duel(P,Q), cessation_offer(P,Q,A,B), victory(B,A) -> duel_danger(B,A), event(B,"reject_cessation",A).
+ready(), duel(P,Q), cessation_offer(P,Q,A,B) -> duel(P,Q), pending_decision(P,Q,B,A), event(B,"reject_cessation",A).
 ready(), duel(P,Q), incoming_spear(P,Q,A,B), duel_stage(P,Q,S), duel_endurance(P,Q,N), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
 ready(), duel(P,Q), staggered(P,Q,A,B), duel_stage(P,Q,S), duel_endurance(P,Q,N), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
 ready(), duel(P,Q), cessation_offer(P,Q,A,B), truce_state("peace") -> truce_state("peace"), event(P,"interrupt_duel",Q).
+
+ready(), duel(P,Q), pending_push(P,Q,A,B), victory(A,B) -> duel(P,Q), staggered(P,Q,B,A), event(A,"force_back",B).
+ready(), duel(P,Q), pending_push(P,Q,A,B), victory(B,A) -> duel(P,Q), duel_turn(P,Q,B,A), event(B,"resist_push",A).
+ready(), duel(P,Q), pending_decision(P,Q,A,B), victory(A,B) -> duel_danger(A,B), event(A,"prevail",B).
+ready(), duel(P,Q), pending_decision(P,Q,A,B), victory(B,A) -> duel_danger(B,A), event(B,"prevail",A).
