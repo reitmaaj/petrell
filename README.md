@@ -333,3 +333,7 @@ See [the categorical battle example](examples/categorical/cynoscephalae/README.m
 ### Crossroads, 1944: persistent command
 
 See [the WWII-era command scenario](examples/categorical/ww2_crossroads/README.md): standing orders, independently acting formations, mission lifecycle, terrain and a checked campaign runthrough.
+
+### Catalaunian Plains, 451
+
+See [the balanced hex-map battle](examples/categorical/catalaunian_plains/README.md): 63 hexes, matched coalitions, weighted movement, persistent orders and fog of war.
