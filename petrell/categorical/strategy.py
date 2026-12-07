@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from cat89 import BudgetExhausted
 
 from .game import Snapshot, InvalidTransition
-from .query import EvaluationLimit, Evaluator
+from .query import EvaluationLimit
 from .verify import budgets
 
 

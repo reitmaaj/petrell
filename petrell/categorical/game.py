@@ -7,7 +7,7 @@ from weakref import WeakKeyDictionary, WeakSet
 
 from cat89 import FinSet, FreeCategory
 
-from .query import Evaluator, index_of
+from .query import Evaluator, InferencePlan, index_of
 from .schema import Specification, compile_specification
 
 
@@ -74,6 +74,7 @@ class Game:
             raise TypeError("expected compiled specification")
         self.spec = spec
         self.category = FinSet()
+        self._plan = InferencePlan(spec, self.category)
         # The free category of executions. Paths remain distinct even when
         # their endpoints agree. It is generated on demand, not enumerated.
         self.paths = FreeCategory()
@@ -83,8 +84,10 @@ class Game:
         self._cached_state = None
         self._cached_evaluator = None
         self._fields = {f.name: (i, f) for i, f in enumerate(spec.fields)}
-        self._initial = self._snapshot(
-            self._refresh(tuple(f.initial for f in spec.fields)), 0)
+        initial = self._refresh(tuple(f.initial for f in spec.fields),
+                                evaluated=True)
+        self._initial = self._snapshot(initial.values, 0)
+        self._cached_state, self._cached_evaluator = self._initial, initial
 
     @classmethod
     def compile(cls, raw, *, max_cells=100000):
@@ -102,11 +105,19 @@ class Game:
         if not isinstance(state, Snapshot) or state not in self._states:
             raise ValueError("foreign or forged snapshot")
 
+    def _new_evaluator(self, values, previous=None):
+        if previous is not None and (values is previous.values or
+                                     values == previous.values):
+            return previous
+        return Evaluator(self.spec, self.category, values, plan=self._plan,
+                         previous=previous)
+
     def _evaluator(self, state):
-        # Snapshots are immutable. Reuse one closure across menu generation,
-        # preference ranking, observation and execution; do not cache history.
+        # Reuse immutable tables even when switching to another branch.
+        # The cache holds exactly one complete world, not the history.
         if self._cached_state is not state:
-            self._cached_evaluator = Evaluator(self.spec, self.category, state.values)
+            self._cached_evaluator = self._new_evaluator(
+                state.values, self._cached_evaluator)
             self._cached_state = state
         return self._cached_evaluator
 
@@ -179,9 +190,18 @@ class Game:
         if not any(rule.preferences for _, rule, _ in choices):
             return rng.choice(menu)
         evaluator = self._evaluator(state)
-        scores = [sum(weight for condition, weight in rule.preferences
-                      if evaluator.scalar(condition, row, rule.by))
-                  for _, rule, row in choices]
+        scores = [0] * len(choices)
+        groups = {}
+        for i, (ri, rule, row) in enumerate(choices):
+            groups.setdefault(ri, []).append((i, row))
+        for ri, group in groups.items():
+            rule = self.spec.rules[ri]
+            rows = tuple(row for _, row in group)
+            for condition, weight in rule.preferences:
+                for (i, _), flag in zip(group, evaluator.eval(
+                        condition, rows, rule.by).values()):
+                    if flag:
+                        scores[i] += weight
         return menu[max(range(len(menu)), key=scores.__getitem__)]
 
     def _choice(self, state, command):
@@ -198,15 +218,15 @@ class Game:
         return tuple((i, outcome) for i, outcome in enumerate(rule.outcomes)
                      if evaluator.scalar(outcome.when, row))
 
-    def _refresh(self, values):
+    def _refresh(self, values, previous=None, *, evaluated=False):
         """Atomic derived memory update from the provisional world.
 
         Every refresh reads the same provisional state, including old memory.
         A false condition retains the old cell. No update is visible early.
         """
         if not self.spec.refresh:
-            return values
-        evaluator = Evaluator(self.spec, self.category, values)
+            return self._new_evaluator(values, previous) if evaluated else values
+        evaluator = self._new_evaluator(values, previous)
         tables = list(values)
         for update in self.spec.refresh:
             fi, _ = self._fields[update.field]
@@ -215,7 +235,8 @@ class Game:
             fresh = evaluator.eval(update.value, rows).values()
             tables[fi] = tuple(new if flag else old for flag, new, old
                                in zip(enabled, fresh, values[fi]))
-        return tuple(tables)
+        values = tuple(tables)
+        return self._new_evaluator(values, evaluator) if evaluated else values
 
     def _audience(self, evaluator, outcome, row):
         if outcome.audience is None:
@@ -224,7 +245,7 @@ class Game:
         visible = evaluator.eval(outcome.audience, rows).values()
         return tuple(a for a, yes in zip(self.players, visible) if yes)
 
-    def _apply(self, state, evaluator, outcome, row):
+    def _apply(self, state, evaluator, outcome, row, *, evaluated=False):
         # Every index and new value reads the same pre-state. A duplicate
         # write is rejected rather than relying on effect-list order.
         updates = {}
@@ -244,13 +265,15 @@ class Game:
             changed[fi][cell] = value
         for fi, table in changed.items():
             tables[fi] = tuple(table)
-        return self._refresh(tuple(tables))
+        return self._refresh(tuple(tables), evaluator, evaluated=evaluated)
 
     def _record(self, state, values, ri, row, oi, command, outcome, revealed,
-                audience=()):
+                audience=(), *, evaluated=None):
         after = self._snapshot(values, state.revision + 1)
         arrow = self.paths.edge(state.values, values,
                                 key=(ri, tuple(row.items()), oi))
+        if evaluated is not None:
+            self._cached_state, self._cached_evaluator = after, evaluated
         return after, Event(command, outcome, revealed, state, after, arrow, audience)
 
     def _execute(self, state, command, ri, rule, row, rng, *, deny):
@@ -265,7 +288,7 @@ class Game:
             if not deny:
                 raise InvalidTransition("decision no longer admissible")
             return self._record(state, state.values, ri, row, -1,
-                                command, "denied", True)
+                                command, "denied", True, evaluated=evaluator)
         outcomes = self._outcomes(evaluator, rule, row)
         if not outcomes:
             raise InvalidTransition("admitted decision has no enabled outcome")
@@ -275,13 +298,14 @@ class Game:
             if pick < outcome.weight:
                 break
             pick -= outcome.weight
-        values = self._apply(state, evaluator, outcome, row)
-        invalid = self._violations(Evaluator(self.spec, self.category, values))
+        successor = self._apply(state, evaluator, outcome, row, evaluated=True)
+        invalid = self._violations(successor)
         if invalid:
             raise InvalidTransition("outcome violates invariant: " + invalid[0])
-        return self._record(state, values, ri, row, oi,
+        return self._record(state, successor.values, ri, row, oi,
                             command, outcome.name, outcome.reveal,
-                            self._audience(evaluator, outcome, row))
+                            self._audience(evaluator, outcome, row),
+                            evaluated=successor)
 
     def execute(self, state, command, *, rng=None):
         ri, rule, row = self._choice(state, command)
@@ -324,11 +348,11 @@ class Game:
             if not outcomes:
                 raise InvalidTransition("admitted decision has no enabled outcome")
             for oi, outcome in outcomes:
-                values = self._apply(state, e, outcome, row)
-                invalid = self._violations(Evaluator(self.spec, self.category, values))
+                successor = self._apply(state, e, outcome, row, evaluated=True)
+                invalid = self._violations(successor)
                 if invalid:
                     raise InvalidTransition("generator violates invariant: " + invalid[0])
-                yield self._record(state, values, ri, row, oi,
+                yield self._record(state, successor.values, ri, row, oi,
                                    self._command(rule, row), outcome.name,
                                    outcome.reveal, self._audience(e, outcome, row))[1]
 

@@ -7,7 +7,7 @@ from types import MappingProxyType
 from cat89 import BudgetExhausted
 
 from .game import InvalidTransition, Snapshot
-from .query import EvaluationLimit, Evaluator
+from .query import EvaluationLimit
 
 
 @dataclass(frozen=True)
@@ -113,12 +113,13 @@ def verify(game, *, max_states, max_transitions):
                         break
                     transitions += 1
                     try:
-                        after = game._apply(state, e, outcome, row)
+                        successor = game._apply(state, e, outcome, row, evaluated=True)
+                        after = successor.values
                     except InvalidTransition:
                         fail("unambiguous_effects", "duplicate effect cell",
                              witness(state, rule, row, outcome.name))
                         continue
-                    invalid = game._violations(Evaluator(game.spec, game.category, after))
+                    invalid = game._violations(successor)
                     if invalid:
                         fail("invariant_preservation", "outcome violates " + invalid[0],
                              witness(state, rule, row, outcome.name, after))
