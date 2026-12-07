@@ -16,12 +16,14 @@ START = {
 }
 CONTINUE = frozenset(("recall","acknowledge","pass","notice_fear","remove",
     "embrace","end_exchange","plead","accept_duel","prevail",
+    "accuse","justify","cast_spear","ward_spear","close_distance","strike_shield",
+    "force_back","recover_footing","propose_cessation","reject_cessation",
     "press_assault","press_counterattack","suffer_losses","damage_wall"))
 END = {
     "refuse": ("P","Q"), "reject": ("P","Q"), "accept": ("P","Q"),
     "resume_duty": ("P","Q"), "heed_family": ("P","Q"),
     "release_body": ("P","Q"), "refuse_ransom": ("P","Q"),
-    "decline_duel": ("P","Q"), "win_duel": ("P","Q"),
+    "accept_cessation": ("P","Q"), "decline_duel": ("P","Q"), "win_duel": ("P","Q"),
     "rescue": ("P","Q"), "delegate": ("P","Q"),
     "breach": ("P",), "counterattack": ("P",),
     "end_operation": ("P",), "suspend_operation": ("P",),
