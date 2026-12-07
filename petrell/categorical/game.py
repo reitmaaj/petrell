@@ -73,6 +73,8 @@ class Game:
         self.players = self.spec.types["Agent"]
         self._states = WeakSet()
         self._issued = WeakKeyDictionary()
+        self._cached_state = None
+        self._cached_evaluator = None
         self._fields = {f.name: (i, f) for i, f in enumerate(spec.fields)}
         self._initial = self._snapshot(tuple(f.initial for f in spec.fields), 0)
 
@@ -93,7 +95,12 @@ class Game:
             raise ValueError("foreign or forged snapshot")
 
     def _evaluator(self, state):
-        return Evaluator(self.spec, self.category, state.values)
+        # Snapshots are immutable. Reuse one closure across menu generation,
+        # preference ranking, observation and execution; do not cache history.
+        if self._cached_state is not state:
+            self._cached_evaluator = Evaluator(self.spec, self.category, state.values)
+            self._cached_state = state
+        return self._cached_evaluator
 
     def _terminal(self, evaluator):
         return bool(evaluator.scalar(self.spec.terminal))
@@ -109,6 +116,14 @@ class Game:
     def _controller(self, evaluator):
         return (None if self.spec.controller is None else
                 evaluator.scalar(self.spec.controller))
+
+    def current_controller(self, state):
+        """Return the scheduled agent, or None for an uncontrolled game."""
+        self._require_state(state)
+        if self.spec.controller is None:
+            return None
+        actor = self._controller(self._evaluator(state))
+        return self.spec.decode("Agent", actor)
 
     def _instances(self, evaluator, actor=None):
         if self._terminal(evaluator):

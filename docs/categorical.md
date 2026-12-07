@@ -188,3 +188,8 @@ The generic CLI flag --coalesce (one human and explicit controller required)
 accumulates visible execution records between human menus. It changes only
 presentation cadence, not scheduling or the --rounds primitive-step budget.
 The replay engine can still examine every primitive step.
+
+The runtime caches only the most recently evaluated immutable snapshot,
+so its native predicate closure can serve admission, selection, observation
+and execution without recalculation. Controlled games enumerate only the
+scheduled agent's menu in the CLI.

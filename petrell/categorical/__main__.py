@@ -40,7 +40,10 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
     viewers = tuple(a for a in game.players if a in humans) if humans else game.players
 
     def menus_at(snapshot):
-        return {agent: game.decisions(snapshot, agent) for agent in game.players}
+        controller = game.current_controller(snapshot)
+        return {agent: game.decisions(snapshot, agent)
+                if controller is None or controller == agent else ()
+                for agent in game.players}
 
     def show(agent, menu=(), events=()):
         observation = game.observe(state, agent)

@@ -43,3 +43,47 @@ class CrossroadsTests(unittest.TestCase):
                 self.assertNotIn(event.command.name,
                                  ("advance_to", "defend_here", "withdraw_to_rear",
                                   "cancel_order"))
+
+    def test_persistence_cancel_failure_and_rout(self):
+        raw = load("game.json")
+        script = load("runthroughs/standing_orders.json")
+        game = Game.compile(raw)
+        prefix = {"seed": script["seed"], "finished": False,
+                  "steps": script["steps"][:30]}
+        result = replay(game, prefix)
+        reserve = [e for e in result.events if e.command.actor == "a_reserve"]
+        self.assertEqual([e.outcome for e in reserve],
+                         ["progressed", "progressed", "arrived"])
+        for event in reserve[:2]:
+            facts = game.observe(event.after, "allied").facts
+            self.assertIn('mission("a_reserve","active")', facts)
+            self.assertIn('destination("a_reserve","hill")', facts)
+        self.assertIn('mission("a_reserve","completed")',
+                      game.observe(reserve[-1].after, "allied").facts)
+        failed = next(e for e in result.events if e.outcome == "mission_failed")
+        self.assertIn('mission("g_reserve","failed")',
+                      game.observe(failed.after, "allied").facts)
+        self.assertIn('cohesion("g_rifles","routed")',
+                      game.observe(result.state, "allied").facts)
+        self.assertIn('mission("g_rifles","failed")',
+                      game.observe(result.state, "allied").facts)
+
+        # Branch at the second command phase and cancel the still-active
+        # reserve order. Its next autonomous activation must not move it.
+        state = result.events[9].after
+        rng = Random(7)
+        cancel = next(d for d in game.decisions(state, "allied")
+                      if d.name == "cancel_order" and
+                      dict(d.arguments)["u"] == "a_reserve")
+        state, event = game.execute(state, cancel, rng=rng)
+        self.assertEqual(event.outcome, "cancelled")
+        while game.current_controller(state) != "a_reserve":
+            actor = game.current_controller(state)
+            choice = game.autonomous_choice(state, game.decisions(state, actor), rng=rng)
+            state, _ = game.execute(state, choice, rng=rng)
+        choice = game.autonomous_choice(state, game.decisions(state, "a_reserve"), rng=rng)
+        self.assertEqual(choice.name, "idle_unit")
+        state, _ = game.execute(state, choice, rng=rng)
+        facts = game.observe(state, "allied").facts
+        self.assertIn('mission("a_reserve","cancelled")', facts)
+        self.assertIn('position("a_reserve","allied_rear")', facts)
