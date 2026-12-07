@@ -27,7 +27,7 @@ def fixture():
             equal(get("left_kind", x), get("right_kind", y))]
     body = ["and", *keys, get("enabled", y), get("eligible", x),
             ["not", get("blocked", x, y)]]
-    return compile_specification({
+    raw = {
         "types": {"Agent": ["a", "b"], "Left": ["a", "b", "c"],
                   "Right": ["a", "b", "c", "d"], "Key": ["p", "q"], "Empty": []},
         "fields": {
@@ -70,7 +70,10 @@ def fixture():
                          ["not", get("blocked", x, y)]]],
                      "outcomes": {"ok": {"effects": []}}},
         },
-    })
+    }
+    for field in raw["fields"].values():
+        field["visibility"] = "public"
+    return compile_specification(raw)
 
 
 class PhysicalPlanTests(unittest.TestCase):
