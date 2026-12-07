@@ -1,0 +1,129 @@
+"""Build the native library separately from the generated CFFI C code."""
+import atexit
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import tempfile
+
+from cffi import FFI
+
+REVISION = "eea567f4dc9b0cb9555adcc72d4e08654e966a6c"
+root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
+
+
+def native_archive():
+    if not (root / "include/cat89.h").is_file():
+        raise RuntimeError("Set CAT89_SOURCE to the pinned libcat89 checkout")
+    revision = subprocess.check_output(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    changes = subprocess.check_output(
+        ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"],
+        text=True)
+    if revision != REVISION or changes:
+        raise RuntimeError("libcat89 must match clean pinned revision " + REVISION)
+    build = Path(tempfile.mkdtemp(prefix="cat89-"))
+    atexit.register(shutil.rmtree, build, ignore_errors=True)
+    cc = shlex.split(os.environ.get("CC", "cc"))
+    ar = shlex.split(os.environ.get("AR", "ar"))
+    objects = []
+    for source in sorted((root / "src").glob("*.c")):
+        target = build / (source.stem + ".o")
+        subprocess.run(cc + ["-std=c89", "-pedantic-errors", "-Wall", "-Wextra",
+                             "-Werror", "-fPIC", "-I" + str(root / "include"),
+                             "-I" + str(root / "src"), "-c", str(source),
+                             "-o", str(target)], check=True)
+        objects.append(str(target))
+    archive = build / "libcat89.a"
+    subprocess.run(ar + ["rcs", str(archive)] + objects, check=True)
+    return archive
+
+
+ffibuilder = FFI()
+ffibuilder.cdef("""
+typedef enum cat89_status {
+    CAT89_OK = 0, CAT89_NOT_FOUND = 1, CAT89_INVALID = -1,
+    CAT89_DOMAIN = -2, CAT89_NOT_SUPPORTED = -3, CAT89_NOMEM = -4,
+    CAT89_CALLBACK = -5
+} cat89_status;
+typedef struct cat89_allocator cat89_allocator;
+typedef struct cat89_category cat89_category;
+typedef struct cat89_obj cat89_obj;
+typedef struct cat89_mor cat89_mor;
+typedef struct cat89_eq cat89_eq;
+typedef struct cat89_pullback cat89_pullback;
+typedef struct cat89_limit cat89_limit;
+typedef struct cat89_cone cat89_cone;
+typedef struct cat89_monoidal cat89_monoidal;
+typedef struct cat89_symmetric cat89_symmetric;
+typedef struct cat89_predicate_doctrine cat89_predicate_doctrine;
+
+const char *cat89_status_name(cat89_status);
+void cat89_category_release(cat89_category *);
+void cat89_eq_release(cat89_eq *);
+cat89_status cat89_mor_retain(const cat89_category *, cat89_mor *);
+void cat89_mor_release(const cat89_category *, cat89_mor *);
+cat89_status cat89_dom(const cat89_category *, const cat89_mor *, const cat89_obj **);
+cat89_status cat89_cod(const cat89_category *, const cat89_mor *, const cat89_obj **);
+cat89_status cat89_identity(const cat89_category *, const cat89_obj *, cat89_mor **);
+cat89_status cat89_compose(const cat89_category *, const cat89_mor *, const cat89_mor *, cat89_mor **);
+int cat89_obj_same(const cat89_category *, const cat89_obj *, const cat89_obj *);
+cat89_status cat89_mor_equal(const cat89_eq *, const cat89_mor *, const cat89_mor *, int *);
+cat89_status cat89_finset_category_new(const cat89_allocator *, cat89_category **, cat89_eq **);
+cat89_status cat89_finset_obj(cat89_category *, size_t, const cat89_obj **);
+cat89_status cat89_finset_mor(cat89_category *, const cat89_obj *, const cat89_obj *, const size_t *, size_t, cat89_mor **);
+cat89_status cat89_finset_cardinality(const cat89_category *, const cat89_obj *, size_t *);
+cat89_status cat89_finset_apply(const cat89_category *, const cat89_mor *, size_t, size_t *);
+
+typedef struct cat89_free_graph_ops {
+    int (*vertex_same)(void *, const void *, const void *);
+    const void *(*edge_source)(void *, const void *);
+    const void *(*edge_target)(void *, const void *);
+} cat89_free_graph_ops;
+cat89_status cat89_free_category_new(const cat89_free_graph_ops *, void *, const cat89_allocator *, cat89_category **);
+cat89_status cat89_free_obj(cat89_category *, const void *, const cat89_obj **);
+cat89_status cat89_free_edge(cat89_category *, const void *, cat89_mor **);
+
+cat89_status cat89_finset_pullback_new(cat89_category *, const cat89_allocator *, cat89_pullback **);
+void cat89_pullback_release(cat89_pullback *);
+cat89_status cat89_pullback_make(const cat89_pullback *, cat89_mor *, cat89_mor *, cat89_limit **, const cat89_obj **, const cat89_obj **, const cat89_obj **);
+void cat89_limit_release(cat89_limit *);
+cat89_cone *cat89_limit_cone(const cat89_limit *);
+const cat89_obj *cat89_cone_apex(const cat89_cone *);
+cat89_status cat89_cone_leg(const cat89_cone *, const cat89_obj *, cat89_mor **);
+
+cat89_status cat89_finset_predicate_new(cat89_category *, const cat89_allocator *, cat89_predicate_doctrine **);
+void cat89_predicate_release(cat89_predicate_doctrine *);
+const cat89_obj *cat89_predicate_truth(const cat89_predicate_doctrine *);
+cat89_status cat89_predicate_top(const cat89_predicate_doctrine *, const cat89_obj *, cat89_mor **);
+cat89_status cat89_predicate_bottom(const cat89_predicate_doctrine *, const cat89_obj *, cat89_mor **);
+cat89_status cat89_predicate_not(const cat89_predicate_doctrine *, cat89_mor *, cat89_mor **);
+cat89_status cat89_predicate_meet(const cat89_predicate_doctrine *, cat89_mor *, cat89_mor *, cat89_mor **);
+cat89_status cat89_predicate_join(const cat89_predicate_doctrine *, cat89_mor *, cat89_mor *, cat89_mor **);
+cat89_status cat89_predicate_leq(const cat89_predicate_doctrine *, const cat89_eq *, cat89_mor *, cat89_mor *, int *);
+cat89_status cat89_predicate_reindex(const cat89_predicate_doctrine *, cat89_mor *, cat89_mor *, cat89_mor **);
+cat89_status cat89_predicate_exists(const cat89_predicate_doctrine *, cat89_mor *, cat89_mor *, cat89_mor **);
+cat89_status cat89_predicate_forall(const cat89_predicate_doctrine *, cat89_mor *, cat89_mor *, cat89_mor **);
+
+cat89_status cat89_finset_cartesian_new(cat89_category *, const cat89_allocator *, cat89_symmetric **);
+void cat89_symmetric_release(cat89_symmetric *);
+cat89_monoidal *cat89_symmetric_monoidal(const cat89_symmetric *);
+cat89_status cat89_monoidal_tensor_obj(const cat89_monoidal *, const cat89_obj *, const cat89_obj *, const cat89_obj **);
+cat89_status cat89_monoidal_tensor_mor(const cat89_monoidal *, cat89_mor *, cat89_mor *, cat89_mor **);
+cat89_status cat89_symmetric_swap(const cat89_symmetric *, const cat89_obj *, const cat89_obj *, cat89_mor **);
+
+cat89_status cat89_span_category_new(cat89_category *, const cat89_allocator *, cat89_category **, cat89_eq **);
+cat89_status cat89_span_mor_new(cat89_category *, const cat89_mor *, const cat89_mor *, cat89_mor **);
+cat89_status cat89_span_multiplicity(const cat89_category *, const cat89_mor *, size_t, size_t, unsigned long *);
+
+typedef cat89_status (*cat89_fixpoint_step)(void *, cat89_mor *, cat89_mor **);
+cat89_status cat89_fixpoint_iterate(cat89_category *, const cat89_eq *, cat89_mor *, cat89_fixpoint_step, void *, size_t, cat89_mor **, size_t *);
+""")
+ffibuilder.set_source("cat89._native", """
+#include <cat89.h>
+#include <cat89/finset.h>
+#include <cat89/free.h>
+#include <cat89/fixpoint.h>
+#include <cat89/span.h>
+""", include_dirs=[str(root / "include")], extra_objects=[str(native_archive())])
