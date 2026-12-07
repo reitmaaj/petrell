@@ -222,3 +222,21 @@ This mechanism protects against unauthorized reads through the supported
 menu and preference evaluator, not arbitrary trusted Python code, malicious
 specifications, or side channels. Full-state strategy and exhaustive
 verification are offline analysis tools, not observation-safe policies.
+
+## Structured hex boards
+
+The optional top-level board declaration replaces hand-enumerated spatial
+tables. Rows contain one terrain character per axial (q,r) cell, with "."
+representing absent cells. The legend specifies ground, positive entry
+cost and elevation for each symbol. Names label selected cells; objectives
+and orderable identify cell IDs hQQ_RR; sensor_radius gives an unweighted
+graph radius per Kind. The compiler constructs Zone, Distance and Height
+types and ordinary public ground, height, higher, adjacent, distance,
+nearer_distance, objective, orderable and sensor_range fields. Reverse
+Dijkstra computes the directed weighted distance to each destination.
+A step toward a destination can test adjacency plus the two distance
+values, avoiding a cubic destination/source/next lookup table.
+Distances ignore current occupancy; order execution still checks occupancy
+and resolves failures. The map is finite, connected and budget-checked.
+--map prints a textual board with current and last-known contact markers
+from the observation only, never from authoritative hidden position fields.

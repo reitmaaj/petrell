@@ -24,7 +24,7 @@ def print_report(report, write=print):
 
 
 def play(game, *, humans, rounds, rng, order="canonical", session=None,
-         read=input, write=print, coalesce=False):
+         read=input, write=print, coalesce=False, board=None):
     state = game.initial_state()
     previous = {}
     presenter = SymbolicPresenter()
@@ -47,6 +47,9 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
 
     def show(agent, menu=(), events=()):
         observation = game.observe(state, agent)
+        if board is not None:
+            from .board import render_board
+            write(render_board(board, observation))
         display(make_frame(observation, menu, previous=previous.get(agent), events=events))
         previous[agent] = observation
 
@@ -109,6 +112,8 @@ def main():
     parser.add_argument("--max-cells", type=int, default=100000)
     parser.add_argument("--human", default="all", help="all, none, or one agent name")
     parser.add_argument("--rounds", type=int, default=30)
+    parser.add_argument("--map", action="store_true",
+                        help="display declared hex board and perspective-local reports")
     parser.add_argument("--coalesce", action="store_true",
                         help="combine autonomous activations until next human menu")
     parser.add_argument("--seed", type=int, default=0)
@@ -124,7 +129,11 @@ def main():
     except ImportError as exc:
         parser.error("install bindings/cat89 against the pinned libcat89 revision: " + str(exc))
     try:
-        game = Game(compile_specification(load(args.spec), max_cells=args.max_cells))
+        raw = load(args.spec)
+        board = raw.get("board") if args.map else None
+        if args.map and board is None:
+            parser.error("--map requires a board declaration")
+        game = Game(compile_specification(raw, max_cells=args.max_cells))
         if args.verify or args.explore or args.winning:
             reports = []
             for flag, action in ((args.verify, game.verify), (args.explore, game.explore)):
@@ -171,7 +180,7 @@ def main():
                           "finished =", game.finished(result.state))
                 else:
                     play(game, humans=humans, rounds=args.rounds, rng=Random(args.seed),
-                         order=args.order, session=session, coalesce=args.coalesce)
+                         order=args.order, session=session, coalesce=args.coalesce, board=board)
             except (EOFError, KeyboardInterrupt):
                 return 0
     except (OSError, ValueError, SpecificationError, InvalidTransition) as exc:

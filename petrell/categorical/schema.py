@@ -412,4 +412,7 @@ def visible(expr, actor, fields, public):
 
 
 def compile_specification(raw, *, max_cells=100000):
+    if type(raw) is dict and "board" in raw:
+        from .board import expand_board
+        raw = expand_board(raw, max_cells)
     return Compiler(raw, max_cells).compile()
