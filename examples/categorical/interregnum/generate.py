@@ -172,7 +172,9 @@ def world_module(c, *, phase=1):
         lambda k, a: successors.get((k, a), schedules[k][0]))
 
     add("stock", ("Agent", "Commodity"), "Quantity",
-        lambda a, g: str((12 + 2 * (settlements.index(homes[a]) % 4)
+        lambda a, g: str((8 if g == "grain" else 3 if g == "iron" else 0)
+                         if phase >= 3 and roles[a] == "formation" else
+                         (12 + 2 * (settlements.index(homes[a]) % 4)
                           if roles[a] == "settlement" else
                           2 if roles[a] == "person" else 0) if g == "grain" else 0),
         mutable=True)
@@ -206,7 +208,7 @@ def world_module(c, *, phase=1):
         lambda h, fed: str(max(0, int(h) - 1) if fed else min(3, int(h) + 1)))
     add("population_loss", ("Population",), "Population", lambda p: str(max(0, int(p) - 1)))
     declarations = {"types": types, "fields": fields}
-    if phase == 2:
+    if phase >= 2:
         # Distances are derived at runtime by the generic native path capability.
         extra = {
             "Money": numbered_values(MMAX),
@@ -224,7 +226,8 @@ def world_module(c, *, phase=1):
         add("trade_good", ("Agent",), "Commodity",
             lambda a: goods.get(a, "grain"), observe=True)
         add("money", ("Agent",), "Money",
-            lambda a: str(48 if roles[a] == "settlement" else 16 if a in merchants else 0),
+            lambda a: str(48 if roles[a] == "settlement" else 16 if a in merchants else
+                          8 if phase >= 3 and roles[a] == "formation" else 0),
             mutable=True)
         add("cargo", ("Agent",), "Quantity", lambda a: "0", mutable=True)
         add("mission", ("Agent",), "Mission", lambda a: "idle", mutable=True)
@@ -246,6 +249,39 @@ def world_module(c, *, phase=1):
         declarations["paths"] = {"route_distance": {
             "source": "source", "target": "target", "enabled": "road_open",
             "seed": "settlement_region", "distance": "RouteDistance"}}
+    if phase >= 3:
+        extra = {
+            "Formation": formations,
+            "Strength": numbered_values(PMAX),
+            "Cohesion": numbered_values(3),
+            "Fortification": numbered_values(2),
+            "MilitaryOrder": ["garrison", "assault", "withdraw"],
+        }
+        types.update(extra)
+        domains.update(extra)
+        add("formation_agent", ("Formation",), "Agent", lambda f: f, observe=True)
+        add("strength", ("Agent",), "Strength",
+            lambda a: str(2 + (formations.index(a) % 2) if a in formations else 0),
+            mutable=True)
+        add("cohesion", ("Agent",), "Cohesion",
+            lambda a: "3" if a in formations else "0", mutable=True)
+        add("military_order", ("Agent",), "MilitaryOrder", lambda a: "garrison",
+            mutable=True)
+        add("military_goal", ("Agent",), "Settlement", homes.__getitem__, mutable=True)
+        add("control", ("Settlement",), "Faction",
+            lambda s: factions[settlements.index(s) % len(factions)], mutable=True)
+        add("fortification", ("Settlement",), "Fortification", lambda s: "2", mutable=True)
+        add("military_consumed", ("Agent",), "Quantity", lambda a: "0", mutable=True)
+        add("deserted", ("Agent",), "Strength", lambda a: "0", mutable=True)
+        add("ration_need", ("Strength",), "Quantity", lambda n: str((int(n) + 1) // 2))
+        add("strength_loss", ("Strength",), "Strength", lambda n: str(max(0, int(n) - 1)))
+        add("strength_gain", ("Strength",), "Strength", lambda n: str(min(PMAX, int(n) + 1)))
+        add("strength_less", ("Strength", "Strength"), "Bool", lambda x, y: int(x) < int(y))
+        add("population_gain", ("Population",), "Population", lambda n: str(min(PMAX, int(n) + 1)))
+        add("cohesion_loss", ("Cohesion",), "Cohesion", lambda n: str(max(0, int(n) - 1)))
+        add("cohesion_gain", ("Cohesion",), "Cohesion", lambda n: str(min(3, int(n) + 1)))
+        add("cohesion_less", ("Cohesion", "Cohesion"), "Bool", lambda x, y: int(x) < int(y))
+        add("fort_loss", ("Fortification",), "Fortification", lambda n: str(max(0, int(n) - 1)))
     return {"name": "world", "declarations": declarations}
 
 def ask_quote(stock):
@@ -272,12 +308,15 @@ def grain_yield(fertility, season, population, allocation):
     return max(0, base - (2 if allocation == "workshop" else 0))
 
 
-def specification(c, *, modular=True, phase=2):
-    if phase not in (1, 2):
+def specification(c, *, modular=True, phase=3):
+    if phase not in (1, 2, 3):
         raise ValueError("unsupported Interregnum phase")
     names = json.loads((ROOT / "world.json").read_text())["modules"]
-    if phase == 2:
+    if phase >= 2:
         names = names + ["commerce"]
+    if phase >= 3:
+        names = [name + "_military" if name in ("calendar", "economy") else name
+                 for name in names] + ["military"] 
     parts = [world_module(c, phase=phase)] + [
         json.loads((ROOT / "modules" / (name + ".json")).read_text())
         for name in names]
@@ -295,7 +334,7 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--failed-harvest", action="append", default=None)
     parser.add_argument("--closed-road", action="append", default=None)
-    parser.add_argument("--phase", choices=(1, 2), type=int, default=2)
+    parser.add_argument("--phase", choices=(1, 2, 3), type=int, default=3)
     parser.add_argument("--monolithic", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
