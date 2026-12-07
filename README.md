@@ -346,7 +346,8 @@ See [The Interregnum](examples/categorical/interregnum/README.md) for a
 modular declarative medieval kingdom and headless simulation benchmark.
 The current increment adds conserved-money market transactions and cargo
 missions using dynamic, native family-indexed shortest routes to the living
-resource economy. Military and political mechanics remain later phases.
+resource economy. Phase 3 adds resource-mediated military formations, recruitment, wages,
+combat, sieges and occupation; political mechanics remain later phases.
 
     make bench-interregnum SIZE=miniature DAYS=7
     make bench-interregnum SIZE=standard DAYS=30

@@ -1,8 +1,8 @@
-# The Interregnum — phases 0 through 2
+# The Interregnum — phases 0 through 3
 
 A living finite kingdom. The living-world increment implements geography, scheduling,
 seasonal production, rationing, storage, hunger, demographic loss,
-personal travel, foraging and relief transfers. Phase 2 adds market quotes, conserved coins, cargo missions and dynamic shortest routes. Military operations, political succession and general strategic goals remain later increments. The other agents have explicit idle activations.
+personal travel, foraging and relief transfers. Phase 2 adds market quotes, conserved coins, cargo missions and dynamic shortest routes. Phase 3 adds resource-mediated warfare. Political succession and general strategic goals remain later increments.
 
 Generate a checked ordinary categorical specification from static data:
 
@@ -45,9 +45,9 @@ per-settlement last-activation records, not aggregate accounting ledgers.
 
 Headless benchmark:
 
-    make bench-interregnum SIZE=miniature DAYS=7
-    make bench-interregnum SIZE=standard DAYS=30
-    make bench-interregnum SIZE=standard DAYS=360
+    make bench-interregnum SIZE=miniature DAYS=7 PHASE=3
+    make bench-interregnum SIZE=standard DAYS=30 PHASE=3
+    make bench-interregnum SIZE=standard DAYS=360 PHASE=3
 
 Do not start a long large/stress run without inspecting RSS. The native
 free category retains semantic history. This increment measures that
@@ -64,7 +64,7 @@ The independent accounting oracle lives in tests. Phase 2's checked trade replay
     python -m petrell.categorical build/interregnum/miniature-7-p2.json --runthrough examples/categorical/interregnum/runthroughs/first_trade.json --human alden --presentation symbolic
 See DESIGN.md for acceptance criteria and remaining phases.
 
-## Commerce and logistics (phase 2, default)
+## Commerce and logistics (phase 2)
 
 Markets stand ready to sell or buy lots of two commodity units, subject
 to inventory, space, coin balance and capacity. The current public stock
@@ -112,3 +112,61 @@ The final semantic digest must remain identical:
 a06d1c74459070c06c4d709ae63b7ff6aacb5022b2c356a437d4c7a5eb5df0e3.
 The history-index change does not drop vertices or edges.
 Phase 2 performance is a separate workload, not a before/after comparison.
+
+## Warfare (phase 3, default)
+
+Companies are ordinary scheduled agents with strength (population groups),
+cohesion, existing stock and money, and a persistent garrison, assault or
+withdrawal order. The formation domain is a compact index into Agent,
+not a separate runtime architecture. A military activation always
+consumes available grain up to ceil(pre-action strength/2), including
+ordering, recruitment and wages. A shortfall lowers cohesion; another
+shortfall at zero cohesion removes one group into an unmodelled deserted
+population sink, explicitly recorded for that activation. Weekly wages
+transfer one coin to the home settlement's household economy; an unpaid
+weekly activation lowers cohesion. Camp recovers cohesion when fed and
+not unpaid. Every company can camp, even when disbanded.
+
+Recruitment at an uncontested controlled home settlement transfers one
+civilian group to the company (up to three under current doctrine).
+Demobilization reverses that transfer subject to civilian capacity.
+Companies can buy six grain lots for three coins, requisition six
+without payment, purchase two iron for two coins, or receive a four-coin
+home stipend. Capacity and solvency guards prevent arithmetic truncation
+of transfers. Initial troops, equipment and treasuries are scenario
+endowments. Civilian production, trade, and the same settlement stocks
+supply all subsequent military resources. There are no independent
+military supply scores. Merchants transport cargo to markets and armies
+draw from those stocks; direct convoy contracts remain future work.
+
+An assault selects a hostile settlement. Movement follows decreasing
+open-road ranks. Enemy companies at the same region may engage;
+both expend up to one iron (the attacker must possess one), and
+one losing troop group becomes a casualty. The attacker's strength
+and, on ties, cohesion determine weighted 3:1, 1:1 or 1:3 outcomes.
+Battles are abstract, not tactical simulations. When an active
+hostile company under assault orders is present, grain production
+is reduced by two and workshop production by one (floored at zero).
+An uncontested assault can spend iron to reduce fortification by one
+and close a selected outgoing directed road. Once fortification is zero,
+an uncontested assault may occupy the settlement. Occupation changes
+control, not local allegiance. A company can reopen a closed road at
+a controlled settlement. Existing merchants use the changed path ranks.
+In phase 3 the calendar removes the ordinary rest command for formations
+to prevent bypassing ration accounting; the economy module declares the
+siege production modifiers. All other agents retain their earlier rules.
+
+    make bench-interregnum SIZE=miniature DAYS=14 PHASE=3
+    make bench-interregnum SIZE=standard DAYS=30 PHASE=3
+    make bench-interregnum SIZE=large DAYS=30 PHASE=3
+    make bench-interregnum SIZE=stress DAYS=7 PHASE=3
+
+    make interregnum SIZE=standard DAYS=360 PHASE=3
+    python -m petrell.categorical build/interregnum/standard-360-p3.json --human company_001 --coalesce --rounds 1000 --presentation symbolic
+
+Existing PHASE=1 and PHASE=2 benchmarks remain independently selectable.
+The military regression oracle checks per-agent stock and money, cargo,
+population transfers, losses, rations, siege production, route detours,
+and branch-safe native path updates. Initial state fixtures exercise
+specific military situations without bypassing admission or resolution.
+No game-specific Python executes during play.

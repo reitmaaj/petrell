@@ -52,7 +52,7 @@ def validate_config(c):
             1 <= c["people"] <= 216 and 0 <= c["formations"] <= 144 and
             c["settlements"] + 1 <= c["institutions"] <= 216 and
             1 <= c["factions"] <= 12 and 1 <= c["days"] <= 360):
-        raise ValueError("configuration exceeds phase-one finite domains")
+        raise ValueError("configuration exceeds finite world domains")
     failures = c.get("failed_harvests", [])
     if type(failures) is not list or any(type(x) is not str for x in failures):
         raise ValueError("failed_harvests must be settlement names")
@@ -316,7 +316,7 @@ def specification(c, *, modular=True, phase=3):
         names = names + ["commerce"]
     if phase >= 3:
         names = [name + "_military" if name in ("calendar", "economy") else name
-                 for name in names] + ["military"] 
+                 for name in names] + ["military"]
     parts = [world_module(c, phase=phase)] + [
         json.loads((ROOT / "modules" / (name + ".json")).read_text())
         for name in names]

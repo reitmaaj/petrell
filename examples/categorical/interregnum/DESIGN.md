@@ -70,3 +70,38 @@ changes, including detours away from static geometric distance.
 Remaining limitations: no transport time beyond one edge per activation,
 no dynamic lot sizing, no debt, no endogenous market-clearing process,
 no ownership/authority beyond local institutional road maintenance.
+
+## Phase 3: resource-mediated warfare
+
+Military declarations share the existing nominal Agent domain and use
+a Formation subtype index only to avoid scanning unrelated agents.
+Population and strength use separate nominal bounded domains of equal
+group units. Recruitment/demobilization move one group between them.
+Civilian hunger deaths, military casualties and desertion are explicit
+sinks; deserters do not enter another settlement automatically.
+
+A formation's activation includes a ration transaction derived from
+pre-action strength, with provisioning accounted before consumption.
+Common ration, desertion and unpaid wage effects appear in every
+military outcome. Only the phase-three calendar variant disallows
+ordinary rest for formations. No new Petrell interpreter semantics.
+A phase-three economy variant modifies existing production expressions
+using the besieged predicate; it preserves ordinary resource accounting.
+
+Control is distinct from political allegiance. Occupation is persistent
+and does not imply recognition or loyalty. Fortification, road closures
+and settlement productivity give warfare direct consequences for the
+existing economy. Routes remain global and public: no faction-specific
+access masks or fog yet. The initial strategic policy is reactive with
+persistent orders; it can retreat, attack, resupply or camp, not optimize
+multi-turn plans. Direct military convoy contracting, fortified-city
+repair, terrain-specific battle modifiers, rebuilding disbanded units and
+more sophisticated strategic coordination remain follow-up work.
+
+Phase-three acceptance: same phase-one/phase-two workloads remain
+available; every size compiles under the default budget; a formation
+cannot bypass ration consumption; trade and military transfers conserve
+material and money; siege reduces output, closure changes route ranks,
+occupation preserves allegiance; weighted combat records a loss; actual
+autonomous military actions occur. Exhaustive global verification and
+large/stress performance require native execution.
