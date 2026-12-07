@@ -41,13 +41,13 @@ class Event:
     """Trusted trace, never send directly to a presenter."""
     command: Decision
     outcome: str
-    revealed: bool
+    revealed: object
     before: Snapshot
     after: Snapshot
     arrow: object
 
     def visible_to(self, agent):
-        if agent != self.command.actor:
+        if agent != self.command.actor and self.revealed != "public":
             return ()
         if self.revealed:
             return (label("outcome", (self.command.symbolic, self.outcome)),)

@@ -1610,7 +1610,7 @@
               ]
             }
           ],
-          "reveal": true,
+          "reveal": "public",
           "when": [
             "get",
             "greater",
@@ -1862,7 +1862,7 @@
               ]
             }
           ],
-          "reveal": true,
+          "reveal": "public",
           "when": [
             "get",
             "greater",
@@ -2149,7 +2149,7 @@
               ]
             }
           ],
-          "reveal": true,
+          "reveal": "public",
           "when": [
             "eq",
             [
@@ -3062,7 +3062,7 @@
               ]
             }
           ],
-          "reveal": true
+          "reveal": "public"
         }
       },
       "preferences": [
@@ -3164,7 +3164,7 @@
               ]
             }
           ],
-          "reveal": true
+          "reveal": "public"
         }
       },
       "preferences": [
@@ -3307,7 +3307,7 @@
               ]
             }
           ],
-          "reveal": true
+          "reveal": "public"
         }
       },
       "preferences": [
@@ -3457,7 +3457,7 @@
               ]
             }
           ],
-          "reveal": true
+          "reveal": "public"
         }
       },
       "preferences": [

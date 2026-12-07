@@ -74,7 +74,7 @@ class Outcome:
     when: Expr
     weight: int
     effects: tuple
-    reveal: bool
+    reveal: object
 
 
 @dataclass(frozen=True)
@@ -291,7 +291,8 @@ class Compiler:
         weight = decl.get("weight", 1)
         reveal = decl.get("reveal", False)
         require(type(weight) is int and weight > 0, "positive integer weight required")
-        require(type(reveal) is bool, "reveal must be Boolean")
+        require(type(reveal) is bool or reveal == "public",
+                "reveal must be Boolean or public")
         effects = []
         for effect in sequence(decl["effects"], "effects"):
             keys(effect, ("field", "at", "value"))

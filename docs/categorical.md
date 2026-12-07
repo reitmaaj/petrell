@@ -169,3 +169,11 @@ from observation output. This does not change its visibility to
 expressions or its value within the specification. Mutable fields
 cannot opt out through this flag. Observation-safe preference and
 menu claims assume the same specification, including static tables.
+
+## Public execution records
+
+Outcome reveal defaults to false (actor sees the attempt only), true
+reveals the outcome to the acting agent, and "public" reveals the command
+and resolved outcome to every agent. This is explicit declassification in
+the game specification; use it only for outcomes intended to be public.
+The existing visibility checks for menus and preferences remain unchanged.

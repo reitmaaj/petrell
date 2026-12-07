@@ -25,6 +25,7 @@ class CynoscephalaeTests(unittest.TestCase):
         self.assertTrue(any(f.startswith("route(") for f in game.observe(s, "rome").facts))
         choice = game.autonomous_choice(s, menu, rng=Random(7))
         after, event = game.execute(s, choice, rng=Random(7))
+        self.assertTrue(event.visible_to("macedon"))
         self.assertEqual(game.decisions(after, "rome"), ())
         self.assertTrue(game.decisions(after, "macedon"))
 
