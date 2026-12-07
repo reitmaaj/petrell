@@ -95,7 +95,7 @@ def world_module(c, *, phase=1):
     homes = {a: settlements[i % ns] for group in (towns, people, formations, weekly)
              for i, a in enumerate(group)}
     homes["calendar"] = settlements[0]
-    phase = {"settlement": "dawn", "person": "morning", "formation": "afternoon",
+    phase_of_role = {"settlement": "dawn", "person": "morning", "formation": "afternoon",
              "institution": "evening", "calendar": "midnight"}
     road_at, source, target = {}, {"no_road": regions[0]}, {"no_road": regions[0]}
     for q, r in coords:
@@ -122,7 +122,7 @@ def world_module(c, *, phase=1):
                   for k, schedule in schedules.items() for i, a in enumerate(schedule)}
     days = [str(i) for i in range(c["days"] + 1)]
     types = {
-        "Agent": agents, "Role": list(phase), "Phase": list(phase.values()),
+        "Agent": agents, "Role": list(phase_of_role), "Phase": list(phase_of_role.values()),
         "Region": regions, "Road": roads, "Direction": list(DIRECTIONS),
         "Terrain": ["field", "forest", "hill", "marsh"],
         "Settlement": settlements, "Faction": factions,
@@ -142,7 +142,7 @@ def world_module(c, *, phase=1):
                        "observe": mutable or observe}
 
     add("role", ("Agent",), "Role", roles.__getitem__, observe=True)
-    add("phase_of", ("Agent",), "Phase", lambda a: phase[roles[a]])
+    add("phase_of", ("Agent",), "Phase", lambda a: phase_of_role[roles[a]])
     add("home_settlement", ("Agent",), "Settlement", homes.__getitem__, observe=True)
     add("agent_settlement", ("Agent",), "Settlement",
         lambda a: town_settlement.get(a, settlements[0]))

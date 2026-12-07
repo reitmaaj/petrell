@@ -5,7 +5,7 @@ from itertools import product
 from random import Random
 import unittest
 
-from examples.categorical.interregnum.generate import ROOT, configuration, specification
+from examples.categorical.interregnum.generate import ROOT, configuration, specification, world_module
 from petrell.categorical import Game, compile_specification
 from petrell.categorical.query import ReferenceEvaluator
 from petrell.categorical.replay import replay
@@ -79,6 +79,19 @@ class Accounting(World):
 class CommerceTests(unittest.TestCase):
     def game(self, **overrides):
         return Game.compile(specification(configuration("miniature", **overrides), phase=2))
+
+    def test_world_module_selects_requested_phase(self):
+        c = configuration("miniature")
+        first = world_module(c, phase=1)["declarations"]
+        second = world_module(c, phase=2)["declarations"]
+        self.assertNotIn("paths", first)
+        self.assertNotIn("Money", first["types"])
+        self.assertIn("route_distance", second["paths"])
+        self.assertIn("Money", second["types"])
+        self.assertIn("cargo", second["fields"])
+        self.assertEqual(first["types"]["Phase"], second["types"]["Phase"])
+        for name, field in first["fields"].items():
+            self.assertEqual(field, second["fields"][name])
 
     def test_all_sizes_with_default_budget(self):
         for size in ("miniature", "standard", "large", "stress"):
