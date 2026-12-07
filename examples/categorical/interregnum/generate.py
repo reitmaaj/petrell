@@ -349,6 +349,8 @@ def world_module(c, *, phase=1):
         add("fort_gain", ("Fortification",), "Fortification", lambda x: str(min(2, int(x) + 1)))
         add("day_epoch", ("Day",), "Epoch", lambda d: str(int(d) // 7))
         add("previous_epoch", ("Epoch",), "Epoch", lambda e: str(max(0, int(e) - 1)))
+        add("epoch_less", ("Epoch", "Epoch"), "Bool", lambda x, y: int(x) < int(y))
+        add("weekday_less", ("Weekday", "Weekday"), "Bool", lambda x, y: int(x) < int(y))
     return {"name": "world", "declarations": declarations}
 
 def ask_quote(stock):

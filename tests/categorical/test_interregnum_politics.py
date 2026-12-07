@@ -10,12 +10,13 @@ from test_interregnum_military import A, B, HIGH, GREY, MilitaryAccounting, set_
 
 CROWN, NORTH, EAST = "council_crown", "council_house_north", "council_house_east"
 TOWN = {"highcourt": "town_highcourt", "greyhaven": "town_greyhaven"}
-TOWN_ACTIONS = {"settle_day", "recognize_controller", "reclaim_self_rule"}
+TOWN_ACTIONS = {"settle_day", "recognize_controller", "reclaim_self_rule",
+                "restrict_market", "reopen_market", "repair_defences"}
 COUNCIL_ACTIONS = {
     "offer_peace", "accept_peace", "break_peace", "retract_peace", "endorse_claim",
     "seat_sovereign", "vacate_crown", "grant_relief", "subsidize_company",
     "offer_commission", "cancel_commission", "set_council_goal",
-    "remit_royal_due", "royal_subsidy",
+    "remit_royal_due", "royal_subsidy", "adopt_mandate", "request_recon", "cancel_recon",
 }
 
 
@@ -87,7 +88,8 @@ class PoliticalAccounting(MilitaryAccounting):
             recipient = get(before, "council_of", controller)
             grievance = int(get(before, "grievance", s))
             weekly = int(get(before, "day")) % 7 == 6
-            taxed = (action == "settle_day" and weekly and
+            taxed = (action in {"settle_day", "restrict_market", "reopen_market",
+                                "repair_defences"} and weekly and
                      get(before, "recognition", s) == controller and grievance != 3 and
                      not siege and coins[a] >= 10 and coins[recipient] <= 125 and p > 0)
             amount = 2 if taxed else 0
@@ -97,6 +99,10 @@ class PoliticalAccounting(MilitaryAccounting):
             expected_grievance = min(3, grievance + 1) if siege or new_hunger else (
                 max(0, grievance - 1) if weekly else grievance)
             assert int(get(after, "grievance", s)) == expected_grievance
+            if action == "repair_defences":
+                stocks[a, "timber"] -= 2
+                expected["timber"] -= 2
+                assert int(get(after, "fortification", s)) == int(get(before, "fortification", s)) + 1
         elif action in COUNCIL_ACTIONS:
             assert get(before, "is_council", a)
             if action == "grant_relief":
@@ -108,7 +114,10 @@ class PoliticalAccounting(MilitaryAccounting):
             if action == "royal_subsidy":
                 transfer(a, get(before, "council_of", args["g"]), 4)
         elif action in {"accept_commission", "fulfil_commission", "default_commission",
-                        "release_commission", "stand_down", "reconstitute_company"}:
+                        "release_commission", "stand_down", "reconstitute_company",
+                        "scout_defences", "accept_recon", "send_dispatch", "abandon_recon"} or (
+                action == "besiege" and event.outcome == "defences_already_open") or (
+                action == "occupy" and event.outcome == "occupation_blocked"):
             if action == "accept_commission":
                 transfer(get(before, "council_of", side), a, 6)
             if action == "reconstitute_company":
@@ -126,6 +135,10 @@ class PoliticalAccounting(MilitaryAccounting):
             expected["grain"] -= eaten
             strength[a] -= deserted
             people -= deserted
+        elif action == "inspect_market" or event.outcome in {"purchase_refused", "sale_refused"}:
+            assert all(get(before, field, x) == get(after, field, x)
+                       for field in ("cargo", "cargo_cost", "mission", "market_goal")
+                       for x in self.spec.types["Agent"])
         else:
             # The inherited oracle independently checks all earlier commands,
             # including exact account balances, civilian and troop transfers.

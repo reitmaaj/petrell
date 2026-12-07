@@ -262,6 +262,14 @@
       "weekday": {
         "args": ["Day"],
         "returns": "Weekday"
+      },
+      "epoch_less": {
+        "args": ["Epoch","Epoch"],
+        "returns": "Bool"
+      },
+      "weekday_less": {
+        "args": ["Weekday","Weekday"],
+        "returns": "Bool"
       }
     },
     "predicates": {
@@ -2837,6 +2845,13 @@
                 "field": "turn",
                 "at": [],
                 "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              },
+              {
+                "field": "dispatch_sent",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["if",["and",["eq",["get","fort_report_target",["var","a"]],["get","recon_goal",["var","a"]]],["not",["eq",["get","fort_report",["var","a"]],["const","FortReport","unknown"]]],["or",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["const","Bool",false],["get","dispatch_sent",["var","a"]]]
               }
             ]
           }
@@ -2871,21 +2886,21 @@
                 "at": [
                   ["get","council_of",["get","allegiance",["var","a"]]]
                 ],
-                "value": ["get","fort_report",["var","a"]]
+                "value": ["if",["and",["eq",["get","fort_report_target",["get","council_of",["get","allegiance",["var","a"]]]],["get","fort_report_target",["var","a"]]],["not",["eq",["get","fort_report",["get","council_of",["get","allegiance",["var","a"]]]],["const","FortReport","unknown"]]],["or",["get","epoch_less",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]],["and",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]],["get","weekday_less",["get","weekday",["get","fort_report_day",["var","a"]]],["get","weekday",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]]]]],["get","fort_report",["get","council_of",["get","allegiance",["var","a"]]]],["get","fort_report",["var","a"]]]
               },
               {
                 "field": "fort_report_target",
                 "at": [
                   ["get","council_of",["get","allegiance",["var","a"]]]
                 ],
-                "value": ["get","fort_report_target",["var","a"]]
+                "value": ["if",["and",["eq",["get","fort_report_target",["get","council_of",["get","allegiance",["var","a"]]]],["get","fort_report_target",["var","a"]]],["not",["eq",["get","fort_report",["get","council_of",["get","allegiance",["var","a"]]]],["const","FortReport","unknown"]]],["or",["get","epoch_less",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]],["and",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]],["get","weekday_less",["get","weekday",["get","fort_report_day",["var","a"]]],["get","weekday",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]]]]],["get","fort_report_target",["get","council_of",["get","allegiance",["var","a"]]]],["get","fort_report_target",["var","a"]]]
               },
               {
                 "field": "fort_report_day",
                 "at": [
                   ["get","council_of",["get","allegiance",["var","a"]]]
                 ],
-                "value": ["get","fort_report_day",["var","a"]]
+                "value": ["if",["and",["eq",["get","fort_report_target",["get","council_of",["get","allegiance",["var","a"]]]],["get","fort_report_target",["var","a"]]],["not",["eq",["get","fort_report",["get","council_of",["get","allegiance",["var","a"]]]],["const","FortReport","unknown"]]],["or",["get","epoch_less",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]],["and",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]],["get","weekday_less",["get","weekday",["get","fort_report_day",["var","a"]]],["get","weekday",["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]]]]]]],["get","fort_report_day",["get","council_of",["get","allegiance",["var","a"]]]],["get","fort_report_day",["var","a"]]]
               },
               {
                 "field": "dispatch_sent",
