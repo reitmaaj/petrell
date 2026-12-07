@@ -1,6 +1,4 @@
 """Phase-three conservation, admission and cross-system integration."""
-from collections import Counter
-from itertools import product
 from random import Random
 import unittest
 
@@ -249,6 +247,50 @@ class MilitaryTests(unittest.TestCase):
         self.assertEqual(audit.get(after, "deserted", A), "1")
         self.assertEqual(audit.get(after, "strength", A), "1")
 
+    def test_merchant_delivery_enables_military_supply(self):
+        raw = self.fixture()
+        set_field(raw, "turn", (), "alden")
+        set_field(raw, "location", ("alden",), "r01_01")
+        set_field(raw, "mission", ("alden",), "delivering")
+        set_field(raw, "market_goal", ("alden",), GREY)
+        set_field(raw, "cargo", ("alden",), "2")
+        set_field(raw, "cargo_cost", ("alden",), "4")
+        set_field(raw, "money", ("alden",), "12")
+        set_field(raw, "stock", ("town_greyhaven", "grain"), "4")
+        set_field(raw, "stock", (B, "grain"), "0")
+        game, audit, initial = self.start(raw)
+        for sell in (False, True):
+            with self.subTest(sell=sell):
+                state, _ = self.command(game, audit, initial,
+                                        "sell_cargo" if sell else "rest")
+                state, _ = self.command(game, audit, state, "rest")  # Mara
+                state, _ = self.command(game, audit, state, "camp")  # Company A
+                self.assertEqual(game.current_controller(state), B)
+                names = {d.name for d in game.decisions(state, B)}
+                self.assertEqual("buy_provisions" in names, sell)
+                self.assertEqual("requisition" in names, sell)
+                if sell:
+                    state, _ = self.command(game, audit, state, "buy_provisions")
+                    self.assertEqual(audit.get(state, "stock", "town_greyhaven", "grain"), "0")
+                    self.assertEqual(audit.get(state, "stock", B, "grain"), "4")
+
+    def test_equipment_stipend_and_unpaid_wages(self):
+        raw = self.fixture()
+        set_field(raw, "stock", ("town_highcourt", "iron"), "2")
+        game, audit, state = self.start(raw)
+        after, _ = self.command(game, audit, state, "buy_equipment")
+        self.assertEqual(audit.get(after, "stock", A, "iron"), "5")
+        self.assertEqual(audit.get(after, "money", A), "6")
+        after, _ = self.command(game, audit, state, "receive_stipend")
+        self.assertEqual(audit.get(after, "money", A), "12")
+        raw = self.fixture()
+        set_field(raw, "day", (), "6")
+        set_field(raw, "money", (A,), "0")
+        game, audit, state = self.start(raw)
+        self.assertNotIn("pay_wages", {d.name for d in game.decisions(state, A)})
+        after, _ = self.command(game, audit, state, "camp")
+        self.assertEqual(audit.get(after, "cohesion", A), "2")
+
     def test_weighted_battle_and_equipment(self):
         raw = self.fixture()
         set_field(raw, "location", (A,), "r01_01")
@@ -300,8 +342,6 @@ class MilitaryTests(unittest.TestCase):
         state, report = simulate(game, rounds=120, seed=7, on_step=audit.audit_day)
         self.assertTrue(report["finished"])
         self.assertEqual(report["activations"], 100)
-        self.assertEqual(report["commands"].get("rest", 0) +
-                         sum(report["commands"].get(k, 0) for k in MILITARY) > 0, True)
         self.assertGreater(report["commands"].get("recruit", 0), 0)
         self.assertGreater(report["commands"].get("order_assault", 0), 0)
         self.assertGreater(report["commands"].get("march_company", 0), 0)
