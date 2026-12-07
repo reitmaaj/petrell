@@ -353,7 +353,7 @@
           "s": "Settlement"
         },
         "by": "a",
-        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","recognition",["var","s"]],["get","allegiance",["var","a"]]],["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","4"]]],["not",["get","m_less",["get","m_room",["get","money",["get","settlement_agent",["var","s"]]]],["const","Money","4"]]],["not",["eq",["get","grievance",["var","s"]],["const","Grievance","0"]]]]],
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","4"]]],["not",["get","m_less",["get","m_room",["get","money",["get","settlement_agent",["var","s"]]]],["const","Money","4"]]],["not",["eq",["get","grievance",["var","s"]],["const","Grievance","0"]]]]],
         "preferences": [
           {
             "when": ["const","Bool",true],
@@ -362,6 +362,10 @@
           {
             "when": ["eq",["get","grievance",["var","s"]],["const","Grievance","3"]],
             "weight": 45
+          },
+          {
+            "when": ["not",["eq",["get","recognition",["var","s"]],["get","allegiance",["var","a"]]]],
+            "weight": 35
           }
         ],
         "outcomes": {
@@ -496,7 +500,7 @@
           "f": "Formation"
         },
         "by": "a",
-        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","allegiance",["var","a"]]],["eq",["get","commission",["get","formation_agent",["var","f"]]],["const","Commission","offered"]],["or",["not",["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]]],["not",["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","commission_goal",["get","formation_agent",["var","f"]]]]]],["not",["not",["eq",["get","route_distance",["get","commission_goal",["get","formation_agent",["var","f"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","unreachable"]]]]]]],
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","allegiance",["var","a"]]],["eq",["get","commission",["get","formation_agent",["var","f"]]],["const","Commission","offered"]],["or",["not",["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]]],["not",["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","commission_goal",["get","formation_agent",["var","f"]]]]]],["not",["not",["eq",["get","route_distance",["get","commission_goal",["get","formation_agent",["var","f"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","unreachable"]]]],["not",["not",["get","m_less",["get","money",["var","a"]],["const","Money","6"]]]]]]],
         "preferences": [
           {
             "when": ["const","Bool",true],
@@ -558,6 +562,85 @@
                   ["get","allegiance",["var","a"]]
                 ],
                 "value": ["var","s"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "remit_royal_due": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["get","crown_vacant"]],["not",["eq",["get","allegiance",["var","a"]],["get","sovereign"]]],["eq",["get","endorsement",["get","allegiance",["var","a"]]],["get","sovereign"]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","12"]]],["not",["get","m_less",["get","m_room",["get","money",["get","council_of",["get","sovereign"]]]],["const","Money","2"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 85
+          }
+        ],
+        "outcomes": {
+          "royal_due_remitted": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_remove",["get","money",["var","a"]],["const","Money","2"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","council_of",["get","sovereign"]]
+                ],
+                "value": ["get","m_add",["get","money",["get","council_of",["get","sovereign"]]],["const","Money","2"]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "royal_subsidy": {
+        "params": {
+          "a": "Agent",
+          "g": "Faction"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["get","crown_vacant"]],["eq",["get","allegiance",["var","a"]],["get","sovereign"]],["not",["eq",["get","allegiance",["var","a"]],["var","g"]]],["eq",["get","endorsement",["var","g"]],["get","sovereign"]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","12"]]],["get","m_less",["get","money",["get","council_of",["var","g"]]],["const","Money","6"]],["not",["get","m_less",["get","m_room",["get","money",["get","council_of",["var","g"]]]],["const","Money","4"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 100
+          }
+        ],
+        "outcomes": {
+          "royal_subsidy_granted": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_remove",["get","money",["var","a"]],["const","Money","4"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","council_of",["var","g"]]
+                ],
+                "value": ["get","m_add",["get","money",["get","council_of",["var","g"]]],["const","Money","4"]]
               },
               {
                 "field": "turn",

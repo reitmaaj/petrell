@@ -2318,6 +2318,84 @@
             ]
           }
         }
+      },
+      "reconstitute_company": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["eq",["get","role",["var","a"]],["const","Role","formation"]],["and",["and",["get","at_settlement",["get","location",["var","a"]]],["eq",["get","control",["get","settlement_at",["get","location",["var","a"]]]],["get","allegiance",["var","a"]]]],["not",["exists","f","Formation",["and",["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]],["pred","hostile",["get","allegiance",["var","a"]],["get","allegiance",["get","formation_agent",["var","f"]]]],["eq",["get","location",["get","formation_agent",["var","f"]]],["get","location",["var","a"]]]]]],["eq",["get","settlement_at",["get","location",["var","a"]]],["get","home_settlement",["var","a"]]],["get","strength_less",["get","strength",["var","a"]],["const","Strength","3"]],["not",["or",["eq",["get","population",["get","settlement_at",["get","location",["var","a"]]]],["const","Population","0"]],["eq",["get","population",["get","settlement_at",["get","location",["var","a"]]]],["const","Population","1"]],["eq",["get","population",["get","settlement_at",["get","location",["var","a"]]]],["const","Population","2"]]]],["eq",["get","strength",["var","a"]],["const","Strength","0"]],["get","q_less",["get","stock",["var","a"],["const","Commodity","grain"]],["const","Quantity","3"]],["not",["get","q_less",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["const","Commodity","grain"]],["const","Quantity","4"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 95
+          }
+        ],
+        "outcomes": {
+          "company_reconstituted": {
+            "when": ["const","Bool",true],
+            "weight": 1,
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "population",
+                "at": [
+                  ["get","settlement_at",["get","location",["var","a"]]]
+                ],
+                "value": ["get","population_loss",["get","population",["get","settlement_at",["get","location",["var","a"]]]]]
+              },
+              {
+                "field": "stock",
+                "at": [
+                  ["var","a"],
+                  ["const","Commodity","grain"]
+                ],
+                "value": ["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["const","Quantity","4"]]
+              },
+              {
+                "field": "military_consumed",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","q_min",["get","stock",["var","a"],["const","Commodity","grain"]],["get","ration_need",["get","strength",["var","a"]]]]
+              },
+              {
+                "field": "deserted",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["if",["and",["not",["eq",["get","strength",["var","a"]],["const","Strength","0"]]],["not",["eq",["get","q_min",["get","stock",["var","a"],["const","Commodity","grain"]],["get","ration_need",["get","strength",["var","a"]]]],["get","ration_need",["get","strength",["var","a"]]]]],["eq",["get","cohesion",["var","a"]],["const","Cohesion","0"]]],["const","Strength","1"],["const","Strength","0"]]
+              },
+              {
+                "field": "strength",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["if",["and",["not",["eq",["get","strength",["var","a"]],["const","Strength","0"]]],["not",["eq",["get","q_min",["get","stock",["var","a"],["const","Commodity","grain"]],["get","ration_need",["get","strength",["var","a"]]]],["get","ration_need",["get","strength",["var","a"]]]]],["eq",["get","cohesion",["var","a"]],["const","Cohesion","0"]]],["get","strength_loss",["get","strength_gain",["get","strength",["var","a"]]]],["get","strength_gain",["get","strength",["var","a"]]]]
+              },
+              {
+                "field": "cohesion",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["if",["or",["not",["eq",["get","q_min",["get","stock",["var","a"],["const","Commodity","grain"]],["get","ration_need",["get","strength",["var","a"]]]],["get","ration_need",["get","strength",["var","a"]]]]],["and",["not",["eq",["get","strength",["var","a"]],["const","Strength","0"]]],["eq",["get","weekday",["get","day"]],["const","Weekday","6"]],["const","Bool",true]]],["get","cohesion_loss",["get","cohesion",["var","a"]]],["get","cohesion",["var","a"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              },
+              {
+                "field": "stock",
+                "at": [
+                  ["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],
+                  ["const","Commodity","grain"]
+                ],
+                "value": ["get","q_remove",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["const","Commodity","grain"]],["const","Quantity","4"]]
+              }
+            ]
+          }
+        }
       }
     }
   }
