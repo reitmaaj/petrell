@@ -204,6 +204,7 @@ class InferencePlan:
         self.spec = spec
         self.category = category
         self.logic = category.logic()
+        self.metrics = None
         self._domains = OrderedDict()
         self._row_count = 0
         self._ordinals = {}
@@ -223,6 +224,10 @@ class InferencePlan:
             recursive = len(names) > 1 or names[0] in graph[names[0]]
             self.groups.append((members, fields, external, recursive))
         self.groups = tuple(self.groups)
+
+    def count(self, key, amount=1):
+        if self.metrics is not None:
+            self.metrics[key] += amount
 
     def ordinal(self, n):
         # FinSet objects are interned anyway; bound the Python wrapper cache.
@@ -283,6 +288,7 @@ class Evaluator(ReferenceEvaluator):
         if previous is not None and previous.plan is not self.plan:
             raise ValueError("foreign predecessor evaluator")
         self.logic = self.plan.logic
+        self.plan.count("evaluators")
         self.values = values
         self._scalars = OrderedDict()
         self.tables = {}
@@ -290,8 +296,10 @@ class Evaluator(ReferenceEvaluator):
         for i, (field, table) in enumerate(zip(spec.fields, values)):
             if previous is not None and (table is previous.values[i] or
                                          table == previous.values[i]):
+                self.plan.count("field_tables_reused")
                 self.tables[field.name] = previous.tables[field.name]
             else:
+                self.plan.count("field_tables_built")
                 changed.add(field.name)
                 self.tables[field.name] = (field.args, self.function(field.returns, table))
         self.derived = {}
@@ -404,6 +412,7 @@ class Evaluator(ReferenceEvaluator):
                 keys.append(key)
                 if key not in distinct:
                     distinct[key] = dict(zip(projected, key))
+            self.plan.count("guard_bindings", len(distinct))
             flags = self.batched_values(term, tuple(distinct.values()), rule.by)
             accepted = {key for key, flag in zip(distinct, flags) if flag}
             rows = tuple(row for row, key in zip(rows, keys) if key in accepted)
@@ -428,6 +437,7 @@ class Evaluator(ReferenceEvaluator):
         for members, fields, external, recursive in self.plan.groups:
             if previous is not None and not (fields.intersection(changed) or
                                              external.intersection(dirty)):
+                self.plan.count("predicates_reused", len(members))
                 for p in members:
                     self.derived[p.name] = previous.derived[p.name]
                 continue
@@ -435,6 +445,7 @@ class Evaluator(ReferenceEvaluator):
                 self._close_component(members)
             else:
                 p = members[0]
+                self.plan.count("predicate_evaluations")
                 self.derived[p.name] = (tuple(t for _, t in p.params),
                                         self.eval(p.body, self.rows(p.params)))
             for p in members:
@@ -457,6 +468,8 @@ class Evaluator(ReferenceEvaluator):
                 offset = end
 
         def step(current):
+            self.plan.count("recursive_passes")
+            self.plan.count("predicate_evaluations", len(members))
             unpack(current.values())
             return self.function("Bool", (v for p, rows in definitions
                                           for v in self.eval(p.body, rows).values()))

@@ -103,6 +103,8 @@ def main():
     parser.add_argument("spec", type=Path)
     parser.add_argument("--runthrough", type=Path,
                         help="replay named decisions and assert expected consequences")
+    parser.add_argument("--simulate", action="store_true",
+                        help="headless scheduled autonomous simulation; JSON metrics")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--explore", action="store_true")
     parser.add_argument("--winning", nargs=2, metavar=("AGENT", "GOAL"),
@@ -120,8 +122,10 @@ def main():
     parser.add_argument("--order", choices=("canonical", "random"), default="canonical")
     add_arguments(parser)
     args = parser.parse_args()
-    if args.runthrough and (args.verify or args.explore or args.winning):
-        parser.error("runthrough and analysis modes are mutually exclusive")
+    if (args.runthrough or args.simulate) and (args.verify or args.explore or args.winning):
+        parser.error("execution and analysis modes are mutually exclusive")
+    if args.runthrough and args.simulate:
+        parser.error("runthrough and simulation are mutually exclusive")
     if args.rounds < 0:
         parser.error("negative round budget")
     try:
@@ -134,6 +138,11 @@ def main():
         if args.map and board is None:
             parser.error("--map requires a board declaration")
         game = Game(compile_specification(raw, max_cells=args.max_cells))
+        if args.simulate:
+            from .simulation import simulate
+            _, report = simulate(game, rounds=args.rounds, seed=args.seed)
+            print(json.dumps(report, sort_keys=True))
+            return 0 if report["finished"] else 2
         if args.verify or args.explore or args.winning:
             reports = []
             for flag, action in ((args.verify, game.verify), (args.explore, game.explore)):

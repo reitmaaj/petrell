@@ -345,6 +345,10 @@ class FreeCategory(Category):
         # Keep callbacks and tokens alive through the native category's life.
         self._callbacks = (same, source, target, ops)
 
+    def graph_size(self):
+        """Counts of retained semantic vertices and generating edge tokens."""
+        return {"vertices": len(self._vertices), "edges": len(self._edges)}
+
     def _token(self, label):
         if label not in self._vertices:
             self._vertices[label] = ffi.new("char[1]")

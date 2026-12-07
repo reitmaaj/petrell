@@ -2,8 +2,8 @@
 
 ## Build
 
-Check out libcat89 at eea567f4dc9b0cb9555adcc72d4e08654e966a6c
-(on v2-computational) and run its own verification gates first.
+Check out libcat89 at fa8ea010bfd638d1b8cdc3833b4ac19915b8e633
+(on v2-performance) and run its own verification gates first.
 
     CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
     python -m unittest discover -s bindings/cat89/tests -v
@@ -318,3 +318,27 @@ observation and invariant checking. It discards symbolic output, not
 inference work. Record wall/CPU time and peak RSS. The same pinned
 libcat89 revision and compiler optimization level should be used for
 before/after comparisons.
+
+## Declaration modules and headless simulation
+
+A specification can instead contain only a modules array. Each module has
+a unique name, declarations containing ordinary specification sections,
+and optional requires with types (names), fields (name to args/returns
+signature), predicates (name to ordered argument types). All imports must
+be supplied by another module, except built-in Bool. Modules can be
+mutually recursive. No declaration may override another; compilation
+performs the usual complete nominal type, visibility and budget checks.
+The generic compose_modules function produces an independent monolithic
+specification. No runtime callbacks, filesystem reads, or name resolution
+outside that composition participate in the language.
+
+    python -m petrell.categorical SPEC --simulate --rounds 10000 --seed 7
+
+Simulation requires an explicit controller. It executes the same admitted
+decisions and autonomous preferences as interactive play, without an
+observer or renderer, failing on a nonterminal empty menu. Exit 0 denotes
+a terminal world; exit 2 denotes an exhausted activation budget. The JSON
+report includes command/outcome counts, semantic history size, final state
+digest, CPU and wall time, and inference work counters. The report excludes
+initial compilation; use GNU time around the process for whole-process RSS
+and timing. Headless measurements deliberately exclude rendering costs.
