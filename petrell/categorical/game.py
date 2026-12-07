@@ -45,9 +45,11 @@ class Event:
     before: Snapshot
     after: Snapshot
     arrow: object
+    audience: tuple = ()
 
     def visible_to(self, agent):
-        if agent != self.command.actor and self.revealed != "public":
+        if (agent != self.command.actor and self.revealed != "public"
+                and agent not in self.audience):
             return ()
         if self.revealed:
             return (label("outcome", (self.command.symbolic, self.outcome)),)
@@ -76,7 +78,8 @@ class Game:
         self._cached_state = None
         self._cached_evaluator = None
         self._fields = {f.name: (i, f) for i, f in enumerate(spec.fields)}
-        self._initial = self._snapshot(tuple(f.initial for f in spec.fields), 0)
+        self._initial = self._snapshot(
+            self._refresh(tuple(f.initial for f in spec.fields)), 0)
 
     @classmethod
     def compile(cls, raw, *, max_cells=100000):
@@ -190,6 +193,32 @@ class Game:
         return tuple((i, outcome) for i, outcome in enumerate(rule.outcomes)
                      if evaluator.scalar(outcome.when, row))
 
+    def _refresh(self, values):
+        """Atomic derived memory update from the provisional world.
+
+        Every refresh reads the same provisional state, including old memory.
+        A false condition retains the old cell. No update is visible early.
+        """
+        if not self.spec.refresh:
+            return values
+        evaluator = Evaluator(self.spec, self.category, values)
+        tables = list(values)
+        for update in self.spec.refresh:
+            fi, _ = self._fields[update.field]
+            rows = evaluator.rows(update.params)
+            enabled = evaluator.eval(update.when, rows).values()
+            fresh = evaluator.eval(update.value, rows).values()
+            tables[fi] = tuple(new if flag else old for flag, new, old
+                               in zip(enabled, fresh, values[fi]))
+        return tuple(tables)
+
+    def _audience(self, evaluator, outcome, row):
+        if outcome.audience is None:
+            return ()
+        rows = tuple(dict(row, observer=i) for i in range(len(self.players)))
+        visible = evaluator.eval(outcome.audience, rows).values()
+        return tuple(a for a, yes in zip(self.players, visible) if yes)
+
     def _apply(self, state, evaluator, outcome, row):
         # Every index and new value reads the same pre-state. A duplicate
         # write is rejected rather than relying on effect-list order.
@@ -210,13 +239,14 @@ class Game:
             changed[fi][cell] = value
         for fi, table in changed.items():
             tables[fi] = tuple(table)
-        return tuple(tables)
+        return self._refresh(tuple(tables))
 
-    def _record(self, state, values, ri, row, oi, command, outcome, revealed):
+    def _record(self, state, values, ri, row, oi, command, outcome, revealed,
+                audience=()):
         after = self._snapshot(values, state.revision + 1)
         arrow = self.paths.edge(state.values, values,
                                 key=(ri, tuple(row.items()), oi))
-        return after, Event(command, outcome, revealed, state, after, arrow)
+        return after, Event(command, outcome, revealed, state, after, arrow, audience)
 
     def _execute(self, state, command, ri, rule, row, rng, *, deny):
         evaluator = self._evaluator(state)
@@ -245,7 +275,8 @@ class Game:
         if invalid:
             raise InvalidTransition("outcome violates invariant: " + invalid[0])
         return self._record(state, values, ri, row, oi,
-                            command, outcome.name, outcome.reveal)
+                            command, outcome.name, outcome.reveal,
+                            self._audience(evaluator, outcome, row))
 
     def execute(self, state, command, *, rng=None):
         ri, rule, row = self._choice(state, command)
@@ -294,7 +325,7 @@ class Game:
                     raise InvalidTransition("generator violates invariant: " + invalid[0])
                 yield self._record(state, values, ri, row, oi,
                                    self._command(rule, row), outcome.name,
-                                   outcome.reveal)[1]
+                                   outcome.reveal, self._audience(e, outcome, row))[1]
 
     def observe(self, state, agent):
         self._require_state(state)

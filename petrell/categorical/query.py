@@ -77,6 +77,9 @@ class Evaluator:
         if op in ("exists", "forall"):
             return self.quantifier(expr, rows, actor)
         operands = [self.eval(a, rows, actor) for a in args]
+        if op == "if":
+            return self.function(expr.typ, (y if flag else n for flag, y, n in
+                zip(*(operand.values() for operand in operands))))
         if op == "eq":
             return self.logic.characteristic(a == b for a, b in
                                              zip(operands[0].values(), operands[1].values()))

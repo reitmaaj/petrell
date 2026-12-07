@@ -27,7 +27,7 @@ def _facts(raw, key):
     return set(values)
 
 
-def replay(game, script, *, on_step=None):
+def replay(game, script, *, on_step=None, viewer=None):
     """Trusted regression script; the engine still generates every command.
 
     Assertions operate on visible observations; optional outcome assertions
@@ -55,6 +55,7 @@ def replay(game, script, *, on_step=None):
             args = mapping(row["arguments"], "arguments")
         prefix = "step " + str(number) + ": "
         before = game.observe(state, actor)
+        shown_before = before if viewer is None else game.observe(state, viewer)
         require(_facts(row, "before_present") <= set(before.facts),
                 prefix + "missing required precondition fact")
         require(not (_facts(row, "before_absent") & set(before.facts)),
@@ -80,7 +81,8 @@ def replay(game, script, *, on_step=None):
                 prefix + "unexpected observation")
         events.append(event)
         if on_step is not None:
-            on_step(ReplayStep(number, before, after, event))
+            shown_after = after if viewer is None else game.observe(state, viewer)
+            on_step(ReplayStep(number, shown_before, shown_after, event))
     require(game.finished(state) == script["finished"],
             "unexpected terminal status after runthrough")
     return ReplayResult(state, tuple(events))
@@ -89,8 +91,11 @@ def replay(game, script, *, on_step=None):
 def display_step(step, write):
     """Compact symbolic trace: only the selected actor's visible changes."""
     actor = step.before.actor
-    write(terminal_text(f"{step.number}. {step.event.command.symbolic}",
-                        multiline=False))
+    if actor == step.event.command.actor:
+        write(terminal_text(f"{step.number}. {step.event.command.symbolic}",
+                            multiline=False))
+    else:
+        write(f"{step.number}. Observation update")
     for record in step.event.visible_to(actor):
         write("   " + terminal_text(record, multiline=False))
     old, new = set(step.before.facts), set(step.after.facts)

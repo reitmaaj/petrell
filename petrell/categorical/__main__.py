@@ -164,7 +164,9 @@ def main():
                             session.display(make_frame(step.after, previous=step.before,
                                                        events=(step.event,)), print)
 
-                    result = replay(game, load(args.runthrough), on_step=on_step)
+                    viewer = next(iter(humans)) if len(humans) == 1 else None
+                    result = replay(game, load(args.runthrough), on_step=on_step,
+                                    viewer=viewer)
                     print("Runthrough passed:", len(result.events), "decisions;",
                           "finished =", game.finished(result.state))
                 else:

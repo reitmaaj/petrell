@@ -75,6 +75,7 @@ class Outcome:
     weight: int
     effects: tuple
     reveal: object
+    audience: object
 
 
 @dataclass(frozen=True)
@@ -85,6 +86,14 @@ class Rule:
     guard: Expr
     outcomes: tuple
     preferences: tuple
+
+
+@dataclass(frozen=True)
+class Refresh:
+    field: str
+    params: tuple
+    when: Expr
+    value: Expr
 
 
 @dataclass(frozen=True)
@@ -100,6 +109,7 @@ class Specification:
     controller: object
     goals: object
     max_cells: int
+    refresh: tuple
 
     def size(self, typ):
         return len(self.types[typ])
@@ -118,7 +128,7 @@ class Specification:
 class Compiler:
     def __init__(self, raw, max_cells):
         keys(raw, ("types", "fields", "decisions"),
-             ("predicates", "observations", "visible_predicates", "invariants", "terminal", "controller", "goals"))
+             ("predicates", "observations", "visible_predicates", "invariants", "terminal", "controller", "goals", "refresh"))
         require(type(max_cells) is int and max_cells > 0, "invalid cell limit")
         self.raw = raw
         self.max_cells = max_cells
@@ -215,6 +225,12 @@ class Compiler:
             require(allow_obs and len(args) == 1 and type(args[0]) is str
                     and args[0] in self.observations, "unknown or unavailable observation")
             return Expr(op, self.observations[args[0]].typ, tuple(args))
+        if op == "if":
+            require(len(args) == 3, "if expects condition and two branches")
+            cond, yes, no = (self.expr(a, env, allow_obs=allow_obs) for a in args)
+            self.expect(cond, "Bool")
+            self.expect(no, yes.typ)
+            return Expr(op, yes.typ, (cond, yes, no))
         if op in ("eq", "and", "or", "not"):
             require((op == "not" and len(args) == 1) or
                     (op == "eq" and len(args) == 2) or
@@ -286,13 +302,18 @@ class Compiler:
 
     def build_outcome(self, key, decl, env):
         name(key)
-        keys(decl, ("effects",), ("when", "weight", "reveal"))
+        keys(decl, ("effects",), ("when", "weight", "reveal", "audience"))
         when = self.bool_expr(decl.get("when", ["const", "Bool", True]), env)
         weight = decl.get("weight", 1)
         reveal = decl.get("reveal", False)
         require(type(weight) is int and weight > 0, "positive integer weight required")
         require(type(reveal) is bool or reveal == "public",
                 "reveal must be Boolean or public")
+        audience = None
+        if "audience" in decl:
+            require(reveal is True and "observer" not in env,
+                    "audience requires actor reveal and reserves observer")
+            audience = self.bool_expr(decl["audience"], dict(env, observer="Agent"))
         effects = []
         for effect in sequence(decl["effects"], "effects"):
             keys(effect, ("field", "at", "value"))
@@ -300,12 +321,29 @@ class Compiler:
             require(type(field) is str and field in self.fields, "unknown effect field")
             f = self.fields[field]
             require(f.mutable, "effect writes immutable field " + field)
+            require(field not in self.raw.get("refresh", {}),
+                    "effect writes managed refresh field " + field)
             at = sequence(effect["at"], "effect indices")
             require(len(at) == len(f.args), "wrong effect arity")
             indices = tuple(self.expect(self.expr(a, env), t) for a, t in zip(at, f.args))
             value = self.expect(self.expr(effect["value"], env), f.returns)
             effects.append(Effect(field, indices, value))
-        return Outcome(key, when, weight, tuple(effects), reveal)
+        return Outcome(key, when, weight, tuple(effects), reveal, audience)
+
+    def build_refresh(self):
+        updates = []
+        for field, decl in mapping(self.raw.get("refresh", {}), "refresh").items():
+            require(field in self.fields and self.fields[field].mutable,
+                    "refresh requires a mutable field")
+            keys(decl, ("params", "value"), ("when",))
+            f = self.fields[field]
+            params = self.params(decl["params"])
+            require(tuple(t for _, t in params) == f.args, "refresh parameter types mismatch")
+            env = dict(params)
+            when = self.bool_expr(decl.get("when", ["const", "Bool", True]), env)
+            value = self.expect(self.expr(decl["value"], env), f.returns)
+            updates.append(Refresh(field, params, when, value))
+        return tuple(updates)
 
     def compile(self):
         predicates = self.build_predicates()
@@ -336,13 +374,14 @@ class Compiler:
                     "turn controller must be public")
         goals = {name(k): self.bool_expr(v, {}) for k, v in
                  mapping(self.raw.get("goals", {}), "goals").items()}
+        refresh = self.build_refresh()
         rules = tuple(self.build_rule(k, d, public) for k, d in
                       mapping(self.raw["decisions"], "decisions").items())
         return Specification(MappingProxyType(dict(self.types)),
                              tuple(self.fields.values()), predicates,
                              MappingProxyType(dict(self.observations)), exported,
                              MappingProxyType(invariants), rules, terminal,
-                             controller, MappingProxyType(goals), self.max_cells)
+                             controller, MappingProxyType(goals), self.max_cells, refresh)
 
 
 def children(expr):
@@ -354,7 +393,7 @@ def positive(expr, polarity=True):
     # or negation are excluded from recursive definitions.
     if expr.op == "pred" and not polarity:
         return False
-    return all(positive(c, polarity and expr.op not in ("not", "eq", "get", "pred"))
+    return all(positive(c, polarity and expr.op not in ("not", "eq", "get", "pred", "if"))
                for c in children(expr))
 
 
