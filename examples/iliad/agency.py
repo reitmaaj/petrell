@@ -5,17 +5,6 @@ character without granting that character authority over its occurrence.
 """
 from random import Random
 
-WORLD = frozenset({
-    "prevail", "win_duel", "force_back", "resist_push", "hold_ground",
-    "ward_spear", "recover_footing", "notice_fear", "learn_death",
-    "lose_armour", "suffer_losses", "breach", "counterattack",
-    "end_operation", "suspend_operation", "interrupt_duel",
-    "withdraw_host", "cease_fighting", "fulfil_promise", "abandon_operation",
-    "slay", "avenge", "aristeia",
-})
-# Some outcomes (notably a divine rescue) admit a genuine intervention.
-# Its absence is resolved separately, rather than a mortal choosing victory.
-REACTION = frozenset({"rescue"})
 LABELS = {
     "try_push": "Try to drive {target} backwards",
     "cast_spear": "Cast your spear at {target}",
@@ -44,13 +33,8 @@ LABELS = {
     "attempt_aristeia": "Launch an assault against {target}",
 }
 
-def authority(event):
-    verb = event[1]
-    if verb in WORLD:
-        return "world"
-    if verb in REACTION:
-        return "reaction"
-    return "character"
+def authority(event, authorities):
+    return authorities.get(event[1], "character")
 
 def label(event):
     _,verb,target = event
@@ -71,5 +55,5 @@ class Resolver:
         key = self.rng.choice(sorted(groups))
         return self.rng.choice(sorted(groups[key],key=str))
 
-def world_options(options,decision):
-    return tuple(t for t in options if authority(decision(t))=="world")
+def world_options(options,decision,authorities):
+    return tuple(t for t in options if authority(decision(t),authorities)=="world")

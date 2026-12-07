@@ -79,7 +79,7 @@ ready(), request(P,Q,C), exchanged(P,Q,"supplication"), plague("none") -> refuse
 ready(), request(P,Q,C), exchanged(P,Q,"supplication"), ownership(C,Q), plague("none") -> ownership(C,P), plague("none"), compensation_due(Q), event(Q,"return",P).
 ready(), refused(P,Q,C), plague("none"), patron(G,P) -> refused(P,Q,C), patron(G,P), plague("active"), request(P,Q,C), event(G,"punish",Q).
 ready(), request(P,Q,C), ownership(C,Q), plague("active") -> ownership(C,P), plague("ended"), compensation_due(Q), event(Q,"return",P).
-ready(), compensation_due(Q), prize_claim(Q), ownership(C,P), warrior(P), distinct(P,Q), allied(P,Q) -> ownership(C,Q), warrior(P), distinct(P,Q), grievance(P,Q), memory(P,"my_prize_was_taken"), event(Q,"seize",P).
+ready(), compensation_due(Q), prize_claim(Q), ownership(C,P), warrior(P), distinct(P,Q), allied(P,Q), affect(P,"honour",OldAffect0), affect_shift(OldAffect0,3,NewAffect0) -> affect(P,"honour",NewAffect0), ownership(C,Q), warrior(P), distinct(P,Q), grievance(P,Q), memory(P,"my_prize_was_taken"), event(Q,"seize",P).
 ready(), grievance(P,Q), service(P,"active"), withdrawal_available(P) -> grievance(P,Q), service(P,"withdrawn"), petition_right(P), event(P,"withdraw",Q).
 ready(), petition_right(P), patron(G,P) -> patron(G,P), divine_request(P,G), event(P,"petition",G).
 ready(), divine_request(P,G) -> divine_appeal(G), appeal_origin(P,G), event(G,"appeal","zeus").
@@ -91,7 +91,7 @@ ready(), aid(H,G), divine_rule("restricted"), favor("zeus","trojan") -> divine_r
 ready(), divine_rule("open"), divine_allegiance(G,"achaean"), intervention_available(G), pressure(N), shift(N,-2,M) -> divine_rule("open"), divine_allegiance(G,"achaean"), pressure(M), event(G,"assist","achaeans").
 ready(), crisis(), embassy_available(P), service(Q,"withdrawn") -> service(Q,"withdrawn"), offer(P,Q), encounter(P,Q,"embassy","camp"), turn(P,Q,Q,P), exchange_pass(P,Q), exchange_idle(P,Q), exchange_depth(P,Q,2), event(P,"embassy",Q).
 ready(), offer(P,Q), exchanged(P,Q,"embassy"), grievance(Q,R) -> grievance(Q,R), event(Q,"reject",P).
-ready(), offer(P,Q), exchanged(P,Q,"embassy"), grievance(Q,R), service(Q,"withdrawn") -> service(Q,"active"), reconciled(Q,R), event(Q,"accept",P).
+ready(), offer(P,Q), exchanged(P,Q,"embassy"), grievance(Q,R), service(Q,"withdrawn"), affect(Q,"honour",OldAffect0), affect_shift(OldAffect0,-2,NewAffect0) -> affect(Q,"honour",NewAffect0), service(Q,"active"), reconciled(Q,R), event(Q,"accept",P).
 ready(), crisis(), active(P), bond(P,Q), service(Q,"withdrawn"), delegation_available(Q) -> bond(P,Q), service(Q,"withdrawn"), command_request(P,Q), event(P,"request_command",Q).
 ready(), command_request(P,Q), bond(Q,P), armour(Q,"original") -> bond(Q,P), armour(Q,"loaned"), borrowed_armour(P,Q), delegated(P), event(Q,"delegate",P).
 ready(), command_request(P,Q), bond(Q,P), armour(Q,"divine") -> bond(Q,P), armour(Q,"divine"), delegated(P), event(Q,"delegate",P).
@@ -100,12 +100,13 @@ ready(), exposed(P,Q), active(P) -> delegated(P), event(P,"retreat",Q).
 ready(), campaign_live(), war_on(), delegated(P), active(P), pressure(N), shift(N,-2,M), changed(N,M) -> pressure(M), event(P,"relieve","camp").
 ready(), war_on(), exposed(P,Q), life(P,"alive"), service(P,"active"), active(Q) -> life(P,"dead"), corpse(P,Q), killed(P,Q), death_news(P,Q), ransom_available(P), event(Q,"slay",P).
 ready(), borrowed_armour(P,R), life(P,"dead"), armour(R,"loaned") -> life(P,"dead"), armour(R,"lost"), event(R,"lose_armour",P).
-ready(), death_news(C,Q), bond(P,C), life(P,"alive") -> bond(P,C), life(P,"alive"), bereaved(P,C), loss(P,Q), event(P,"learn_death",C).
-ready(), bereaved(P,C), loss(P,Q) -> mourning(P), revenge(P,Q), event(P,"mourn",C).
+ready(), death_news(C,Q), bond(P,C), life(P,"alive"), affect(P,"revenge",OldAffect0), affect_shift(OldAffect0,4,NewAffect0), affect(P,"compassion",OldAffect1), affect_shift(OldAffect1,2,NewAffect1), affect(P,"honour",OldAffect2), affect_shift(OldAffect2,-2,NewAffect2) -> affect(P,"honour",NewAffect2), affect(P,"compassion",NewAffect1), affect(P,"revenge",NewAffect0), bond(P,C), life(P,"alive"), bereaved(P,C), loss(P,Q), event(P,"learn_death",C).
+ready(), bereaved(P,C), loss(P,Q), grief_status(P,OldGrief) -> grief_status(P,"mourned"), mourning(P), revenge(P,Q), event(P,"mourn",C).
 ready(), revenge(P,Q), service(P,"withdrawn"), equipped(P) -> revenge(P,Q), service(P,"active"), event(P,"return_to_battle",Q).
-ready(), campaign_live(), war_on(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active"), equipped(P) -> life(Q,"dead"), corpse(Q,P), killed(Q,P), death_news(Q,P), ransom_available(Q), violent_excess(P), event(P,"avenge",Q).
-ready(), kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_available(C) -> kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_request(P,Q,C), encounter(P,Q,"ransom","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), memory(P,"i_have_lost_my_son"), event(P,"ransom",Q).
-ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), mourning(Q) -> mourning(Q), returned_body(C,P), event(Q,"release_body",P).
+ready(), campaign_live(), war_on(), revenge(P,Q), victory(P,Q), life(Q,"alive"), service(Q,"active"), equipped(P), affect(P,"revenge",OldAffect0), affect_shift(OldAffect0,-3,NewAffect0) -> affect(P,"revenge",NewAffect0), life(Q,"dead"), corpse(Q,P), killed(Q,P), death_news(Q,P), ransom_available(Q), violent_excess(P), event(P,"avenge",Q).
+ready(), kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_available(C), grief_status(Q,"mourned"), affect(Q,"compassion",OldAffect0), affect_shift(OldAffect0,4,NewAffect0), affect(Q,"revenge",OldAffect1), affect_shift(OldAffect1,-2,NewAffect1) -> affect(Q,"revenge",NewAffect1), affect(Q,"compassion",NewAffect0), grief_status(Q,"mourned"), kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_request(P,Q,C), encounter(P,Q,"ransom","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), memory(P,"i_have_lost_my_son"), event(P,"ransom",Q).
+ready(), kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_available(C), grief_status(Q,"unmourned") -> grief_status(Q,"unmourned"), kin(P,C), corpse(C,Q), life(P,"alive"), life(Q,"alive"), ransom_request(P,Q,C), encounter(P,Q,"ransom","camp"), turn(P,Q,P,Q), exchange_pass(P,Q), exchange_idle(P,Q), memory(P,"i_have_lost_my_son"), event(P,"ransom",Q).
+ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), mourning(Q), affect(Q,"compassion",OldAffect0), affect_shift(OldAffect0,2,NewAffect0), affect(Q,"revenge",OldAffect1), affect_shift(OldAffect1,-2,NewAffect1) -> affect(Q,"revenge",NewAffect1), affect(Q,"compassion",NewAffect0), mourning(Q), returned_body(C,P), event(Q,"release_body",P).
 ready(), ransom_request(P,Q,C), exchanged(P,Q,"ransom"), corpse(C,Q), life(Q,"alive") -> corpse(C,Q), life(Q,"alive"), ransom_declined(C), event(Q,"refuse_ransom",P).
 ready(), returned_body(C,P) -> buried(C), event(P,"bury",C).
 priority(G,"seek_aid",H,12) :- bargain_available(G), divine_rule("restricted"), sleep_power(H).

@@ -9,8 +9,7 @@ from random import Random
 from petrell import Atom
 from petrell.evaluator import Evaluator
 from .strategy import choose_strategy, adjustment
-from .values import Values
-from .deliberation import Portfolio, evaluate, utility, identity
+from .deliberation import Portfolio, utility, identity
 
 @dataclass(frozen=True)
 class Purpose:
@@ -18,105 +17,33 @@ class Purpose:
     target: str
     strength: int
 
-def purposes(state, actor):
-    result = []
-    for a in state:
-        if a.name == "grievance" and a.args[0] == actor:
-            result.append(Purpose("honour", a.args[1], 12))
-        elif a.name == "revenge" and a.args[0] == actor and not state[Atom("life", (a.args[1], "dead"))]:
-            result.append(Purpose("revenge", a.args[1], 20))
-        elif a.name == "bereaved" and a.args[0] == actor:
-            result.append(Purpose("mourning", a.args[1], 20))
-        elif a.name == "kin" and a.args[0] == actor:
-            child = a.args[1]
-            if any(x.name in ("corpse","returned_body") and x.args[0] == child for x in state):
-                result.append(Purpose("burial", child, 18))
-            elif any(x.name == "ownership" and x.args[0] == child and x.args[1] != actor for x in state):
-                result.append(Purpose("liberation", child, 14))
-            elif state[Atom("life",(child,"alive"))]:
-                result.append(Purpose("protect",child,8))
-        elif a.name == "bond" and a.args[0] == actor:
-            if any(x.name in ("corpse","returned_body") and x.args[0] == a.args[1] for x in state):
-                result.append(Purpose("burial", a.args[1], 19))
-            elif state[Atom("life",(a.args[1],"alive"))]:
-                result.append(Purpose("protect", a.args[1], 10))
-        elif a.name == "divine_allegiance" and a.args[0] == actor:
-            result.append(Purpose("aid", a.args[1], 10))
-        elif a.name == "side" and a.args[0] == actor and a.args[1] != "neutral":
-            result.append(Purpose("war", a.args[1], 5))
-    for a in state:
-        if a.name == "family_plea" and a.args[1] == actor:
-            result.append(Purpose("family",a.args[0],12))
-        if a.name == "ransom_request" and a.args[1] == actor:
-            result.append(Purpose("mercy",a.args[2],8))
-    return sorted(set(result), key=lambda p: (-p.strength, p.name, p.target))
+def purposes(snapshot, actor):
+    result = {}
+    for a in snapshot.derived:
+        if a.name == "goal_strength" and a.args[0] == actor:
+            _, name, target, strength = a.args
+            key = name, target
+            result[key] = max(result.get(key, 0), strength)
+    return sorted((Purpose(g,t,w) for (g,t),w in result.items()),
+                  key=lambda p: (-p.strength,p.name,p.target))
 
-def progress(purpose, actor, state):
-    def exists(name, *args):
-        return any(a.name == name and a.args == args for a in state)
-    def prefix(name, *args):
-        return any(a.name == name and a.args[:len(args)] == args for a in state)
-    name, target = purpose.name, purpose.target
-    if name == "protect":
-        if exists("life",target,"dead"):
-            return 0
-        if prefix("exposed",target):
-            return 1
-        if exists("service",target,"withdrawn"):
-            return 5
-        return 3
-    if name == "family":
-        if exists("service",actor,"withdrawn"):
-            return 5
-        return 1 if exists("service",actor,"active") else 3
-    if name == "mercy":
-        return 5 if prefix("returned_body",target) or exists("buried",target) else 0
-    if name == "honour":
-        if exists("reconciled", actor, target):
-            return 5
-        if not exists("grievance", actor, target):
-            return 4
-        if prefix("divine_request", actor) or any(x.name == "appeal_origin" and x.args[0] == actor for x in state):
-            return 3
-        if exists("service", actor, "withdrawn"):
-            return 2
-        return 0
-    if name == "revenge":
-        if exists("life", target, "dead"):
-            return 5
-        return 2 if exists("service", actor, "active") else 0
-    if name == "mourning":
-        return 5 if exists("mourning", actor) else 0
-    if name == "burial":
-        if exists("buried", target):
-            return 5
-        if prefix("returned_body", target):
-            return 4
-        if any(a.name == "ransom_request" and a.args[0] == actor and a.args[2] == target for a in state):
-            return 2
-        return 0
-    if name == "liberation":
-        if exists("ownership", target, actor):
-            return 5
-        if prefix("request", actor):
-            return 2
-        if prefix("refused", actor):
-            return 1
-        return 0
-    pressure = next((a.args[0] for a in state if a.name == "pressure"), 0)
-    if name == "aid":
-        if target == "achaean":
-            if prefix("bargain", actor):
-                return 1
-            if any(a.name == "aid" and a.args[1] == actor for a in state):
-                return 2
-            if exists("divine_rule", "open"):
-                return 3 + (12-pressure)/12
-        return 0
-    if name == "war":
-        base = pressure/3 if target == "trojan" else (12-pressure)/3
-        return base + (1 if exists("service",actor,"active") else 0)
-    return 0
+
+def progress_view(snapshot):
+    result = {}
+    for a in snapshot.derived:
+        if a.name == "goal_progress":
+            p,g,t,rank,value = a.args
+            key = p,g,t
+            result[key] = max(result.get(key, (-1,0)), (rank,value))
+    return lambda purpose,actor: result.get((actor,purpose.name,purpose.target), (0,0))[1]/12
+
+
+def tradeoffs(actor, portfolio, before, after):
+    b,a = progress_view(before),progress_view(after)
+    from .deliberation import Tradeoff
+    return tuple(Tradeoff(p.name,p.target,p.strength,a(p,actor)-b(p,actor))
+                 for p in portfolio)
+
 
 def priorities(snapshot):
     weights = defaultdict(lambda: 1)
@@ -128,6 +55,7 @@ def priorities(snapshot):
 def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4, portfolio=None):
     """Beam search in actual successor states; other actors are predictions."""
     portfolio = portfolio or (purpose,)
+    initial = evaluator.evaluate(state)
     frontier = [(state, (), 0.0)]
     best = (0.0, ())
     for _ in range(depth):
@@ -150,7 +78,7 @@ def lookahead(state, evaluator, decision, actor, purpose, depth=3, width=4, port
                     raise RuntimeError("invalid simulated event acknowledgement")
                 after = ack.apply(cleanup)
                 steps = path + (decision(t),)
-                gain = utility(evaluate(actor,portfolio,state,after,progress))
+                gain = utility(tradeoffs(actor,portfolio,initial,evaluator.evaluate(after)))
                 value = gain - .12 * len(steps) - .08 * sum(s[0] != actor for s in steps)
                 children.append((after, steps, value))
                 if value > best[0]:
@@ -169,7 +97,6 @@ class Policy:
         self.plans = {}
         self.strategies = {}
         self.search = None
-        self.values = Values()
         self.portfolio = Portfolio()
         self.last_tradeoffs = ()
         self.last_strategy_change = None
@@ -184,8 +111,7 @@ class Policy:
         actors = sorted(groups)
         initiative = [max(weights[decision(t)] for t in groups[a])**3 for a in actors]
         actor = self.rng.choices(actors, weights=initiative)[0]
-        available = [Purpose(p.name, p.target, max(1,p.strength+self.values.weight(actor,"compassion" if p.name == "mercy" else p.name)))
-                     for p in purposes(state, actor)]
+        available = purposes(snapshot, actor)
         available = self.portfolio.revise(actor,available)
         old = self.focus.get(actor)
         if available:
@@ -195,7 +121,7 @@ class Policy:
             self.focus.pop(actor, None)
         purpose = self.focus.get(actor)
         previous_strategy = self.strategies.get(actor)
-        strategy = choose_strategy(state, actor, purpose, previous_strategy, available, self.values)
+        strategy = choose_strategy(snapshot, actor, purpose, previous_strategy)
         self.strategies[actor] = strategy
         self.last_strategy_change = (actor,previous_strategy,strategy) if previous_strategy != strategy else None
         if previous_strategy != strategy or (identity(old) if old else None) != (identity(purpose) if purpose else None):
@@ -216,18 +142,20 @@ class Policy:
             planned = ()
         self.plans[actor] = planned
         scores = []
+        value_bonuses = {(a.args[0],a.args[1]): a.args[2] for a in snapshot.derived if a.name == "value_bonus"}
+        strategy_bonuses = {(a.args[0],a.args[1]): a.args[2] for a in state if a.name == "strategy_bonus"}
         for t in options:
-            score = weights[decision(t)] + adjustment(strategy, actor, state, decision(t)) + self.values.adjustment(decision(t))
+            score = weights[decision(t)] + adjustment(strategy, decision(t), strategy_bonuses) + value_bonuses.get((actor,decision(t)[1]),0)
             if available:
                 after = snapshot.apply((t,))
-                score += 4 * utility(evaluate(actor,available,state,after,progress))
+                score += 4 * utility(tradeoffs(actor,available,snapshot,self.search.evaluate(after)))
             if planned and decision(t) == planned[0]:
                 score += 6
             if self.last.get(actor) == decision(t):
                 score *= .6
             scores.append(max(.1, score))
         choice = self.rng.choices(options, weights=[s**3 for s in scores])[0]
-        self.last_tradeoffs = evaluate(actor,available,state,snapshot.apply((choice,)),progress)
+        self.last_tradeoffs = tradeoffs(actor,available,snapshot,self.search.evaluate(snapshot.apply((choice,))))
         self.last[actor] = decision(choice)
         for p, plan in tuple(self.plans.items()):
             if plan and plan[0] == decision(choice):

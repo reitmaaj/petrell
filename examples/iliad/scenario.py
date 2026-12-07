@@ -4,7 +4,8 @@ A first vertical slice, not yet a full 24-book simulation.
 """
 from collections import Counter
 from .policy import Policy
-from .agency import Resolver, world_options, label
+from .agency import Resolver, world_options, label, authority
+from .values import observe as observe_values
 from .provenance import Provenance
 from .threads import Threads
 from .scheduling import Scheduler
@@ -50,7 +51,7 @@ def fact(name, *args):
 def source():
     from pathlib import Path
     lines = [(Path(__file__).parent / name).read_text(encoding="utf-8")
-             for name in ("world.pmr", "episodes.pmr", "divine_war.pmr", "encounters.pmr", "operations.pmr", "duels.pmr")]
+             for name in ("world.pmr", "episodes.pmr", "divine_war.pmr", "encounters.pmr", "operations.pmr", "duels.pmr", "cognition.pmr")]
     for p, (side, prowess, value) in CAST.items():
         lines += [fact("person", p), fact("side", p, side),
                   fact("prowess", p, prowess), fact("value", p, value),
@@ -104,7 +105,15 @@ def source():
 
 def load_game():
     doc = parse(compile_participation(source()))
-    return Counter(doc.facts), Evaluator(doc.rules, doc.clauses)
+    facts = Counter(doc.facts)
+    # Instantiate declarative initial state schemas for every participant.
+    kinds = [a.args[0] for a in doc.facts if a.name == "affect_kind"]
+    agents = {a.args[0] for a in doc.facts if a.name in ("person","god")}
+    for p in sorted(agents):
+        facts[Atom("grief_status",(p,"unmourned"))] = 1
+        for kind in kinds:
+            facts[Atom("affect",(p,kind,0))] = 1
+    return facts, Evaluator(doc.rules, doc.clauses)
 
 def decision(transition):
     return next(a.args for a in transition.rhs if a.name == "event")
@@ -115,6 +124,7 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
     resolver = Resolver(seed)
     scheduler = Scheduler()
     history = []
+    authorities = {a.args[0]:a.args[1] for a in state if a.name == "event_authority"}
     provenance = Provenance(state) if trace is not None else None
     threads = Threads(state) if dramatic is not None else None
     for _ in range(turns):
@@ -123,8 +133,8 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
         options = scheduler.options(options, decision)
         if not options:
             break
-        automatic = world_options(options, decision)
-        reactions = [t for t in options if decision(t)[1] == "rescue"]
+        automatic = world_options(options, decision, authorities)
+        reactions = [t for t in options if authority(decision(t), authorities) == "reaction"]
         chosen = None
         if automatic:
             if reactions and human and any(decision(t)[0] == human for t in reactions):
@@ -170,7 +180,7 @@ def run(seed=7, turns=150, human=None, *, trace=None, dramatic=None, appraisal=N
             activities.append(observe_activity(chosen,before,state,decision))
         if deliberation is not None:
             deliberation.append((policy.last_tradeoffs, policy.last_strategy_change))
-        value_changes = policy.values.observe(before, state, history[-1])
+        value_changes = observe_values(before, state, history[-1])
         if appraisal is not None:
             appraisal.append(value_changes)
         if threads is not None:

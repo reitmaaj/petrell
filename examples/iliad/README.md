@@ -20,3 +20,7 @@ Run the independent central-arc benchmark with:
     python3 -m examples.iliad.benchmark --seeds 20 --turns 150
 
 No benchmark result or test execution is claimed for this revision. Full 24-book coverage remains outstanding.
+
+## Declarative cognition
+
+`cognition.pmr` defines goal formation, weighted progress, strategy selection and bonuses, affect arithmetic, and event authority. Affect is authoritative PMR state, updated atomically by the triggering rewrite (including in speculative successors). Python selects among derived candidates, performs bounded search and records presentation observations. Focus hysteresis, plan cache, scheduling and participation compilation remain procedural; this is still a shared-world model, not independent private brains. Goal progress uses ranked positive evidence and zero as the default; overlapping goals may coexist. No claim of identical seeded trajectories is made.
