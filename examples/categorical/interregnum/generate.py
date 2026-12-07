@@ -260,7 +260,7 @@ def world_module(c, *, phase=1):
             "Strength": numbered_values(PMAX),
             "Cohesion": numbered_values(3),
             "Fortification": numbered_values(2),
-            "MilitaryOrder": ["garrison", "assault", "withdraw"],
+            "MilitaryOrder": ["garrison", "assault", "withdraw"] + (["recon"] if phase >= 5 else []),
         }
         types.update(extra)
         domains.update(extra)
@@ -318,6 +318,37 @@ def world_module(c, *, phase=1):
         add("majority_count", ("VoteCount",), "Bool", lambda x: 2 * int(x) > len(factions))
         add("crown_vacant", (), "Bool", lambda: True, mutable=True)
         add("sovereign", (), "Faction", lambda: factions[0], mutable=True)
+    if phase >= 5:
+        extra = {
+            "Mandate": ["consolidate", "campaign", "legitimize"],
+            "FortReport": ["unknown", "0", "1", "2"],
+            "AccessReport": ["unknown", "permitted", "refused"],
+            "Epoch": numbered_values(c["days"] // 7),
+        }
+        types.update(extra)
+        domains.update(extra)
+        # One bounded last-observed report per agent per channel. Exact
+        # defences and market restrictions never appear as public fields.
+        fields["fortification"]["visibility"] = "hidden"
+        def private(key, returns, fn):
+            add(key, ("Agent",), returns, fn, mutable=True)
+            fields[key]["visibility"] = "private"
+        private("mandate", "Mandate", lambda a: "consolidate")
+        private("fort_report", "FortReport", lambda a: "unknown")
+        private("fort_report_target", "Settlement", homes.__getitem__)
+        private("fort_report_day", "Day", lambda a: "0")
+        private("dispatch_sent", "Bool", lambda a: True)
+        private("access_report", "AccessReport", lambda a: "unknown")
+        private("access_report_target", "Settlement", homes.__getitem__)
+        private("access_report_day", "Day", lambda a: "0")
+        add("market_restricted", ("Settlement",), "Bool", lambda s: False, mutable=True)
+        fields["market_restricted"]["visibility"] = "hidden"
+        add("recon_requested", ("Agent",), "Bool", lambda a: False, mutable=True)
+        add("recon_goal", ("Agent",), "Settlement", homes.__getitem__, mutable=True)
+        add("encode_fort", ("Fortification",), "FortReport", lambda x: x)
+        add("fort_gain", ("Fortification",), "Fortification", lambda x: str(min(2, int(x) + 1)))
+        add("day_epoch", ("Day",), "Epoch", lambda d: str(int(d) // 7))
+        add("previous_epoch", ("Epoch",), "Epoch", lambda e: str(max(0, int(e) - 1)))
     return {"name": "world", "declarations": declarations}
 
 def ask_quote(stock):
@@ -344,8 +375,8 @@ def grain_yield(fertility, season, population, allocation):
     return max(0, base - (2 if allocation == "workshop" else 0))
 
 
-def specification(c, *, modular=True, phase=4):
-    if phase not in (1, 2, 3, 4):
+def specification(c, *, modular=True, phase=5):
+    if phase not in (1, 2, 3, 4, 5):
         raise ValueError("unsupported Interregnum phase")
     names = json.loads((ROOT / "world.json").read_text())["modules"]
     if phase >= 2:
@@ -356,6 +387,10 @@ def specification(c, *, modular=True, phase=4):
     if phase >= 4:
         names = [{"economy_military": "economy_political", "military": "military_political"}.get(name, name)
                  for name in names] + ["politics"]
+    if phase >= 5:
+        names = [{"economy_political": "economy_intentional", "military_political": "military_intentional",
+                  "politics": "politics_intentional", "commerce": "commerce_intentional"}.get(name, name)
+                 for name in names]
     parts = [world_module(c, phase=phase)] + [
         json.loads((ROOT / "modules" / (name + ".json")).read_text())
         for name in names]
@@ -373,7 +408,7 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--failed-harvest", action="append", default=None)
     parser.add_argument("--closed-road", action="append", default=None)
-    parser.add_argument("--phase", choices=(1, 2, 3, 4), type=int, default=4)
+    parser.add_argument("--phase", choices=(1, 2, 3, 4, 5), type=int, default=5)
     parser.add_argument("--monolithic", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
