@@ -33,13 +33,13 @@ remaining(P,N) :- ammo(P,N).
 positive(N) :- decrement(N,M).
 view(L,A,B,C,S,H,T) :- exits(L,A,B,C), monster(W),
     pit_pair(I,J), bat_pair(K,M), near(L,W,S),
-    near(L,I,U), near(L,J,V), either(U,V,H),
-    near(L,K,X), near(L,M,Y), either(X,Y,T).
+    near(L,I,U), near(L,J,V), warning_count(U,V,H),
+    near(L,K,X), near(L,M,Y), warning_count(X,Y,T).
 
 report(P), hunter(P,L), remaining(P,N), view(L,A,B,C,S,H,T)
     -> turn(P), send(P,"view",L,A,B,C,N,S,H,T).
 
-turn(P), recv(P,"move",D), at(P,L), edge(L,D)
+turn(P), recv(P,"move",D), at(P,L), wake_to(L,D)
     -> at(P,D), arrival(P).
 
 arrival(P), hunter(P,L), monster(L)
@@ -110,7 +110,7 @@ def world_source(layout):
             if target != r:
                 facts.append(f'unequal({r},{target}).')
     facts.extend(f'decrement({n},{n-1}).' for n in range(1, 6))
-    facts.extend(f'either({a},{b},{a | b}).' for a in (0, 1) for b in (0, 1))
+    facts.extend(f'warning_count({a},{b},{a+b}).' for a in (0, 1) for b in (0, 1))
     return '\n'.join(facts) + '\n' + WORLD_RULES
 
 
@@ -124,7 +124,7 @@ def brain_source():
         'recv("world","event",E) -> .',
         'recv("world","end",R) -> game_over(R).',
     ))
-    rules.extend(f'{VIEW} -> send("world","move",{d}).' for d in 'ABC')
+    rules.extend(f'{VIEW} -> send("world","move",{d}).' for d in 'ABCL')
     rules.append(f'{VIEW} -> draft().')
     for n in range(6):
         args = [f'R{i}' for i in range(n)]
@@ -228,12 +228,12 @@ def play(game, *, seed=None, read=input, write=print):
             write('')
             if smell:
                 write('I smell a Wumpus!')
-            if draft:
+            for _ in range(draft):
                 write('I feel a draft.')
-            if bats:
+            for _ in range(bats):
                 write('Bats nearby!')
             write(f'You are in room {loc}. Arrows: {ammo}.')
-            write(f'Tunnels lead to {a}, {b}, {c}.')
+            write(f'Tunnels lead to {a}, {b}, {c}. (You may also stay in {loc}.)')
             actions = action_map(game)
             command = ask('Shoot or move (s/m)? ')
             if command in ('m', 'move'):
