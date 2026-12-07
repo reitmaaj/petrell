@@ -29,10 +29,25 @@ priority(P,"notice_fear",C,22) :- encounter(A,B,"family",L), turn(A,B,P,Q), chil
 priority(P,"remove",O,24) :- noticed_fear(P,C,A,B), wearing(P,O).
 priority(P,"embrace",C,24) :- comfort_ready(P,C,A,B).
 priority(P,"end_exchange",Q,10) :- encounter(A,B,K,L), turn(A,B,P,Q), exchange_ready(A,B).
-ready(), encounter(A,B,K,L), turn(A,B,P,Q), memory(P,F), reason_topic(F,K) -> encounter(A,B,K,L), turn(A,B,Q,P), uttered(A,B,P,Q,F), remembered_in(P,F), event(P,"recall",F).
-ready(), encounter(A,B,K,L), turn(A,B,P,Q), uttered(A,B,Q,P,F) -> encounter(A,B,K,L), turn(A,B,P,Q), heard(P,Q,F), exchange_ready(A,B), event(P,"acknowledge",Q).
-ready(), encounter(A,B,K,L), turn(A,B,P,Q), exchange_pass(A,B) -> encounter(A,B,K,L), turn(A,B,Q,P), exchange_ready(A,B), event(P,"pass",Q).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), memory(P,F), reason_topic(F,K), exchange_depth(A,B,N), loss_step(N,M) -> exchange_depth(A,B,M), encounter(A,B,K,L), turn(A,B,Q,P), uttered(A,B,P,Q,F), remembered_in(P,F), event(P,"recall",F).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), uttered(A,B,Q,P,F), exchange_depth(A,B,N), loss_step(N,M) -> exchange_depth(A,B,M), encounter(A,B,K,L), turn(A,B,P,Q), heard(P,Q,F), exchange_ready(A,B), event(P,"acknowledge",Q).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), exchange_pass(A,B), exchange_depth(A,B,N), loss_step(N,M) -> exchange_depth(A,B,M), encounter(A,B,K,L), turn(A,B,Q,P), exchange_ready(A,B), event(P,"pass",Q).
 ready(), encounter(A,B,"family",L), turn(A,B,P,Q), exchange_idle(A,B), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O), fear_opportunity(C,P) -> encounter(A,B,"family",L), turn(A,B,P,Q), child(C), kin(P,C), at(C,L), wearing(P,O), frightening(O), noticed_fear(P,C,A,B), event(P,"notice_fear",C).
 ready(), noticed_fear(P,C,A,B), wearing(P,O) -> holding(P,O), comfort_ready(P,C,A,B), event(P,"remove",O).
 ready(), comfort_ready(P,C,A,B) -> comforted(C,P), exchange_idle(A,B), event(P,"embrace",C).
-ready(), encounter(A,B,K,L), turn(A,B,P,Q), exchange_ready(A,B), exchange_idle(A,B) -> exchanged(A,B,K), event(P,"end_exchange",Q).
+ready(), encounter(A,B,K,L), turn(A,B,P,Q), exchange_ready(A,B), exchange_idle(A,B), exchange_depth(A,B,0) -> exchanged(A,B,K), event(P,"end_exchange",Q).
+
+memory("helen","i_left_sparta_and_my_kin").
+memory("paris","i_chose_helen_above_all").
+reason_topic("i_left_sparta_and_my_kin","family").
+reason_topic("i_chose_helen_above_all","family").
+relationship("helen","paris","ambivalent").
+relationship("paris","helen","desire").
+complaint("helen","paris","our_union_has_cost_troy_dearly").
+complaint("helen","paris","you_owe_the_trojans_courage").
+defence("paris","helen","no_man_can_command_the_gods").
+defence("paris","helen","i_still_desire_your_company").
+priority(P,"accuse",F,23) :- encounter(A,B,K,L), turn(A,B,P,Q), complaint(P,Q,F).
+priority(P,"justify",F,23) :- encounter(A,B,K,L), turn(A,B,P,Q), defence(P,Q,F).
+ready(), encounter(A,B,"family",L), turn(A,B,P,Q), complaint(P,Q,F), exchange_depth(A,B,N), loss_step(N,M) -> exchange_depth(A,B,M), encounter(A,B,"family",L), turn(A,B,Q,P), uttered(A,B,P,Q,F), reproach(P,Q,F), event(P,"accuse",F).
+ready(), encounter(A,B,"family",L), turn(A,B,P,Q), defence(P,Q,F), exchange_depth(A,B,N), loss_step(N,M) -> exchange_depth(A,B,M), encounter(A,B,"family",L), turn(A,B,Q,P), uttered(A,B,P,Q,F), justification(P,Q,F), event(P,"justify",F).
