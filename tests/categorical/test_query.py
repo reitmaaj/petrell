@@ -17,7 +17,7 @@ class QueryTests(unittest.TestCase):
                 "body": ["or", ["get", "edge", ["var", "x"], ["var", "y"]],
                          ["exists", "z", "Place", ["and",
                              ["pred", "reach", ["var", "x"], ["var", "z"]],
-                             ["get", "edge", ["var", "z"], ["var", "y"]]]]}},
+                             ["get", "edge", ["var", "z"], ["var", "y"]]]]]}},
             "decisions": {}
         }
         spec = compile_specification(raw)
