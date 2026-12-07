@@ -55,5 +55,10 @@ Do not start a long large/stress run without inspecting RSS. The native
 free category retains semantic history. This increment measures that
 cost rather than silently discarding execution paths.
 
-The checked replay and independent accounting oracle live in tests.
+A checked seven-activation replay uses the miniature world's first day:
+
+    make interregnum SIZE=miniature DAYS=7
+    python -m petrell.categorical build/interregnum/miniature-7.json --runthrough examples/categorical/interregnum/runthroughs/first_day.json --human alden --presentation symbolic
+
+The independent accounting oracle lives in tests.
 See DESIGN.md for acceptance criteria and remaining phases.

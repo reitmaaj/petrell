@@ -23,3 +23,19 @@ VIEWER ?= aetius
 # Whole checked runthrough; include all inference and state validation.
 bench-categorical:
 	PETRELL_PRESENTATION=symbolic /usr/bin/time -v $(PYTHON) -m petrell.categorical examples/categorical/$(SCENARIO)/game.json --runthrough examples/categorical/$(SCENARIO)/runthroughs/$(RUNTHROUGH).json --human $(VIEWER) --presentation symbolic >/dev/null
+
+.PHONY: interregnum bench-interregnum
+
+SIZE ?= standard
+DAYS ?= 30
+WORLD_SEED ?= 7
+SEED ?= 7
+ROUNDS ?= 1000000
+WORLD ?= build/interregnum/$(SIZE)-$(DAYS).json
+FAILED_HARVEST ?=
+
+interregnum:
+	$(PYTHON) -m examples.categorical.interregnum.generate --size $(SIZE) --days $(DAYS) --seed $(WORLD_SEED) $(if $(FAILED_HARVEST),--failed-harvest $(FAILED_HARVEST)) --output "$(WORLD)"
+
+bench-interregnum: interregnum
+	/usr/bin/time -v $(PYTHON) -m petrell.categorical "$(WORLD)" --simulate --rounds $(ROUNDS) --seed $(SEED)

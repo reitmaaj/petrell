@@ -58,7 +58,7 @@ def compose_modules(modules):
             keys(signature, ("args", "returns"))
             require(exports.get(("fields", key)) not in (None, ident),
                     ident + ": missing imported field " + key)
-            declaration = result["fields"][key]
+            declaration = mapping(result["fields"][key], "field declaration")
             require(declaration.get("args") == signature["args"] and
                     declaration.get("returns") == signature["returns"],
                     ident + ": incompatible field import " + key)
@@ -66,7 +66,7 @@ def compose_modules(modules):
             name(key)
             require(exports.get(("predicates", key)) not in (None, ident),
                     ident + ": missing imported predicate " + key)
-            declaration = result["predicates"][key]
+            declaration = mapping(result["predicates"][key], "predicate declaration")
             params = mapping(declaration.get("params"), "predicate params")
             require(list(params.values()) == sequence(signature, "predicate signature"),
                     ident + ": incompatible predicate import " + key)
