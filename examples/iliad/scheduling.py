@@ -9,6 +9,9 @@ from collections import defaultdict
 LOCAL = frozenset(("encounter","noticed_fear","comfort_ready","exchanged",
                    "family_plea","challenge","duel","duel_danger","truce_offer",
                    "command_request","operation","exposed"))
+ATOMIC = frozenset(("challenge","duel","duel_danger","exposed",
+                    "encounter","exchanged","family_plea","noticed_fear",
+                    "comfort_ready","command_request"))
 MILITARY = frozenset(("begin_assault","begin_counterattack","press_assault",
                       "press_counterattack","suffer_losses","end_operation",
                       "breach","counterattack","burn_ships","withdraw_host",
@@ -48,8 +51,17 @@ class Scheduler:
             self.age[key] += 1
         local = {k:v for k,v in groups.items()
                  if any(any(a.name in LOCAL for a in t.lhs) for t in v)}
-        if self.current in groups and self.current in local and self.steps < self.quantum:
-            return tuple(groups[self.current])
+        # A bounded encounter is one local interval of simulated time.
+        # Never preempt its enabled continuation merely because a scheduling
+        # quantum elapsed. Actual interruption rules remain in the menu.
+        if self.current in local:
+            current = local[self.current]
+            continuation = [t for t in current
+                            if any(a.name in ATOMIC for a in t.lhs)]
+            if continuation:
+                return tuple(continuation)
+            if self.steps < self.quantum:
+                return tuple(current)
         candidates = local or groups
         # After a quantum, allow an old eligible initiative to compete.
         if self.steps >= self.quantum or not local:
