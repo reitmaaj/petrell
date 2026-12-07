@@ -95,6 +95,20 @@ values, memories, beliefs, relationships, emotions and commitments. Humans
 and autonomous selectors choose from the same admissible thoughts and deeds.
 The world remains authoritative. See the [psychological sandbox](examples/psyche/README.md).
 
+## Classic Hunt the Wumpus
+
+    python -m examples.wumpus
+    python -m examples.wumpus --seed 7
+
+Gregory Yob's original cave game: 20 rooms on a dodecahedral graph, two
+bottomless pits, two super-bat colonies, one Wumpus and five crooked arrows.
+Move or shoot using the classic text prompts. A seed reproduces the initial
+layout and subsequent random choices. The world and player brain use PMR
+and positive Horn guards; the Python launcher constructs initial facts,
+selects admissible transitions and prints only private observations.
+No LLM or additional dependencies are required. The rules follow the
+[original game listing](https://www.atariarchives.org/morebasicgames/showpage.php?page=178).
+
 ## PMR
 
 Petrell uses a textual multiset-rewriting language: quoted JSON strings and
