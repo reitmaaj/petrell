@@ -390,6 +390,16 @@ class VectorEvaluation:
         reduce = any if expr.op == "exists" else all
         return tuple(int(reduce(values[i:i + n])) for i in range(0, len(values), n))
 
+    def residual_values(self, expr, rows, actor):
+        try:
+            return self.values(expr, rows, actor)
+        except EvaluationLimit:
+            if len(rows) <= 1:
+                raise
+            mid = len(rows) // 2
+            return (self.residual_values(expr, rows[:mid], actor) +
+                    self.residual_values(expr, rows[mid:], actor))
+
     def indexed_exists(self, expr, rows, actor, join):
         keys, outer, inner, residual = join
         var, typ, _ = expr.args
@@ -405,11 +415,16 @@ class VectorEvaluation:
             for j, (flag, values) in enumerate(zip(accepted, zip(*columns))):
                 if flag:
                     index.setdefault(values, []).append(j)
-            if len(self.e._fibres) >= 32:
-                self.e._fibres.clear()
+            cells = sum(map(len, index.values()))
+            while self.e._fibres and (len(self.e._fibres) >= 32 or
+                    self.e._fibre_cells + cells > 2 * self.e.spec.max_cells):
+                _, old = self.e._fibres.popitem(last=False)
+                self.e._fibre_cells -= sum(map(len, old.values()))
             self.e._fibres[cache_key] = index
+            self.e._fibre_cells += cells
             self.plan.count("join_index_rows", len(witnesses))
         else:
+            self.e._fibres.move_to_end(cache_key)
             self.plan.count("join_index_reuses")
         accepted = tuple(all(flags) for flags in zip(
             *(self.values(t, rows, actor) for t in outer))) if outer else (
@@ -421,8 +436,9 @@ class VectorEvaluation:
 
         def flush():
             if matched:
+                batch = tuple(matched)
                 flags = tuple(all(bits) for bits in zip(
-                    *(self.values(t, tuple(matched), actor) for t in residual)))
+                    *(self.residual_values(t, batch, actor) for t in residual)))
                 for i, flag in zip(owners, flags):
                     if flag:
                         result[i] = 1
@@ -546,7 +562,8 @@ class Evaluator(ReferenceEvaluator):
         self.plan.count("evaluators")
         self.values = values
         self._scalars = OrderedDict()
-        self._fibres = {}
+        self._fibres = OrderedDict()
+        self._fibre_cells = 0
         self._invariant_results = {}
         self.tables = {}
         changed = set()
@@ -610,6 +627,7 @@ class Evaluator(ReferenceEvaluator):
         # Recursive approximants are not immutable final predicate tables.
         self._scalars.clear()
         self._fibres.clear()
+        self._fibre_cells = 0
 
     def vector(self, expr, rows, actor=None):
         return VectorEvaluation(self).values(expr, rows, actor)

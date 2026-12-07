@@ -373,3 +373,38 @@ not semantic state and accepts arbitrary historical branch masks.
 The distance sentinel is the final ordinal. Use a static successor
 function on Distance to admit exactly rank-decreasing edges without
 a quadratic comparison table.
+
+## Physical finite-map evaluation
+
+The optimized evaluator hash-conses typed expressions into canonical
+DAG nodes. An evaluation frame computes intermediate ordinal vectors
+directly by mixed-radix finite table lookup, pointwise Boolean operations,
+selection and quantification. Native morphisms remain the representation
+of stored/derived functions, the public eval boundary, and the native
+fixed-point and path-rank capabilities. The original ReferenceEvaluator
+remains unchanged and independently materializes the dense native maps.
+
+Existential conjunctions with separable equalities are automatically
+planned as indexed pullbacks: witness-only terms filter the inner domain,
+equality keys index its fibres, outer-only terms filter the outer domain,
+and residual terms run only on matching bindings. Multiple equality keys,
+duplicate outer rows and empty domains are supported. Other quantifiers
+retain the general finite-product evaluation. Residual matches run in
+bounded batches; a sparse indexed query can succeed where dense product
+materialization would exceed the physical budget.
+
+Frame-local vector sharing uses canonical expression identity and row
+identity, retaining rows until eviction; scalar sharing uses the values
+of the expression's free variables and the observation viewer. Scalar
+and fibre caches clear whenever derived approximants change, including
+each recursive fixed-point pass. Only the current evaluator retains
+these caches. Invariant results, including false results, may carry to a
+successor only when every referenced stored/derived morphism is identical
+to the predecessor's. The same rule applies across historical branches.
+No checks are skipped on the basis of which command was chosen.
+
+Simulation counters now report indexed_quantifiers, join_index_rows,
+join_index_reuses, join_residual_rows, scalar_cache_hits,
+vector_cache_hits, invariant_evaluations and invariants_reused when
+nonzero. Measure them against the unchanged phase-three workload.
+No binding rebuild or scenario modification is needed.
