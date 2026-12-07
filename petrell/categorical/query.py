@@ -2,6 +2,7 @@
 from collections import OrderedDict, deque
 from itertools import product
 from math import prod
+from operator import and_, eq, or_
 from types import MappingProxyType
 
 from .schema import Expr
@@ -221,6 +222,230 @@ def conjuncts(expr):
     return (expr,)
 
 
+class ExpressionPlan:
+    """Hash-cons typed expression DAGs without recursively hashing at runtime."""
+
+    def __init__(self):
+        self._identities = {}
+        self._nodes = {}
+        self._metadata = []
+        self._joins = {}
+
+    def node(self, expr):
+        ident = id(expr)
+        if ident in self._identities:
+            return self._identities[ident][1]
+        args = tuple(("node", self.node(a)) if isinstance(a, Expr) else ("literal", a)
+                     for a in expr.args)
+        key = (expr.op, expr.typ, args)
+        if key not in self._nodes:
+            self._nodes[key] = len(self._metadata)
+            variables = free_variables(expr)
+            self._metadata.append((tuple(sorted(v for v in variables if v is not None)),
+                                   None in variables))
+        node = self._nodes[key]
+        # Keep the object alive, so Python cannot reuse its identity.
+        self._identities[ident] = (expr, node)
+        return node
+
+    def scalar_key(self, node, row, actor):
+        names, observation = self._metadata[node]
+        return (node, tuple(row[k] for k in names), row[actor] if observation else None)
+
+    def join(self, expr, actor):
+        """Recognize separable equalities in a positive existential conjunction.
+
+        Each key consists of an outer expression and a witness-only
+        expression. Other terms remain exact residual tests. Universal
+        quantifiers and nonseparable expressions take the general path.
+        """
+        key = (self.node(expr), actor)
+        if key in self._joins:
+            return self._joins[key]
+        var, typ, body = expr.args
+        outer, inner, residual, keys = [], [], [], []
+        for term in conjuncts(body):
+            variables = free_variables(term, actor)
+            if var not in variables:
+                outer.append(term)
+                continue
+            if variables <= {var}:
+                inner.append(term)
+                continue
+            if term.op == "eq":
+                x, y = term.args
+                xv, yv = free_variables(x, actor), free_variables(y, actor)
+                if xv <= {var} and var not in yv:
+                    keys.append((y, x))
+                    continue
+                if yv <= {var} and var not in xv:
+                    keys.append((x, y))
+                    continue
+            residual.append(term)
+        plan = (tuple(keys), tuple(outer), tuple(inner), tuple(residual)) if keys else None
+        self._joins[key] = plan
+        return plan
+
+
+class VectorEvaluation:
+    """One bounded physical evaluation frame.
+
+    Ordinal vectors implement finite maps extensionally. Native morphisms
+    remain the storage, fixed-point and public evaluation boundary; this
+    frame avoids constructing a native morphism for each intermediate.
+    Memoization is local to the frame, plus a bounded scalar cache in its
+    immutable evaluator. No historical evaluator is retained.
+    """
+
+    def __init__(self, evaluator):
+        self.e = evaluator
+        self.plan = evaluator.plan
+        self.memo = {}
+        self.cells = 0
+
+    def values(self, expr, rows, actor=None):
+        if len(rows) > self.e.spec.max_cells:
+            raise EvaluationLimit("query exceeds cell budget")
+        node = self.plan.expressions.node(expr)
+        scalar = len(rows) == 1
+        if scalar:
+            key = self.plan.expressions.scalar_key(node, rows[0], actor)
+            cached = self.e._scalars.get(key)
+            if cached is not None:
+                self.e._scalars.move_to_end(key)
+                self.plan.count("scalar_cache_hits")
+                return (cached,)
+        else:
+            key = (node, id(rows), actor)
+            cached = self.memo.get(key)
+            if cached is not None:
+                self.plan.count("vector_cache_hits")
+                return cached[1]
+        result = self.compute(expr, rows, actor)
+        if scalar:
+            if len(self.e._scalars) >= 1024:
+                self.e._scalars.popitem(last=False)
+            self.e._scalars[key] = result[0]
+        else:
+            # Retain row identity only within this bounded frame.
+            if (len(self.memo) >= 256 or
+                    self.cells + len(result) > 2 * self.e.spec.max_cells):
+                self.memo.clear()
+                self.cells = 0
+            self.memo[key] = (rows, result)
+            self.cells += len(result)
+        return result
+
+    def compute(self, expr, rows, actor):
+        op, args = expr.op, expr.args
+        if op == "const":
+            return (args[0],) * len(rows)
+        if op == "var":
+            return tuple(row[args[0]] for row in rows)
+        if op in ("get", "pred"):
+            tables = self.e.tables if op == "get" else self.e.derived
+            types, function = tables[args[0]]
+            values = function.values()
+            if not types:
+                return values * len(rows)
+            columns = tuple(self.values(a, rows, actor) for a in args[1:])
+            if len(types) == 1:
+                return tuple(map(values.__getitem__, columns[0]))
+            indices = columns[0]
+            for typ, column in zip(types[1:], columns[1:]):
+                size = self.e.spec.size(typ)
+                indices = tuple(i * size + v for i, v in zip(indices, column))
+            return tuple(map(values.__getitem__, indices))
+        if op == "obs":
+            return self.values(self.e.spec.observations[args[0]],
+                               tuple({"self": row[actor]} for row in rows))
+        if op in ("exists", "forall"):
+            return self.quantify(expr, rows, actor)
+        columns = tuple(self.values(a, rows, actor) for a in args)
+        if op == "eq":
+            return tuple(map(int, map(eq, *columns)))
+        if op == "if":
+            return tuple(y if flag else n for flag, y, n in zip(*columns))
+        if op == "not":
+            return tuple(1 - x for x in columns[0])
+        operation = and_ if op == "and" else or_
+        result = columns[0]
+        for other in columns[1:]:
+            result = tuple(map(operation, result, other))
+        return result
+
+    def quantify(self, expr, rows, actor):
+        var, typ, body = expr.args
+        n = self.e.spec.size(typ)
+        if expr.op == "exists":
+            join = self.plan.expressions.join(expr, actor)
+            if join is not None:
+                return self.indexed_exists(expr, rows, actor, join)
+        if len(rows) * n > self.e.spec.max_cells:
+            raise EvaluationLimit("quantifier exceeds cell budget")
+        if not n:
+            return (int(expr.op == "forall"),) * len(rows)
+        extended = tuple(dict(row, **{var: j}) for row in rows for j in range(n))
+        values = self.values(body, extended, actor)
+        reduce = any if expr.op == "exists" else all
+        return tuple(int(reduce(values[i:i + n])) for i in range(0, len(values), n))
+
+    def indexed_exists(self, expr, rows, actor, join):
+        keys, outer, inner, residual = join
+        var, typ, _ = expr.args
+        cache_key = (self.plan.expressions.node(expr), actor)
+        index = self.e._fibres.get(cache_key)
+        if index is None:
+            witnesses = self.e.rows(((var, typ),))
+            accepted = tuple(all(flags) for flags in zip(
+                *(self.values(t, witnesses, actor) for t in inner))) if inner else (
+                    True,) * len(witnesses)
+            columns = tuple(self.values(k, witnesses, actor) for _, k in keys)
+            index = {}
+            for j, (flag, values) in enumerate(zip(accepted, zip(*columns))):
+                if flag:
+                    index.setdefault(values, []).append(j)
+            if len(self.e._fibres) >= 32:
+                self.e._fibres.clear()
+            self.e._fibres[cache_key] = index
+            self.plan.count("join_index_rows", len(witnesses))
+        else:
+            self.plan.count("join_index_reuses")
+        accepted = tuple(all(flags) for flags in zip(
+            *(self.values(t, rows, actor) for t in outer))) if outer else (
+                True,) * len(rows)
+        columns = tuple(self.values(k, rows, actor) for k, _ in keys)
+        result = [0] * len(rows)
+        matched, owners = [], []
+        self.plan.count("indexed_quantifiers")
+
+        def flush():
+            if matched:
+                flags = tuple(all(bits) for bits in zip(
+                    *(self.values(t, tuple(matched), actor) for t in residual)))
+                for i, flag in zip(owners, flags):
+                    if flag:
+                        result[i] = 1
+                self.plan.count("join_residual_rows", len(matched))
+                matched.clear()
+                owners.clear()
+
+        for i, (flag, values) in enumerate(zip(accepted, zip(*columns))):
+            if not flag:
+                continue
+            fibre = index.get(values, ())
+            if not residual:
+                result[i] = int(bool(fibre))
+                continue
+            for witness in fibre:
+                matched.append(dict(rows[i], **{var: witness}))
+                owners.append(i)
+                if len(matched) >= self.e.spec.max_cells:
+                    flush()
+        flush()
+        return tuple(result)
+
+
 class InferencePlan:
     """One reusable plan per specification and native category.
 
@@ -238,6 +463,8 @@ class InferencePlan:
         self._projections = OrderedDict()
         self._projection_cells = 0
         self._path_solvers = {}
+        self.expressions = ExpressionPlan()
+        self.invariant_dependencies = {k: dependencies(e) for k, e in spec.invariants.items()}
         self.guards = {rule.name: tuple((term, free_variables(term, rule.by))
                                        for term in conjuncts(rule.guard))
                        for rule in spec.rules}
@@ -319,6 +546,8 @@ class Evaluator(ReferenceEvaluator):
         self.plan.count("evaluators")
         self.values = values
         self._scalars = OrderedDict()
+        self._fibres = {}
+        self._invariant_results = {}
         self.tables = {}
         changed = set()
         for i, (field, table) in enumerate(zip(spec.fields, values)):
@@ -344,6 +573,14 @@ class Evaluator(ReferenceEvaluator):
                 changed.add(path.name)
         self.derived = {}
         self.close_predicates(previous, changed)
+        self._clear_expression_cache()
+        if previous is not None:
+            for k, result in previous._invariant_results.items():
+                fields, predicates = self.plan.invariant_dependencies[k]
+                if (all(self.tables[f][1] is previous.tables[f][1] for f in fields) and
+                        all(self.derived[p][1] is previous.derived[p][1] for p in predicates)):
+                    self._invariant_results[k] = result
+                    self.plan.count("invariants_reused")
 
     def path_ranks(self, path):
         if path.name not in self.plan._path_solvers:
@@ -369,63 +606,32 @@ class Evaluator(ReferenceEvaluator):
     def rows(self, params, fixed=None):
         return self.plan.rows(params, fixed)
 
-    def vector(self, expr, rows, actor):
-        # A variable or constant is already an index vector. Avoid creating
-        # an intermediate native function only to copy it straight back.
-        if expr.op == "var":
-            return tuple(row[expr.args[0]] for row in rows)
-        if expr.op == "const":
-            return (expr.args[0],) * len(rows)
-        return self.eval(expr, rows, actor).values()
+    def _clear_expression_cache(self):
+        # Recursive approximants are not immutable final predicate tables.
+        self._scalars.clear()
+        self._fibres.clear()
 
-    def lookup(self, table, exprs, rows, actor):
-        types, function = table
-        indices = [0] * len(rows)
-        for typ, expr in zip(types, exprs):
-            size = self.spec.size(typ)
-            indices = [i * size + v for i, v in
-                       zip(indices, self.vector(expr, rows, actor))]
-        projection = self.category.function(self.plan.ordinal(len(rows)),
-                                            function.dom, indices)
-        return function @ projection
-
-    def quantifier(self, expr, rows, actor):
-        var, typ, body = expr.args
-        n = self.spec.size(typ)
-        if len(rows) * n > self.spec.max_cells:
-            raise EvaluationLimit("quantifier exceeds cell budget")
-        extended = tuple(dict(row, **{var: j}) for row in rows for j in range(n))
-        predicate = self.eval(body, extended, actor)
-        projection = self.plan.quantifier_projection(len(rows), n)
-        return getattr(self.logic, expr.op)(projection, predicate)
+    def vector(self, expr, rows, actor=None):
+        return VectorEvaluation(self).values(expr, rows, actor)
 
     def eval(self, expr, rows, actor=None):
-        if expr.op == "eq":
-            a, b = (self.vector(x, rows, actor) for x in expr.args)
-            return self.function("Bool", (int(x == y) for x, y in zip(a, b)))
-        if expr.op == "if":
-            flags, yes, no = (self.vector(x, rows, actor) for x in expr.args)
-            return self.function(expr.typ, (y if flag else n for flag, y, n in
-                                           zip(flags, yes, no)))
-        return super().eval(expr, rows, actor)
+        return self.function(expr.typ, self.vector(expr, rows, actor))
 
     def scalar(self, expr, row=None, actor=None):
-        key = (expr, tuple(sorted(row.items())) if row is not None else (), actor)
-        if key in self._scalars:
-            self._scalars.move_to_end(key)
-            return self._scalars[key]
-        value = super().scalar(expr, row, actor)
-        if len(self._scalars) >= 512:
-            self._scalars.popitem(last=False)
-        self._scalars[key] = value
-        return value
+        return self.vector(expr, ({} if row is None else row,), actor)[0]
+
+    def invariant(self, name):
+        if name not in self._invariant_results:
+            self._invariant_results[name] = self.scalar(self.spec.invariants[name])
+            self.plan.count("invariant_evaluations")
+        return self._invariant_results[name]
 
     def batched_values(self, expr, rows, actor=None):
         """Bound intermediate products; scalar evaluation remains the limit."""
         if not rows:
             return ()
         try:
-            return self.eval(expr, rows, actor).values()
+            return self.vector(expr, rows, actor)
         except EvaluationLimit:
             if len(rows) == 1:
                 raise
@@ -500,6 +706,7 @@ class Evaluator(ReferenceEvaluator):
             else:
                 p = members[0]
                 self.plan.count("predicate_evaluations")
+                self._clear_expression_cache()
                 self.derived[p.name] = (tuple(t for _, t in p.params),
                                         self.eval(p.body, self.rows(p.params)))
             for p in members:
@@ -525,8 +732,9 @@ class Evaluator(ReferenceEvaluator):
             self.plan.count("recursive_passes")
             self.plan.count("predicate_evaluations", len(members))
             unpack(current.values())
+            self._clear_expression_cache()
             return self.function("Bool", (v for p, rows in definitions
-                                          for v in self.eval(p.body, rows).values()))
+                                          for v in self.vector(p.body, rows)))
 
         bottom = self.logic.bottom(self.plan.ordinal(size))
         fixed, _ = self.category.fixed_point(bottom, step, size + 1)

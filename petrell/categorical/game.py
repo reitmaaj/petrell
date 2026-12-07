@@ -132,8 +132,8 @@ class Game:
         return self._terminal(self._evaluator(state))
 
     def _violations(self, evaluator):
-        return tuple(k for k, e in self.spec.invariants.items()
-                     if not evaluator.scalar(e))
+        return tuple(k for k in self.spec.invariants
+                     if not evaluator.invariant(k))
 
     def _controller(self, evaluator):
         return (None if self.spec.controller is None else
