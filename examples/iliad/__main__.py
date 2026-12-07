@@ -29,7 +29,45 @@ def main():
         appraisal = []
         deliberation = []
         activities = []
-        state, history = run(a.seed, a.turns, None if a.human == "none" else a.human, trace=trace, dramatic=dramatic, appraisal=appraisal, deliberation=deliberation, activities=activities)
+        interactive = a.human != "none"
+        cursor = 0
+        frame_number = 0
+
+        def present_interval(history, lo, hi):
+            nonlocal frame_number
+            if lo >= hi:
+                return
+            frame_number += 1
+            facts = Counter()
+            for j in range(lo,hi):
+                facts[Atom("event",(j+1,*history[j]))] = 1
+                for subject in activities[j].subjects:
+                    facts[Atom("event_subject",(j+1,*subject))] = 1
+            if activities[lo].location:
+                facts[Atom("setting",(activities[lo].location,))] = 1
+            if lo:
+                facts[Atom("earlier_event",(lo,*history[lo-1]))] = 1
+            if session is None:
+                for j in range(lo,hi):
+                    print(j+1,*history[j])
+            else:
+                session.display(make_frame("epic",frame_number,"scene",facts),print)
+
+        def before_choice(history, choices):
+            nonlocal cursor
+            present_interval(history,cursor,len(history))
+            cursor = len(history)
+            print(f"\nWhat does {a.human.capitalize()} do?")
+
+        if interactive:
+            print("In the tenth year of the war, the Achaeans lay before Troy.")
+        state, history = run(a.seed, a.turns, None if a.human == "none" else a.human, trace=trace, dramatic=dramatic, appraisal=appraisal, deliberation=deliberation, activities=activities, before_choice=before_choice if interactive else None)
+        if interactive:
+            present_interval(history,cursor,len(history))
+            print("Simulation ended:",len(history),"events")
+            if a.diagnostics:
+                print("Narrative diagnostics:",coherence(history,dramatic,trace))
+            return
         reports = list(assess(dramatic))
         candidates = [r.event for r in reports if r.candidate]
         end = candidates[0] if a.ending == "closure" and candidates else len(history)
