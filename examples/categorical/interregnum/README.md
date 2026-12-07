@@ -1,8 +1,8 @@
-# The Interregnum — phases 0 through 4
+# The Interregnum — phases 0 through 5
 
 A living finite kingdom. The living-world increment implements geography, scheduling,
 seasonal production, rationing, storage, hunger, demographic loss,
-personal travel, foraging and relief transfers. Phase 2 adds market quotes, conserved coins, cargo missions and dynamic shortest routes. Phase 3 adds resource-mediated warfare. Phase 4 adds political institutions, recognition, treaties, taxation, funded commissions and contested succession. General strategic planning remains a later increment.
+personal travel, foraging and relief transfers. Phase 2 adds market quotes, conserved coins, cargo missions and dynamic shortest routes. Phase 3 adds resource-mediated warfare. Phase 4 adds political institutions, recognition, treaties, taxation, funded commissions and contested succession. Phase 5 adds persistent private mandates, reconnaissance, time-stamped reports and uncertain military and market outcomes. General search-based planning remains outside the current model.
 
 Generate a checked ordinary categorical specification from static data:
 
@@ -171,7 +171,7 @@ and branch-safe native path updates. Initial state fixtures exercise
 specific military situations without bypassing admission or resolution.
 No game-specific Python executes during play.
 
-## Political institutions (phase 4, default)
+## Political institutions (phase 4)
 
 Each faction has an autonomous council, scheduled weekly after ordinary
 institutions. The council holds its own existing Money balance and a
@@ -259,3 +259,93 @@ runtime or native binding is required.
 Use --presentation llm and --context examples/categorical/interregnum/presentation.txt
 for prose rendering. The council acts weekly, not daily. Playing a town
 or a company exposes the other sides of the same political system.
+
+## Intentional agency and intelligence (phase 5, default)
+
+Phase 5 changes the information boundary and adds declarative multi-turn
+coordination. All changes are confined to the static world generator
+and ordinary declaration modules; the evaluator, scheduler and native
+binding remain unchanged. The earlier phases retain their declarations.
+
+Councils maintain a private mandate: consolidate, campaign or legitimize.
+Changing mandate takes a scheduled institutional action. Fiscal capacity,
+civilian grievance, contested recognition and viable objectives influence
+the autonomous mandate choice. A mandate reweights admissible relief,
+diplomacy, patronage, commissions and political endorsement actions;
+it does not compel another agent to act. A council's public settlement
+objective and the company's commission remain distinct persistent
+commitments.
+
+Reconnaissance requires a council request, a company's acceptance,
+physical movement along open roads, a local scout action and a dispatch.
+Requests name the council's standing target. A pending request prevents
+a competing commission; the company may abandon reconnaissance, and
+its council may cancel the request. Daily rations and ordinary military
+constraints still apply. Dispatch is an explicit communication action
+but abstracts away messenger travel. The recipient receives the
+observation date, not the transmission date. A report for the same
+target cannot overwrite a more recent report. The company may withdraw
+after completing a reconnaissance request.
+
+Exact fortification levels are hidden. The settlement observes its own
+defences, and a company can scout a settlement at its current position.
+Each agent retains one last-known fortification report and one
+last-known market-access report, each with a settlement and observation
+day. An unknown report is distinct from any actual level or access
+status. Reports in the current or previous seven-day epoch count as
+recent for policy purposes (age 0–13 days); staleness never erases their
+historical contents. Scouts and dispatches are private event records.
+Council requests and physical movements remain public. No live global
+refresh exposes hidden conditions to remote observers.
+
+Siege and occupation commands are attempts. Their public guards no
+longer test hidden fortifications. At resolution the actual defence
+level selects the outcome. A failed occupation or a siege of an already
+open city consumes the ordinary daily ration, but does not create
+control, damage defences or expend iron. Attempts reveal the defence
+level to their actor. A settlement may repair one level of fortification
+with two timber lots, while still performing its ordinary daily
+production, consumption and tax calculation.
+
+The hidden local market restriction affects merchants of hostile
+factions, not all merchants. Restricting or reopening a market is a
+settlement decision alongside daily subsistence. Existing market quotes,
+stocks and cash remain public; the access policy itself does not.
+A merchant can inspect access locally or learn it from a purchase/sale
+attempt. A refusal advances the schedule but transfers neither cargo
+nor money. A recent refusal lowers preferences for that market and can
+make redirection admissible. Access reports are historical observations,
+not guarantees. Distinguish publicly feasible prices from locally
+permitted transactions.
+
+This implements finite private beliefs and persistent local policy,
+not arbitrary belief logic or search-based strategic planning. Troop
+positions, strength, diplomatic relations, recognition, routes and
+inventories remain public. Observers can sometimes infer hidden
+conditions from public effects. Reports are truthful when observed
+and can become stale; deliberate disinformation is not modeled.
+Preference weights are heuristic and may produce unsuccessful missions,
+oscillation or inactivity. All decisions use the same generic
+observation-safe admission and weighted preference mechanism.
+
+Phase 5 adds eleven command families (63 total), without adding agents.
+The two report channels and mandate use unary Agent fields; there is
+no Agent x Settlement x Day intelligence table. The largest rule domain
+remains 84,672 bindings in stress.
+
+    make bench-interregnum SIZE=miniature DAYS=90 PHASE=5
+    make bench-interregnum SIZE=standard DAYS=30 PHASE=5
+    make bench-interregnum SIZE=standard DAYS=360 PHASE=5
+    make bench-interregnum SIZE=large DAYS=30 PHASE=5
+    make bench-interregnum SIZE=stress DAYS=7 PHASE=5
+
+    make interregnum SIZE=standard DAYS=360 PHASE=5
+    python -m petrell.categorical build/interregnum/standard-360-p5.json --human council_crown --coalesce --rounds 1000 --presentation symbolic
+
+The phase-five tests compare worlds that differ only in hidden
+fortification or market access. The actor's observations, admitted
+menu and autonomous choice must agree before the attempted action,
+while the outcome can differ. The tests also exercise reconnaissance,
+dispatch timestamps, rejection of older reports, stale intelligence,
+private mandates, both timber repair paths, and an autonomous 28-day
+accounting run. No binding rebuild is required.

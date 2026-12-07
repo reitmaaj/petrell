@@ -349,6 +349,8 @@ missions using dynamic, native family-indexed shortest routes to the living
 resource economy. Phase 3 adds resource-mediated military formations, recruitment, wages,
 combat, sieges and occupation. Phase 4 adds autonomous faction councils,
 recognition, taxation, treaties, commissions and contested crown accession.
+Phase 5 adds private mandates, reconnaissance, bounded last-known reports,
+and uncertain military and market outcomes.
 
     make bench-interregnum SIZE=miniature DAYS=7
     make bench-interregnum SIZE=standard DAYS=30

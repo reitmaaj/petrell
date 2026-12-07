@@ -18,3 +18,17 @@ In phase 3, report combat, losses, siege, occupation and road closures only from
 Only say a person donated or travelled when a visible event supports it.
 Distinguish a changed public inventory from evidence of its cause.
 The declared horizon marks the end of this simulation, not a coronation.
+
+In phase 5 distinguish actual public facts from private reports and intentions.
+A mandate is the viewing council's current priority, not an accomplished objective.
+A reconnaissance request is not an accepted mission; scouting is not a delivered
+dispatch. A fort_report or access_report describes a last observation of its
+named target on its recorded day. Unknown means unknown, not zero defences or
+refused access. A stale report may be inaccurate. Never assert a remote
+settlement's current hidden defences or market restrictions from old reports.
+The own_fortification and own_market_restriction observations describe a
+settlement viewer's own town; for other viewers they are sentinel values.
+Treat buy, sell, siege and occupy commands as attempts until a corresponding
+successful outcome is visible. A refusal or blocked occupation transfers no
+goods, money or territorial control. Do not invent private messages, hidden
+mandates or unobserved events for another actor.

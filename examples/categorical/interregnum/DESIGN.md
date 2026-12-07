@@ -145,3 +145,44 @@ stabilization, information asymmetry and political actors' beliefs.
 Existing weighted local preferences can produce oscillations or stagnation;
 the intent is a compositional substrate, not historical realism or a
 proof of long-term political equilibrium.
+
+## Phase 5: intentional agency, reports and partial observability
+
+The scenario adds no evaluator semantics. A private mandate is a
+persistent finite field that influences preference scoring. Adoption is
+a real transition, not a Python-side policy switch. Council objectives,
+commissions and recon requests connect agents without identifying
+their interests or collapsing them into a single planner.
+
+The epistemic boundary separates actual hidden fortification and
+market-access state from actor-local, time-stamped report fields.
+Observations expose only the settlement's own defence/access state.
+Commands and preferences read public facts and the acting agent's
+own report or mandate. Outcome selection can read actual hidden
+state. Thus two worlds with identical public and actor-local inputs
+admit identical commands and rank them identically even if a given
+command resolves differently. This is observation-equivalent admission,
+not a claim of probabilistic secrecy against inference from public
+consequences. Reports are single-slot bounded memories for each agent.
+They retain observation time on transfer, and a newer report for
+the same target wins over an older dispatch.
+
+The reconnaissance lifecycle is request / accept / move / observe /
+dispatch / withdraw or abandon. Existing route ranks govern motion,
+and common company ration effects govern every activation. Councils
+can use received intelligence in campaign preferences. Market refusals
+and unsuccessful occupation attempts resolve without phantom material
+transfers. Settlement policy changes preserve daily subsistence and
+taxation; fortification repair consumes timber, with a separate
+production-aware outcome when timber is the settlement's specialty.
+
+Acceptance: compile all four sizes, preserve phases 1–4, compare hidden
+worlds' observable facts and autonomous choices, exercise explicit
+information transfer and staleness, conserve resources on failure and
+repair, and audit the ordinary autonomous schedule. No new native
+operations, global intelligence sweep or unbounded memory tables.
+Remaining limitations: no general epistemic inference, counterfactual
+planning, deception, message latency, faction-level information
+sharing or comprehensive hidden world. Phase 6 should benchmark and
+validate the whole system and examine longitudinal political/economic
+stability across seeds before adding further mechanisms.
