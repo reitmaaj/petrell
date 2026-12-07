@@ -353,7 +353,7 @@
           "s": "Settlement"
         },
         "by": "a",
-        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","4"]]],["not",["get","m_less",["get","m_room",["get","money",["get","settlement_agent",["var","s"]]]],["const","Money","4"]]],["not",["eq",["get","grievance",["var","s"]],["const","Grievance","0"]]]]],
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","4"]]],["not",["get","m_less",["get","m_room",["get","money",["get","settlement_agent",["var","s"]]]],["const","Money","4"]]],["not",["eq",["get","grievance",["var","s"]],["const","Grievance","0"]]]]],
         "preferences": [
           {
             "when": ["const","Bool",true],

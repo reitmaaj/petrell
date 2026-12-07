@@ -105,3 +105,43 @@ material and money; siege reduces output, closure changes route ranks,
 occupation preserves allegiance; weighted combat records a loss; actual
 autonomous military actions occur. Exhaustive global verification and
 large/stress performance require native execution.
+
+## Phase 4: autonomous political institutions
+
+Politics extends the ordinary Agent scheduler with weekly council actors.
+The three authority relations (allegiance, control, recognition) remain
+independent. Tax and royal dues are actual conserved monetary transfers,
+not accumulated abstract influence. Company patronage is similarly
+funded by a council's stock of coins. Recognition can lag occupation;
+local resistance requires grievance and absence of the controller's
+active garrison. Civilian political decisions retain ordinary daily
+subsistence. Company political decisions retain ordinary daily rations.
+Treaty status changes hostile inference, not allegiance, and therefore
+changes ordinary military admission and siege production.
+
+Crown accession requires a credible candidate and strict majority of
+faction council ballots. This is a corporate office, not a dynastic
+simulation. Incremental vote tallies are ordinary bounded finite fields
+updated atomically; the independent regression ledger recomputes them
+from the actual endorsements at every committed transition. The crown's
+fiscal privileges are conditional on being seated and on the counterparty's
+endorsement. Council objectives and company commissions persist across
+activations; a company may default, satisfy its objective, or be released
+by changed diplomacy. Funded commissions can support activity but do not
+guarantee operational success.
+
+Acceptance: all world sizes compile; no previous phase's declarations
+or schedule change; taxes conserve money and follow recognition rather
+than raw occupation; a peace acceptance removes previously admissible
+hostilities; a commission transfers the advertised fee only upon
+acceptance; the crown can gain and lose majority support; reconstitution
+conserves civilian/military groups and supplies. Run the independent
+accounting oracle through a full 28-day miniature schedule. Benchmark
+the standard/large/stress worlds with actual native execution.
+
+Outstanding: more sophisticated strategic planning, durable and more
+general contract obligations, faction-specific trade access, economic
+stabilization, information asymmetry and political actors' beliefs.
+Existing weighted local preferences can produce oscillations or stagnation;
+the intent is a compositional substrate, not historical realism or a
+proof of long-term political equilibrium.

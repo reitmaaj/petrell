@@ -314,6 +314,32 @@ class PoliticsTests(unittest.TestCase):
         self.assertEqual(audit.get(state, "money", CROWN), "10")
         self.assertEqual(audit.get(state, "money", NORTH), "18")
 
+    def test_unfunded_commission_and_relief(self):
+        raw = self.raw(actor=A)
+        set_field(raw, "commission", (A,), "offered")
+        set_field(raw, "commission_goal", (A,), GREY)
+        set_field(raw, "money", (CROWN,), "5")
+        game, audit, state = self.start(raw)
+        self.assertNotIn("accept_commission", self.menu(game, state))
+        raw = self.raw(actor=CROWN, day=6)
+        set_field(raw, "commission", (A,), "offered")
+        set_field(raw, "commission_goal", (A,), GREY)
+        set_field(raw, "money", (CROWN,), "5")
+        game, audit, state = self.start(raw)
+        after = self.command(game, audit, state, "cancel_commission", f=A)
+        self.assertEqual(audit.get(after, "commission", A), "none")
+        self.assertEqual(audit.get(after, "money", CROWN), "5")
+
+        raw = self.raw(actor=CROWN, day=6)
+        set_field(raw, "control", (GREY,), "crown")
+        set_field(raw, "grievance", (GREY,), "2")
+        game, audit, state = self.start(raw)
+        after = self.command(game, audit, state, "grant_relief", s=GREY)
+        self.assertEqual(audit.get(after, "grievance", GREY), "1")
+        self.assertEqual(audit.get(after, "recognition", GREY), "house_north")
+        self.assertEqual(audit.get(after, "money", CROWN), "4")
+        self.assertEqual(audit.get(after, "money", "town_greyhaven"), "52")
+
     def test_reconstitution_and_autonomous_accounting(self):
         raw = self.raw(actor=A)
         set_field(raw, "strength", (A,), "0")

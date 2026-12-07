@@ -347,7 +347,8 @@ modular declarative medieval kingdom and headless simulation benchmark.
 The current increment adds conserved-money market transactions and cargo
 missions using dynamic, native family-indexed shortest routes to the living
 resource economy. Phase 3 adds resource-mediated military formations, recruitment, wages,
-combat, sieges and occupation; political mechanics remain later phases.
+combat, sieges and occupation. Phase 4 adds autonomous faction councils,
+recognition, taxation, treaties, commissions and contested crown accession.
 
     make bench-interregnum SIZE=miniature DAYS=7
     make bench-interregnum SIZE=standard DAYS=30

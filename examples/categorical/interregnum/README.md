@@ -1,8 +1,8 @@
-# The Interregnum — phases 0 through 3
+# The Interregnum — phases 0 through 4
 
 A living finite kingdom. The living-world increment implements geography, scheduling,
 seasonal production, rationing, storage, hunger, demographic loss,
-personal travel, foraging and relief transfers. Phase 2 adds market quotes, conserved coins, cargo missions and dynamic shortest routes. Phase 3 adds resource-mediated warfare. Political succession and general strategic goals remain later increments.
+personal travel, foraging and relief transfers. Phase 2 adds market quotes, conserved coins, cargo missions and dynamic shortest routes. Phase 3 adds resource-mediated warfare. Phase 4 adds political institutions, recognition, treaties, taxation, funded commissions and contested succession. General strategic planning remains a later increment.
 
 Generate a checked ordinary categorical specification from static data:
 
@@ -113,7 +113,7 @@ a06d1c74459070c06c4d709ae63b7ff6aacb5022b2c356a437d4c7a5eb5df0e3.
 The history-index change does not drop vertices or edges.
 Phase 2 performance is a separate workload, not a before/after comparison.
 
-## Warfare (phase 3, default)
+## Warfare (phase 3)
 
 Companies are ordinary scheduled agents with strength (population groups),
 cohesion, existing stock and money, and a persistent garrison, assault or
@@ -164,9 +164,98 @@ siege production modifiers. All other agents retain their earlier rules.
     make interregnum SIZE=standard DAYS=360 PHASE=3
     python -m petrell.categorical build/interregnum/standard-360-p3.json --human company_001 --coalesce --rounds 1000 --presentation symbolic
 
-Existing PHASE=1 and PHASE=2 benchmarks remain independently selectable.
+Existing PHASE=1, PHASE=2 and PHASE=3 benchmarks remain independently selectable.
 The military regression oracle checks per-agent stock and money, cargo,
 population transfers, losses, rations, siege production, route detours,
 and branch-safe native path updates. Initial state fixtures exercise
 specific military situations without bypassing admission or resolution.
 No game-specific Python executes during play.
+
+## Political institutions (phase 4, default)
+
+Each faction has an autonomous council, scheduled weekly after ordinary
+institutions. The council holds its own existing Money balance and a
+persistent settlement objective. Council identity is distinct from the
+settlement at which it is located. One council and eight initially
+endowed coins per faction are added only in phase 4.
+
+Three independent political relations matter:
+- allegiance: the settlement's original faction or a company's affiliation;
+- control: the current territorial power;
+- recognition: the authority accepted by the settlement.
+
+Recognition does not automatically follow conquest. A weekly settlement
+activation remits two coins to its controller's council only if that
+controller is recognized, grievance is below three, the settlement is
+populated and not besieged, and the payer retains at least eight coins.
+Capacity constraints also apply. No coins are created. Tax_paid records
+the latest town activation, not cumulative revenue. A town can instead
+recognize its controller or reclaim self-rule, while still producing and
+consuming its daily resources; those choices pay no tax that activation.
+
+Hunger and siege increase grievance, as do requisition and occupation.
+A fed, unbesieged settlement reduces grievance by one on the weekly
+activation. A council can spend four coins on relief at a controlled
+settlement, reducing grievance even without prior recognition. The
+transfer represents abstract monetary assistance, not delivered grain.
+Recognition requires low grievance and no siege. A sufficiently populous
+settlement at maximum grievance can reclaim control for its original
+allegiance if the current controller has no active local company.
+This is a local political withdrawal of control, not a simulated uprising
+with combat casualties.
+
+A peace offer changes no hostility by itself. Acceptance installs both
+directions of a bilateral pact atomically. Breaking the pact restores
+hostility. Military attack, siege, occupation and assault admission use
+the hostile predicate rather than raw allegiance inequality. A treaty
+can end the siege production penalty and release active commissions.
+Allies retain distinct territory and treasuries; no transitive alliance
+closure or shared resource pool is assumed.
+
+A council chooses a standing hostile settlement objective and offers a
+commission to one affiliated active formation at a time per activation.
+The company's offer/active/none state records a persistent commitment.
+An offer itself transfers no money. Acceptance rechecks funds, capacity,
+hostility and reachability, transfers six coins and sets the assault
+objective. Fulfilment at the controlled target improves service standing.
+Default lowers standing; a treaty can release an incompatible obligation
+without a default. A council may cancel an obsolete or unfunded offer.
+The prepaid grant is not refunded; no legal enforcement or escrow is
+modeled. A council can separately subsidize a cash-poor active company.
+A destroyed home company can reconstitute by transferring a civilian group
+and four local grain lots, without creating either resource.
+
+Each council has one endorsement ballot. The vote tally changes by one
+on each side of an endorsement change. A credible claimant must control
+and enjoy recognition from at least one populated settlement. Strict
+majority support and credibility permit accession when the crown is
+vacant. Loss of either permits a council to declare it vacant again.
+The stored sovereign value is meaningful only while crown_vacant is false.
+Recognizing a local controller and endorsing a crown claimant are
+different processes. A seated ruler receives dues from solvent endorsing
+councils and can subsidize poorer supporters. These weekly actions
+compete with diplomacy, relief and military patronage. No genealogy,
+individual monarch lifespan, general legal code or compulsory debt
+collection is modeled. A council's preference weights choose among the
+actual admissible actions; succession is not a scripted event.
+
+The phase-4 configurations contain 11, 68, 200 and 588 agents. Each
+council adds one activation per completed seven-day week; previous phases
+keep their original schedules. The largest rule domain is Agent x
+Formation (84,672 bindings in stress). Selecting a council objective
+separately from offering a commission avoids a three-way Cartesian
+product. All politics runs through ordinary typed declarations; no new
+runtime or native binding is required.
+
+    make bench-interregnum SIZE=miniature DAYS=28 PHASE=4
+    make bench-interregnum SIZE=standard DAYS=30 PHASE=4
+    make bench-interregnum SIZE=standard DAYS=360 PHASE=4
+    make bench-interregnum SIZE=large DAYS=30 PHASE=4
+    make bench-interregnum SIZE=stress DAYS=7 PHASE=4
+
+    make interregnum SIZE=standard DAYS=360 PHASE=4
+    python -m petrell.categorical build/interregnum/standard-360-p4.json --human council_crown --coalesce --rounds 1000 --presentation symbolic
+
+Use --presentation llm and --context examples/categorical/interregnum/presentation.txt
+for prose rendering. The council acts weekly, not daily. Playing a town
+or a company exposes the other sides of the same political system.
