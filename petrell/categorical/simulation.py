@@ -15,6 +15,8 @@ def simulate(game, *, rounds, seed=0, on_step=None):
 
     The optional trusted test callback observes committed transitions only;
     it cannot supply a decision or substitute an effect.
+    Metrics cover work during this call only, not previously cached inference.
+    Counters with no recorded work may be absent from the report.
     """
     if type(rounds) is not int or rounds < 0:
         raise ValueError("invalid activation budget")

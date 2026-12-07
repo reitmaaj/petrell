@@ -135,7 +135,13 @@ class CommerceTests(unittest.TestCase):
             reference = ReferenceEvaluator(game.spec, game.category, state.values)
             self.assertEqual(reference.tables["route_distance"][1].values(),
                              game._evaluator(state).tables["route_distance"][1].values())
-            self.assertEqual(report["inference"].get("path_updates"), 1)
+            # The initial rank table was evaluated before simulate() installed
+            # its counters. With no road changes, every successor reuses it.
+            metrics = report["inference"]
+            self.assertEqual(metrics.get("path_updates", 0), 0)
+            self.assertGreater(metrics.get("path_tables_reused", 0), 0)
+            self.assertEqual(metrics["path_tables_reused"], metrics["evaluators"])
+            self.assertIs(game._evaluator(state).tables["route_distance"][1], ranks)
 
     def test_live_closure_reopening_and_history_branch(self):
         game = self.game(days=14)
