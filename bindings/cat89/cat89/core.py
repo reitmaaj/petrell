@@ -336,14 +336,17 @@ class FreeCategory(Category):
         target = ffi.callback("const void *(void *, const void *)",
                               lambda ctx, e: ffi.cast("void **", e)[1],
                               error=ffi.NULL)
+        vertex_hash = ffi.callback("cat89_free_vertex_hash",
+                                   lambda ctx, v: ffi.cast("size_t *", v)[0],
+                                   error=0)
         ops = ffi.new("cat89_free_graph_ops *", [same, source, target])
-        ptr = result("cat89_category *", lib.cat89_free_category_new,
-                     ops, ffi.NULL, ffi.NULL)
+        ptr = result("cat89_category *", lib.cat89_free_category_new_indexed,
+                     ops, vertex_hash, ffi.NULL, ffi.NULL)
         super().__init__(ptr)
         self._vertices = vertices
         self._edges = edges
         # Keep callbacks and tokens alive through the native category's life.
-        self._callbacks = (same, source, target, ops)
+        self._callbacks = (same, source, target, vertex_hash, ops)
 
     def graph_size(self):
         """Counts of retained semantic vertices and generating edge tokens."""
@@ -351,7 +354,7 @@ class FreeCategory(Category):
 
     def _token(self, label):
         if label not in self._vertices:
-            self._vertices[label] = ffi.new("char[1]")
+            self._vertices[label] = ffi.new("size_t *", len(self._vertices))
         return self._vertices[label]
 
     def vertex(self, label):
@@ -359,9 +362,9 @@ class FreeCategory(Category):
                                    self._ptr, self._token(label)))
 
     def edge(self, source, target, *, key=None):
-        identity = (source, target, object() if key is None else key)
+        src, dst = self._token(source), self._token(target)
+        identity = (src[0], dst[0], object() if key is None else key)
         if identity not in self._edges:
-            self._edges[identity] = ffi.new("void *[2]",
-                                           [self._token(source), self._token(target)])
+            self._edges[identity] = ffi.new("void *[2]", [src, dst])
         return self._morphism(result("cat89_mor *", lib.cat89_free_edge,
                                      self._ptr, self._edges[identity]))

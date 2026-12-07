@@ -2,7 +2,7 @@
 
 ## Build
 
-Check out libcat89 at fa8ea010bfd638d1b8cdc3833b4ac19915b8e633
+Check out libcat89 at 01791d4dff8374e28598ca7ba3159328cd003e77
 (on v2-performance) and run its own verification gates first.
 
     CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
@@ -342,3 +342,11 @@ report includes command/outcome counts, semantic history size, final state
 digest, CPU and wall time, and inference work counters. The report excludes
 initial compilation; use GNU time around the process for whole-process RSS
 and timing. Headless measurements deliberately exclude rendering costs.
+
+The free-category binding uses the indexed native constructor. Canonical
+Python labels receive stable ordinal tokens, and edges use their ordinal
+endpoint pair plus the original generating key. Equal semantic labels
+still intern to the same vertex; the execution graph is not truncated.
+Expected vertex interning cost is amortized constant in history size.
+Native object/morphism provenance scans and hashing of Python semantic
+labels remain separate costs.

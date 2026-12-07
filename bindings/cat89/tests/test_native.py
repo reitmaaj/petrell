@@ -74,6 +74,22 @@ class NativeTests(unittest.TestCase):
         gc.collect()
         self.assertEqual(f.values(), (0, 1))
 
+    def test_free_category_indexed_history(self):
+        c = FreeCategory()
+        previous = c.vertex(("world", 0))
+        for i in range(1, 2049):
+            edge = c.edge(("world", i - 1), ("world", i), key="step")
+            self.assertTrue(edge.dom.same(previous))
+            previous = edge.cod
+        self.assertTrue(previous.same(c.vertex(("world", 2048))))
+        self.assertEqual(c.graph_size(), {"vertices": 2049, "edges": 2048})
+        c.edge(("world", 0), ("world", 1), key="step")
+        self.assertEqual(c.graph_size(), {"vertices": 2049, "edges": 2048})
+        c.edge(("world", 0), ("world", 1), key="other")
+        self.assertEqual(c.graph_size(), {"vertices": 2049, "edges": 2049})
+        self.assertFalse(c.vertex(("world", 0)).same(
+            FreeCategory().vertex(("world", 0))))
+
     def test_free_category(self):
         c = FreeCategory()
         f = c.edge("a", "b")

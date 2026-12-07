@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "fa8ea010bfd638d1b8cdc3833b4ac19915b8e633"
+REVISION = "01791d4dff8374e28598ca7ba3159328cd003e77"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -86,6 +86,8 @@ typedef struct cat89_free_graph_ops {
     const void *(*edge_target)(void *, const void *);
 } cat89_free_graph_ops;
 cat89_status cat89_free_category_new(const cat89_free_graph_ops *, void *, const cat89_allocator *, cat89_category **);
+typedef size_t (*cat89_free_vertex_hash)(void *, const void *);
+cat89_status cat89_free_category_new_indexed(const cat89_free_graph_ops *, cat89_free_vertex_hash, void *, const cat89_allocator *, cat89_category **);
 cat89_status cat89_free_obj(cat89_category *, const void *, const cat89_obj **);
 cat89_status cat89_free_edge(cat89_category *, const void *, cat89_mor **);
 
