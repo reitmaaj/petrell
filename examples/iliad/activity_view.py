@@ -8,7 +8,7 @@ START = frozenset(("supplicate","embassy","ransom","visit_family","challenge",
 END = frozenset(("refuse","reject","accept","return","resume_duty","heed_family",
     "release_body","refuse_ransom","decline_duel","win_duel","rescue","delegate",
     "breach","counterattack","end_operation","suspend_operation","abort_command",
-    "interrupt_duel","retreat","slay","save_favourite"))
+    "interrupt_duel","retreat","slay","save_favourite","accept_cessation"))
 TACTICAL = frozenset(("press_assault","press_counterattack","suffer_losses","damage_wall"))
 
 @dataclass(frozen=True)
