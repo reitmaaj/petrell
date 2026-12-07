@@ -101,3 +101,14 @@ space-separated directed road IDs. The missing-road sentinel cannot open.
 
     make interregnum SIZE=standard DAYS=360 PHASE=2
     python -m petrell.categorical build/interregnum/standard-360-p2.json --human alden --coalesce --rounds 1000 --presentation symbolic
+
+## Validation and history baseline
+
+Run the native tests at the exact revision pinned in bindings/cat89/cat89/_build.py,
+then rebuild the binding and run the complete categorical regression suite.
+Use PHASE=1, WORLD_SEED=7, SEED=7 and OPT=-O3 to compare with the
+original 19,641-activation standard-year baseline at 971988f.
+The final semantic digest must remain identical:
+a06d1c74459070c06c4d709ae63b7ff6aacb5022b2c356a437d4c7a5eb5df0e3.
+The history-index change does not drop vertices or edges.
+Phase 2 performance is a separate workload, not a before/after comparison.

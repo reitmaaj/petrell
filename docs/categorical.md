@@ -2,7 +2,7 @@
 
 ## Build
 
-Check out libcat89 at 01791d4dff8374e28598ca7ba3159328cd003e77
+Check out libcat89 at 7cec3c11d268711b583faa460b495b0ae62da90a
 (on v2-performance) and run its own verification gates first.
 
     CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89

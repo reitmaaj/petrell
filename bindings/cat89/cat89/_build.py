@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "01791d4dff8374e28598ca7ba3159328cd003e77"
+REVISION = "7cec3c11d268711b583faa460b495b0ae62da90a"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):

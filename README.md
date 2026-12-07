@@ -344,10 +344,9 @@ See [the balanced hex-map battle](examples/categorical/catalaunian_plains/README
 
 See [The Interregnum](examples/categorical/interregnum/README.md) for a
 modular declarative medieval kingdom and headless simulation benchmark.
-This increment implements finite resource accounting, seasonally varying
-production, rationing, demographic loss, personal travel and relief.
-Military and political institutions are present but their later mechanics
-are not implemented yet.
+The current increment adds conserved-money market transactions and cargo
+missions using dynamic, native family-indexed shortest routes to the living
+resource economy. Military and political mechanics remain later phases.
 
     make bench-interregnum SIZE=miniature DAYS=7
     make bench-interregnum SIZE=standard DAYS=30
