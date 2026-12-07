@@ -26,6 +26,6 @@ def make_frame(observation, commands=(), *, previous=None, events=()):
                     for record in event.visible_to(observation.actor))
     options = tuple(command_option(i, c) for i, c in enumerate(commands, 1))
     return Frame(component=observation.actor, epoch=observation.revision,
-                 kind="decision" if options else "round", state=facts(state),
+                 kind="categorical_decision" if options else "categorical_event", state=facts(state),
                  added=facts(state - old), removed=facts(old - state),
                  derived=visible, options=options)

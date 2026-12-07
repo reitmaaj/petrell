@@ -43,6 +43,9 @@ The JSON specification contains:
   negation, equality, or lookup indices in predicate definitions.
 - observations: optional named expressions using the implicit Agent
   variable self. These explicitly reveal derived information to that agent.
+- visible_predicates: optional list of public derived predicates. True
+  ground tuples appear in every agent's observation. Private or hidden
+  predicates cannot be exported.
 - invariants: optional named closed Boolean expressions.
 - terminal: optional public closed Boolean expression (default false).
 - controller: optional public closed Agent-valued expression identifying
@@ -120,6 +123,17 @@ The hot-seat CLI does not conceal earlier console output from other players.
   of the classic 20-room game or its bat/crooked-arrow mechanics.
 - psyche: competing cognitive networks make control proposals, with
   declarative unsuccessful outcomes modifying private frustration.
+- ashford: a small adventure with inferred quests, scarce supplies, persistent
+  promises, a dynamic passage and a risky alternative. Two checked runthroughs
+  demonstrate different quest orderings and an injury-created quest.
+
+Use --runthrough PATH to replay a JSON script of named decisions, their
+arguments, a seed, and optional before/after observation and outcome
+assertions. A script cannot override admission or execute an effect directly.
+The runthrough prints visible state changes and can render narrative with
+--presentation llm. The dedicated categorical renderer combines committed
+consequences and the next human menu in one frame, and does not interpret
+empty legacy PMR fields as evidence of inaction.
 
 The generic CLI supports a named human, all humans, or autonomous random
 selection. Use --presentation llm with the existing configuration. The

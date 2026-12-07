@@ -320,3 +320,8 @@ game format, inference and proof obligations.
 The native binding pins libcat89's experimental computational revision.
 This is an initial implementation, not a claim that the native build or
 test gates have passed.
+
+### Ashford: emergent quests
+
+See [the Ashford example](examples/categorical/ashford/README.md), a data-only adventure with
+persistent promises, conditional quests and two checked runthroughs.

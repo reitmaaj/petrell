@@ -91,6 +91,7 @@ class Specification:
     fields: tuple
     predicates: tuple
     observations: object
+    visible_predicates: tuple
     invariants: object
     rules: tuple
     terminal: Expr
@@ -115,7 +116,7 @@ class Specification:
 class Compiler:
     def __init__(self, raw, max_cells):
         keys(raw, ("types", "fields", "decisions"),
-             ("predicates", "observations", "invariants", "terminal", "controller", "goals"))
+             ("predicates", "observations", "visible_predicates", "invariants", "terminal", "controller", "goals"))
         require(type(max_cells) is int and max_cells > 0, "invalid cell limit")
         self.raw = raw
         self.max_cells = max_cells
@@ -300,6 +301,13 @@ class Compiler:
                 break
             public = new
         self.build_observations()
+        exported = tuple(sequence(self.raw.get("visible_predicates", []),
+                                  "visible_predicates"))
+        require(all(type(k) is str and k in public for k in exported),
+                "only public predicates can be exported")
+        require(len(set(exported)) == len(exported), "duplicate exported predicate")
+        require(not (set(exported) & (set(self.fields) | set(self.observations))),
+                "exported predicate name collides with observation or field")
         invariants = {name(k): self.bool_expr(v, {}) for k, v in
                       mapping(self.raw.get("invariants", {}), "invariants").items()}
         terminal = self.bool_expr(self.raw.get("terminal", ["const", "Bool", False]), {})
@@ -316,7 +324,7 @@ class Compiler:
                       mapping(self.raw["decisions"], "decisions").items())
         return Specification(MappingProxyType(dict(self.types)),
                              tuple(self.fields.values()), predicates,
-                             MappingProxyType(dict(self.observations)),
+                             MappingProxyType(dict(self.observations)), exported,
                              MappingProxyType(invariants), rules, terminal,
                              controller, MappingProxyType(goals), self.max_cells)
 

@@ -35,20 +35,31 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
         else:
             session.display(frame, write)
 
-    for _ in range(rounds):
-        if game.finished(state):
-            break
+    if rounds == 0 or game.finished(state):
+        return state
+    viewers = tuple(a for a in game.players if a in humans) if humans else game.players
+
+    def menus_at(snapshot):
+        return {agent: game.decisions(snapshot, agent) for agent in game.players}
+
+    def show(agent, menu=(), events=()):
+        observation = game.observe(state, agent)
+        display(make_frame(observation, menu, previous=previous.get(agent), events=events))
+        previous[agent] = observation
+
+    menus = menus_at(state)
+    for agent in viewers:
+        if agent in humans and menus[agent]:
+            show(agent, menus[agent])
+    for turn in range(rounds):
         commands = []
         for agent in game.players:
-            menu = game.decisions(state, agent)
+            menu = menus[agent]
             if not menu:
                 continue
             if agent not in humans:
                 commands.append(rng.choice(menu))
                 continue
-            observation = game.observe(state, agent)
-            display(make_frame(observation, menu, previous=previous.get(agent)))
-            previous[agent] = observation
             while True:
                 answer = read(terminal_text(agent, multiline=False) + "> ").strip()
                 if answer.lower() in ("q", "quit"):
@@ -66,17 +77,22 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
         if not commands:
             break
         state, events = game.execute_round(state, commands, rng=rng, order=order)
-        viewers = tuple(a for a in game.players if a in humans) if humans else game.players
+        done = game.finished(state) or turn + 1 == rounds
+        menus = {} if done else menus_at(state)
+        # One frame per perspective combines the committed consequence and
+        # the next menu. Do not narrate the identical snapshot twice.
         for agent in viewers:
-            observation = game.observe(state, agent)
-            display(make_frame(observation, previous=previous.get(agent), events=events))
-            previous[agent] = observation
+            show(agent, menus.get(agent, ()) if agent in humans else (), events)
+        if done:
+            break
     return state
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path)
+    parser.add_argument("--runthrough", type=Path,
+                        help="replay named decisions and assert expected consequences")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--explore", action="store_true")
     parser.add_argument("--winning", nargs=2, metavar=("AGENT", "GOAL"),
@@ -90,6 +106,8 @@ def main():
     parser.add_argument("--order", choices=("canonical", "random"), default="canonical")
     add_arguments(parser)
     args = parser.parse_args()
+    if args.runthrough and (args.verify or args.explore or args.winning):
+        parser.error("runthrough and analysis modes are mutually exclusive")
     if args.rounds < 0:
         parser.error("negative round budget")
     try:
@@ -126,8 +144,21 @@ def main():
             if session is not None and (session.config.spectator or session.config.mode == "trace"):
                 parser.error("categorical spectator and trace modes are not implemented")
             try:
-                play(game, humans=humans, rounds=args.rounds, rng=Random(args.seed),
-                     order=args.order, session=session)
+                if args.runthrough:
+                    from .replay import replay, display_step
+
+                    def on_step(step):
+                        display_step(step, print)
+                        if session is not None:
+                            session.display(make_frame(step.after, previous=step.before,
+                                                       events=(step.event,)), print)
+
+                    result = replay(game, load(args.runthrough), on_step=on_step)
+                    print("Runthrough passed:", len(result.events), "decisions;",
+                          "finished =", game.finished(result.state))
+                else:
+                    play(game, humans=humans, rounds=args.rounds, rng=Random(args.seed),
+                         order=args.order, session=session)
             except (EOFError, KeyboardInterrupt):
                 return 0
     except (OSError, ValueError, SpecificationError, InvalidTransition) as exc:

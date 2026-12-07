@@ -279,6 +279,16 @@ class Game:
         for key, expr in self.spec.observations.items():
             value = evaluator.scalar(expr, {"self": actor})
             facts.append(label(key, (self.spec.decode(expr.typ, value),)))
+        # Export selected public derived relations as positive ground facts.
+        for predicate in self.spec.predicates:
+            if predicate.name not in self.spec.visible_predicates:
+                continue
+            rows = evaluator.rows(predicate.params)
+            values = evaluator.derived[predicate.name][1].values()
+            for row, valid in zip(rows, values):
+                if valid:
+                    args = tuple(self.spec.decode(t, row[k]) for k, t in predicate.params)
+                    facts.append(label(predicate.name, args))
         return Observation(agent, state.revision, tuple(sorted(facts)))
 
     def verify(self, *, max_states=10000, max_transitions=100000):
