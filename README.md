@@ -329,3 +329,7 @@ persistent promises, conditional quests and two checked runthroughs.
 ### Cynoscephalae: ancient battle
 
 See [the categorical battle example](examples/categorical/cynoscephalae/README.md): terrain, formation cohesion, support, reserves and a declarative opponent with a checked runthrough.
+
+### Crossroads, 1944: persistent command
+
+See [the WWII-era command scenario](examples/categorical/ww2_crossroads/README.md): standing orders, independently acting formations, mission lifecycle, terrain and a checked campaign runthrough.
