@@ -17,13 +17,15 @@ COMMODITIES = ("grain", "timber", "iron", "cloth", "salt", "horses")
 SEASONS = ("spring", "summer", "autumn", "winter")
 QMAX = 63
 PMAX = 8
+MMAX = 127
+LOT = 2
 
 
 def numbered(prefix, count):
     return [f"{prefix}_{i:03d}" for i in range(1, count + 1)]
 
 
-def configuration(preset, *, days=None, seed=None, failed_harvests=None):
+def configuration(preset, *, days=None, seed=None, failed_harvests=None, closed_roads=None):
     if preset not in ("miniature", "standard", "large", "stress"):
         raise ValueError("unknown configuration")
     raw = json.loads((ROOT / "configurations" / (preset + ".json")).read_text())
@@ -33,13 +35,15 @@ def configuration(preset, *, days=None, seed=None, failed_harvests=None):
         raw["seed"] = seed
     if failed_harvests is not None:
         raw["failed_harvests"] = list(failed_harvests)
+    if closed_roads is not None:
+        raw['closed_roads'] = list(closed_roads)
     return raw
 
 
 def validate_config(c):
     required = ("width", "height", "settlements", "people", "formations",
                 "institutions", "factions", "days", "seed")
-    if set(c) - (set(required) | {"failed_harvests"}) or any(
+    if set(c) - (set(required) | {"failed_harvests", "closed_roads"}) or any(
             type(c.get(k)) is not int for k in required):
         raise ValueError("invalid configuration keys or integer values")
     n = c["width"] * c["height"]
@@ -58,7 +62,7 @@ def region_id(q, r):
     return f"r{q:02d}_{r:02d}"
 
 
-def world_module(c):
+def world_module(c, *, phase=1):
     validate_config(c)
     w, h = c["width"], c["height"]
     coords = [(q, r) for r in range(h) for q in range(w)]
@@ -104,6 +108,10 @@ def world_module(c):
                 source[road], target[road] = here, region_id(x, y)
             road_at[here, direction] = road
     roads = list(source)
+    closed = c.get('closed_roads', [])
+    if type(closed) is not list or any(type(e) is not str or e not in source or e == 'no_road' for e in closed):
+        raise ValueError('unknown closed road')
+    closed = set(closed)
     terrain = {z: ("field" if z in region_settlement else
                    ("field", "forest", "hill", "marsh")[(i + c["seed"]) % 4])
                for i, z in enumerate(regions)}
@@ -147,7 +155,7 @@ def world_module(c):
     add("source", ("Road",), "Region", source.__getitem__)
     add("target", ("Road",), "Region", target.__getitem__)
     add("road_at", ("Region", "Direction"), "Road", lambda z, d: road_at[z, d])
-    add("road_open", ("Road",), "Bool", lambda road: road != "no_road", mutable=True)
+    add("road_open", ("Road",), "Bool", lambda road: road != "no_road" and road not in closed, mutable=True)
     add("location", ("Agent",), "Region",
         lambda a: settlement_region[homes[a]], mutable=True)
     add("allegiance", ("Agent",), "Faction",
@@ -197,7 +205,53 @@ def world_module(c):
     add("next_hunger", ("Hunger", "Bool"), "Hunger",
         lambda h, fed: str(max(0, int(h) - 1) if fed else min(3, int(h) + 1)))
     add("population_loss", ("Population",), "Population", lambda p: str(max(0, int(p) - 1)))
-    return {"name": "world", "declarations": {"types": types, "fields": fields}}
+    declarations = {"types": types, "fields": fields}
+    if phase == 2:
+        # Distances are derived at runtime by the generic native path capability.
+        extra = {
+            "Money": numbered_values(MMAX),
+            "Mission": ["idle", "seeking", "delivering"],
+            "RouteDistance": [str(i) for i in range(n)] + ["unreachable"],
+        }
+        types.update(extra)
+        domains.update(extra)
+        merchants = {a for i, a in enumerate(people) if i % 2 == 0}
+        # Grain dominates transport in the initial economy; later merchants
+        # specialize in the other five commodities.
+        goods = {a: COMMODITIES[0 if i % 4 == 0 else 1 + (i // 2) % 5]
+                 for i, a in enumerate(people)}
+        add("merchant", ("Agent",), "Bool", lambda a: a in merchants, observe=True)
+        add("trade_good", ("Agent",), "Commodity",
+            lambda a: goods.get(a, "grain"), observe=True)
+        add("money", ("Agent",), "Money",
+            lambda a: str(48 if roles[a] == "settlement" else 16 if a in merchants else 0),
+            mutable=True)
+        add("cargo", ("Agent",), "Quantity", lambda a: "0", mutable=True)
+        add("mission", ("Agent",), "Mission", lambda a: "idle", mutable=True)
+        add("market_goal", ("Agent",), "Settlement", homes.__getitem__, mutable=True)
+        add("cargo_cost", ("Agent",), "Money", lambda a: "0", mutable=True)
+        add("m_less", ("Money", "Money"), "Bool", lambda x, y: int(x) < int(y))
+        add("m_add", ("Money", "Money"), "Money",
+            lambda x, y: str(min(MMAX, int(x) + int(y))))
+        add("m_remove", ("Money", "Money"), "Money",
+            lambda x, y: str(max(0, int(x) - int(y))))
+        add("m_room", ("Money",), "Money", lambda x: str(MMAX - int(x)))
+        add("q_room", ("Quantity",), "Quantity", lambda x: str(QMAX - int(x)))
+        add("lot", (), "Quantity", lambda: str(LOT), observe=True)
+        add("ask_quote", ("Quantity",), "Money", lambda x: str(ask_quote(int(x))))
+        add("bid_quote", ("Quantity",), "Money", lambda x: str(ask_quote(int(x)) - 1))
+        add("route_next_rank", ("RouteDistance",), "RouteDistance",
+            lambda r: str(int(r) + 1) if r != "unreachable" and int(r) + 1 < n
+            else "unreachable")
+        declarations["paths"] = {"route_distance": {
+            "source": "source", "target": "target", "enabled": "road_open",
+            "seed": "settlement_region", "distance": "RouteDistance"}}
+    return {"name": "world", "declarations": declarations}
+
+def ask_quote(stock):
+    # Total price of one two-unit lot; the bid is one coin lower.
+    return 8 if stock < 4 else 6 if stock < 8 else 4 if stock < 16 else 2
+
 
 
 def numbered_values(maximum):
@@ -218,9 +272,13 @@ def grain_yield(fertility, season, population, allocation):
     return max(0, base - (2 if allocation == "workshop" else 0))
 
 
-def specification(c, *, modular=True):
+def specification(c, *, modular=True, phase=2):
+    if phase not in (1, 2):
+        raise ValueError("unsupported Interregnum phase")
     names = json.loads((ROOT / "world.json").read_text())["modules"]
-    parts = [world_module(c)] + [
+    if phase == 2:
+        names = names + ["commerce"]
+    parts = [world_module(c, phase=phase)] + [
         json.loads((ROOT / "modules" / (name + ".json")).read_text())
         for name in names]
     raw = {"modules": parts} if modular else compose_modules(parts)
@@ -236,13 +294,15 @@ def main():
     parser.add_argument("--days", type=int)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--failed-harvest", action="append", default=None)
+    parser.add_argument("--closed-road", action="append", default=None)
+    parser.add_argument("--phase", choices=(1, 2), type=int, default=2)
     parser.add_argument("--monolithic", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         c = configuration(args.size, days=args.days, seed=args.seed,
-                          failed_harvests=args.failed_harvest)
-        raw = specification(c, modular=not args.monolithic)
+                          failed_harvests=args.failed_harvest, closed_roads=args.closed_road)
+        raw = specification(c, modular=not args.monolithic, phase=args.phase)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(raw, separators=(",", ":"), ensure_ascii=True) + "\n")
     except (OSError, ValueError) as exc:

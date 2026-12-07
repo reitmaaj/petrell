@@ -55,3 +55,18 @@ Phase 6 integrates counterfactual tests, scaling and richer presentation.
 Sparse observation, arithmetic morphisms and history retention should be
 motivated by measured deficiencies. No full-world exhaustive proof is
 claimed for phase one.
+
+## Phase 2 implemented design
+
+Use public standing stock-based bid/ask quotes and fixed two-unit lots.
+Merchants have a single specialization and explicit idle/seeking/delivering
+mission, destination, cargo and acquisition cost. Purchase and sale use
+bounded exact guarded arithmetic and atomic opposing transfers. Commodity
+inventory plus cargo and total money form the independent accounting
+oracle. Route ranks are a generic read-only derived finite function with
+native family-indexed least-fixed-point execution; this avoids dense
+Region cubed intermediates and supplies exact shortest steps after road
+changes, including detours away from static geometric distance.
+Remaining limitations: no transport time beyond one edge per activation,
+no dynamic lot sizing, no debt, no endogenous market-clearing process,
+no ownership/authority beyond local institutional road maintenance.

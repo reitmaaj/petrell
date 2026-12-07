@@ -1,10 +1,8 @@
-# The Interregnum — phases 0 and 1
+# The Interregnum — phases 0 through 2
 
-A living finite kingdom. This increment implements geography, scheduling,
+A living finite kingdom. The living-world increment implements geography, scheduling,
 seasonal production, rationing, storage, hunger, demographic loss,
-personal travel, foraging and relief transfers. It deliberately does not
-yet implement commerce, military operations, political succession or
-strategic goals. The other agents have explicit idle activations.
+personal travel, foraging and relief transfers. Phase 2 adds market quotes, conserved coins, cargo missions and dynamic shortest routes. Military operations, political succession and general strategic goals remain later increments. The other agents have explicit idle activations.
 
 Generate a checked ordinary categorical specification from static data:
 
@@ -57,8 +55,46 @@ cost rather than silently discarding execution paths.
 
 A checked seven-activation replay uses the miniature world's first day:
 
-    make interregnum SIZE=miniature DAYS=7
-    python -m petrell.categorical build/interregnum/miniature-7.json --runthrough examples/categorical/interregnum/runthroughs/first_day.json --human alden --presentation symbolic
+    make interregnum SIZE=miniature DAYS=7 PHASE=1
+    python -m petrell.categorical build/interregnum/miniature-7-p1.json --runthrough examples/categorical/interregnum/runthroughs/first_day.json --human alden --presentation symbolic
 
 The independent accounting oracle lives in tests.
 See DESIGN.md for acceptance criteria and remaining phases.
+
+## Commerce and logistics (phase 2, default)
+
+Markets stand ready to sell or buy lots of two commodity units, subject
+to inventory, space, coin balance and capacity. The current public stock
+determines the ask (2, 4, 6 or 8 coins); the bid is one coin lower. The
+market_offer and market_bid relations advertise feasible lots. Local
+quotes are meaningful only when the agent stands in a settlement.
+A merchant has a specialization and at most one cargo mission; cargo is
+separate from personal stock, so donations cannot consume cargo. Purchase
+and sale are separate atomic, resource- and coin-conserving transactions
+at the corresponding settlement. Sale prices can change in transit.
+No coins are minted or destroyed. No credit, wages or market clearing yet.
+
+Merchants seek affordable sources with a potentially profitable reachable
+destination, buy a lot, follow decreasing dynamic shortest-path ranks,
+sell or redirect cargo when a destination becomes unsuitable. A delivery
+can sell at a loss rather than retain cargo indefinitely; if no buyer is
+reachable and solvent, the cargo remains on the merchant. Ties use the
+existing deterministic preference policy. Personal actions remain
+admissible but the trade policy ranks active mission steps higher.
+Institution agents can open or close their local directed roads;
+autonomous institutions prefer to rest. No arbitrary road teleportation.
+
+    make bench-interregnum SIZE=standard DAYS=30 PHASE=2
+    make bench-interregnum SIZE=standard DAYS=360 PHASE=2
+    make bench-interregnum SIZE=standard DAYS=360 PHASE=1
+
+Phase 1 retains the original rule set and benchmark workload for comparing
+history-index performance. Phase 2 adds the bounded money tables and the
+generic native shortest-rank declaration. The path solver shares one
+topology across all settlements, uses O(Road + Settlement*Region) storage,
+and reuses the result on ordinary transactions. The CLI accepts repeatable
+--closed-road flags on the generator; make accepts CLOSED_ROAD with
+space-separated directed road IDs. The missing-road sentinel cannot open.
+
+    make interregnum SIZE=standard DAYS=360 PHASE=2
+    python -m petrell.categorical build/interregnum/standard-360-p2.json --human alden --coalesce --rounds 1000 --presentation symbolic

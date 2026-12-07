@@ -91,7 +91,7 @@ class World:
 
 class InterregnumTests(unittest.TestCase):
     def game(self, **overrides):
-        return Game.compile(specification(configuration("miniature", **overrides)))
+        return Game.compile(specification(configuration("miniature", **overrides), phase=1))
 
     def test_all_configurations_compile_with_default_budget(self):
         for size, n, agents, settlements in (
@@ -99,7 +99,7 @@ class InterregnumTests(unittest.TestCase):
             ("large", 144, 192, 36), ("stress", 432, 576, 108),
         ):
             with self.subTest(size=size):
-                s = compile_specification(specification(configuration(size)))
+                s = compile_specification(specification(configuration(size), phase=1))
                 self.assertEqual(s.size("Region"), n)
                 self.assertEqual(s.size("Agent"), agents)
                 self.assertEqual(s.size("Settlement"), settlements)
@@ -157,7 +157,7 @@ class InterregnumTests(unittest.TestCase):
         self.assertLess(populations[1], populations[0])
 
     def test_explicit_curtailment_at_capacity(self):
-        raw = specification(configuration("miniature"), modular=False)
+        raw = specification(configuration("miniature"), modular=False, phase=1)
         # Fill both resources of Highcourt; no implicit overflow is allowed.
         stock = raw["fields"]["stock"]["initial"]
         stock[0], stock[1] = "63", "63"
