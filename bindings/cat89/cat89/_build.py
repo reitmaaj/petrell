@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "820a0d745745f7fbc3df19bc8099a3702ce6d29f"
+REVISION = "bbae6c085d111fdec92146c02961d94a6d5f08f8"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -20,7 +20,7 @@ with_z3 = os.environ.get("CAT89_WITH_Z3", "0")
 if with_z3 not in ("0", "1"):
     raise ValueError("CAT89_WITH_Z3 must be 0 or 1")
 with_z3 = with_z3 == "1"
-extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native"]
+extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition"]
 if with_z3:
     extensions.append("solver_z3")
 z3_cflags = shlex.split(os.environ.get("Z3_CFLAGS", ""))
@@ -148,6 +148,13 @@ cat89_status cat89_span_multiplicity(const cat89_category *, const cat89_mor *, 
 
 typedef cat89_status (*cat89_fixpoint_step)(void *, cat89_mor *, cat89_mor **);
 cat89_status cat89_fixpoint_iterate(cat89_category *, const cat89_eq *, cat89_mor *, cat89_fixpoint_step, void *, size_t, cat89_mor **, size_t *);
+typedef struct cat89_finset_write {
+    size_t field;
+    size_t cell;
+    size_t value;
+} cat89_finset_write;
+cat89_status cat89_finset_transition_apply(cat89_category *, cat89_mor *const *,
+    size_t, const cat89_finset_write *, size_t, const cat89_allocator *, cat89_mor **);
 typedef struct cat89_constraint_problem cat89_constraint_problem;
 typedef enum cat89_constraint_result {
     CAT89_CONSTRAINT_UNKNOWN = 0,
@@ -179,6 +186,7 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/free.h>
 #include <cat89/fixpoint.h>
 #include <cat89/span.h>
+#include <cat89/finset_transition.h>
 #include <cat89/constraint.h>
 #include <cat89/solver_native.h>
 #ifdef PETRELL_CAT89_WITH_Z3
