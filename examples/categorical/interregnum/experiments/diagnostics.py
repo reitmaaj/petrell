@@ -109,6 +109,7 @@ class Diagnostics(World):
                     final_population=population, minimum_population=self.min_population,
                     final_civilians=self.last["civilians"], final_military=self.last["military"],
                     final_displaced=self.last.get("displaced", 0),
+                    same_cargo_reversals=self.reversals["cargo_redirection"],
                     max_hungry_towns=self.max_hungry, max_money_gini=self.max_gini,
                     reversal_window_days=self.window,
                     changes=dict(self.changes), reversals=dict(self.reversals),

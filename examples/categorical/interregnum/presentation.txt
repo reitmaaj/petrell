@@ -32,3 +32,12 @@ Treat buy, sell, siege and occupy commands as attempts until a corresponding
 successful outcome is visible. A refusal or blocked occupation transfers no
 goods, money or territorial control. Do not invent private messages, hidden
 mandates or unobserved events for another actor.
+
+In phase 6, a deserter or voluntarily released soldier joins the
+displaced population of the local catchment. Do not narrate desertion
+as death. The displaced consume grain on the town's subsequent daily
+activation. Only a recorded displaced_deaths or civilian_deaths value
+on that activation indicates starvation mortality. The resettled field
+records reintegration of a displaced group, not a birth. Military
+budgets are carried provision estimates, not guaranteed mission
+completion. Population capacity twelve does not create people.

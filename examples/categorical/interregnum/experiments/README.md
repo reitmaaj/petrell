@@ -166,3 +166,43 @@ callback; subtraction is an approximate accounting of the engine time
 inside that instrumented run, not a substitute for an uninstrumented
 benchmark. Disk IO, initial compilation, initial/final sampling and
 native peak RSS require separate measurement when comparing performance.
+
+## Phase-six sustainability experiments
+
+The existing suites and default phase remain phase 5. A single run
+accepts --phase 6 and --geography shuffled. Suite variants may specify
+phase (5 or 6), geography (legacy or shuffled) and compare_to (the
+name of the matching unperturbed variant). Both settings form part of
+case identity when supplied. World generation, audit and runtime
+metadata remain independent.
+
+| Suite | Runs | Comparison |
+|---|---:|---|
+| sustainability | 24 | Miniature 90-day phase 5 vs 6; phase-6 peace and famine vs phase-6 control |
+| sustainability_longitudinal | 16 | Miniature and standard 360-day phase 5 vs 6 |
+| diversity | 24 | Four independently shuffled miniature worlds, three engine seeds, phases 5 and 6 |
+| sustainability_holdout | 16 | Shuffled independent held-out miniature/standard annual worlds; reserve for final evaluation |
+
+    make experiment-interregnum SUITE=sustainability JOBS=4 EXPERIMENT_FLAGS=--no-events
+    make report-interregnum SUITE=sustainability
+    make experiment-interregnum SUITE=sustainability_longitudinal JOBS=4 EXPERIMENT_FLAGS="--no-audit --no-events"
+    make report-interregnum SUITE=sustainability_longitudinal
+    make experiment-interregnum SUITE=diversity JOBS=4 EXPERIMENT_FLAGS=--no-events
+    make report-interregnum SUITE=diversity
+
+Run matched controls in the same Git revision; do not combine existing
+phase-5 result directories from another revision. For new reports, the
+number of distinct specifications, initial/final states and
+specification/engine-seed pairs exposes exact duplicate geographies.
+Identical final states alone do not prove identical histories.
+Nominal n is retained rather than pretending duplicate initial worlds
+are independent geographic samples.
+
+The phase-6 population denominator includes displaced groups.
+Daily records and cumulative flows distinguish resident deaths,
+displaced deaths, rations, resettlement and military mobilization.
+A same-cargo reversal requires consecutive actual redirect_cargo
+actions with an A-B-A target sequence within fourteen days, without
+an intervening successful purchase or sale. Earlier summaries lacking
+this metric do not acquire a fabricated zero. Retain the old broad
+market-goal reversal counter for comparison.

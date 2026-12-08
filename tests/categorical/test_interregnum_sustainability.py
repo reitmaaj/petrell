@@ -116,6 +116,19 @@ class SustainabilityTests(unittest.TestCase):
         self.assertEqual(audit.get(after, "population", HIGH), "5")
         self.assertEqual(audit.population_total(before), audit.population_total(after))
 
+    def test_inactive_company_can_prepare_reconnaissance(self):
+        raw = self.raw()
+        set_field(raw, "strength", (A,), "0")
+        set_field(raw, "recon_requested", (A,), True)
+        set_field(raw, "recon_goal", (A,), GREY)
+        game, audit, before = self.start(raw)
+        choices = game.decisions(before, A)
+        self.assertIn("recruit", self.menu(game, before))
+        self.assertEqual(game.autonomous_choice(before, choices, rng=Random(7)).name, "recruit")
+        after, _ = self.command(game, audit, before, "recruit")
+        self.assertEqual(audit.get(after, "strength", A), "1")
+        self.assertTrue(audit.get(after, "recon_requested", A))
+
     def test_supply_budget_and_civilian_reserve(self):
         raw = self.raw()
         set_field(raw, "commission", (A,), "offered")

@@ -18,11 +18,11 @@ def metrics(row):
         "displaced_remaining": d.get("final_displaced", 0),
         "military_rations": f.get("military_consumed", 0),
         "resettled": f.get("resettled", 0),
-        "demobilizations": f.get("demobilizations", 0),
-        "mobilizations": f.get("mobilizations", 0),
+        "demobilizations": s["commands"].get("demobilize", 0),
+        "mobilizations": s["commands"].get("recruit", 0) + s["commands"].get("reconstitute_company", 0),
         "released_to_catchment": f.get("released_to_catchment", 0),
         "cargo_redirections": s["commands"].get("redirect_cargo", 0),
-        "same_cargo_reversals": d["reversals"].get("cargo_redirection", 0),
+        "same_cargo_reversals": d.get("same_cargo_reversals"),
         "desertions": f.get("desertions", 0),
         "battle_losses": f.get("battle_losses", 0),
         "tax_coins": f.get("tax_paid", 0),
@@ -43,9 +43,12 @@ def metrics(row):
 def describe(rows):
     if not rows:
         return {}
-    return {k: {"median": median(v[k] for v in rows),
-                "min": min(v[k] for v in rows), "max": max(v[k] for v in rows)}
-            for k in rows[0]}
+    result = {}
+    for k in sorted({k for row in rows for k in row}):
+        values = [row[k] for row in rows if row.get(k) is not None]
+        if values:
+            result[k] = {"median": median(values), "min": min(values), "max": max(values), "n": len(values)}
+    return result
 
 
 def summarize(rows):
@@ -88,7 +91,7 @@ def summarize(rows):
         if any(bcase[k] for k in ("failed_harvests", "closed_roads", "initial_overrides")):
             raise ValueError("paired baseline is itself perturbed")
         x, y = metrics(row), metrics(baseline)
-        delta = {k: x[k] - y[k] for k in x}
+        delta = {k: x[k] - y[k] for k in x if x[k] is not None and y[k] is not None}
         # Never compare instrumented times across unlike modes.
         if any(row["metadata"][k] != baseline["metadata"][k] for k in ("audit", "events")):
             del delta["cpu_ms_per_activation"]

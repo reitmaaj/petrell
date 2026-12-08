@@ -211,3 +211,48 @@ trajectories and identify concrete deficiencies. Phase 6D calibrates
 preferences only after that evidence; structural changes and gameplay
 validation follow. The current generator's maximum 360-day horizon
 precludes a multi-year suite without changing the model.
+
+## Phase 6D–E: demographic and logistical correction
+
+The phase-5 audited 90-day peace perturbation eliminated battle deaths
+but lost twelve of eighteen groups to desertion. Annual standard
+worlds retained a median 21.7 percent of initial population. Preserve
+phase 5 and correct the ontology before further preference calibration.
+
+In phase 6, living population is the sum of civilian population,
+military strength and displaced groups. Recruitment, demobilization,
+desertion, voluntary release and resettlement conserve that sum.
+Only battle casualties, resident starvation and explicitly recorded
+displaced starvation reduce it. The global displaced domain upper
+bound is twelve per settlement plus eight per formation; with a valid
+initial population below that bound, no reachable accumulation can
+saturate the displacement counter. The experiment runner checks this
+bound after initial-state overrides. No births occur. Refugees are
+assigned to local catchments, and resident-first food allocation uses
+daily stocks; political policy and defence repair alternatives retain
+the same obligations.
+
+The candidate increases civilian capacity to twelve without increasing
+initial population, distinguishes actual hostile approaches from nearby
+garrisons, ties recruitment to live commitments and reserves, budgets
+both directed route legs, and permits timely demobilization. Scouts
+can mobilize a one-group company, whereas commissions require two
+groups before acceptance. A council should not assign an inactive
+company that cannot provision at home. No new scheduler or evaluator
+primitive is required.
+
+The shared independent oracle verifies exact local displaced transfers,
+subsistence, deaths and reintegration in addition to the prior
+resource ledger. Experiments count living displaced population and
+separate actual same-cargo A-B-A redirections from normal trade cycles.
+Reports include counts of distinct generated specifications and
+specification/engine-seed pairs, and retain separate within-phase
+intervention comparisons. Legacy geography is frozen; shuffled
+geography supplies additional diversity.
+
+Native acceptance remains the next gate. Do not equate greater survival
+with better gameplay: inspect mobilization, dispatches, fulfilled
+commissions, territorial activity, commercial sales and actual deaths.
+The initial independent scalar interpreter runs motivated adjustments
+to civilian capacity and inactive reconnaissance preparation; no
+longitudinal native calibration or held-out evaluation has yet occurred.

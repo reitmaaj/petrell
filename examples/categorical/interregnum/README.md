@@ -360,3 +360,57 @@ See [experiments/README.md](experiments/README.md) for suite definitions,
 output schemas, paired comparisons, instrumentation costs and commands.
 Start with a miniature 90-day check and the smoke suite. Do not tune
 preferences before examining complete longitudinal results.
+
+## Phase 6: sustainability candidate (opt-in)
+
+The audited phase-5 experiments identified a permanent population leak:
+desertion removed soldiers without reintegrating them into society.
+Phase 6 preserves the original control and adds a corrected declarative
+scenario. No native engine changes are needed. Select PHASE=6 explicitly
+until the candidate passes native tests and matched longitudinal evaluation.
+
+- Desertion and voluntary release transfer one group into the catchment of
+  the company's post-action position. A catchment is the nearest settlement
+  by hex distance, ties resolved by settlement order. It abstracts the
+  local countryside; displaced people do not teleport to their home town.
+- Each town activation feeds residents, then displaced groups, from the
+  actual grain stock. Unfed displaced groups accumulate aggregate hunger;
+  at prior hunger three, one group dies on an unfed day. One fully fed
+  group may resettle per day if the town is not besieged, civilian hunger
+  is zero, capacity remains and at least two grain lots remain.
+- Civilian capacity is twelve rather than eight groups per town. Initial
+  endowments are unchanged; capacity is not population growth. The former
+  capacity could not accommodate the initial civilian and military
+  population even in peace. No births are modeled.
+- Mobilization requires a live commission or reconnaissance request, or
+  an actual hostile incursion or assault approach to the home town.
+  Recruitment protects local civilian/displaced subsistence and requires
+  a provision and monetary reserve. Peace and the absence of commitments
+  favor demobilization. Starving uncommitted companies can release a group
+  to a catchment instead of suffering automatic desertion.
+- Campaign and reconnaissance admission budgets carried rations for the
+  outward and return routes separately, plus four daily action rations.
+  Early withdrawal preferences protect return supplies with a two-day
+  margin. Detours, interruptions and changed conditions may still defeat
+  a mission. A budget is not a guarantee of success.
+- Local grain sales and military purchases/requisitions retain a daily
+  resident and displaced food reserve. Public market offers and the
+  sourcing/purchase guards share that constraint.
+- The generator supports optional shuffled geography independently of
+  phase selection. Legacy geography remains the default for matched
+  controls; the shuffled mode samples distinct settlement locations and
+  terrain using a seeded PRNG.
+
+    make test-categorical
+    make bench-interregnum SIZE=miniature DAYS=90 PHASE=6
+    make bench-interregnum SIZE=standard DAYS=360 PHASE=6
+    make experiment-interregnum SUITE=sustainability JOBS=4 EXPERIMENT_FLAGS=--no-events
+    make report-interregnum SUITE=sustainability
+
+See [experiments/README.md](experiments/README.md) for the matched annual
+and geographical diversity suites. Remaining limitations include the
+catchment abstraction (no migration between catchments or independent
+refugee agents), finite settlement capacity, resident-first food
+allocation, heuristic military policy and the absence of natural
+population growth. Phase 6 is an experimental candidate, not an
+established calibration.
