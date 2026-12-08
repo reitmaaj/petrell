@@ -1,5 +1,6 @@
 import unittest
 from math import prod
+from cat89 import has_openspiel
 try:
     import chess
 except ImportError:
@@ -17,7 +18,7 @@ class DeclarativeChessTests(unittest.TestCase):
         cls.initial = cls.game.initial_state()
 
     def test_initial_perft(self):
-        for depth, expected in ((1, 20), (2, 400)):
+        for depth, expected in ((1, 20), (2, 400), (3, 8902)):
             count, _ = self.ai.program.perft(self.initial.values, 0, depth)
             self.assertEqual(count, expected)
 
@@ -102,3 +103,27 @@ class DeclarativeChessTests(unittest.TestCase):
                     self.assertEqual(revision, 1)
                     self.assertEqual(successor, self.imported(board), uci)
                     board.pop()
+
+    @unittest.skipUnless(has_openspiel(), "optional OpenSpiel provider")
+    def test_chess_openspiel(self):
+        values = self.initial.values
+        program = self.ai.program
+        native = program.search(values, 0, provider="native", depth=2)
+        external = program.search(values, 0, provider="openspiel", depth=2)
+        self.assertAlmostEqual(native.value, external.value, places=12)
+        self.assertIn(external.action, program.actions(values, 0))
+        self.assertEqual(native.exact, external.exact)
+
+    @unittest.skipIf(chess is None, "optional independent python-chess oracle")
+    def test_mate_in_one(self):
+        board = chess.Board("7k/8/5KQ1/8/8/8/8/8 w - - 0 1")
+        values = self.imported(board)
+        providers = ("native", "openspiel") if has_openspiel() else ("native",)
+        for provider in providers:
+            result = self.ai.program.search(values, 0, provider=provider, depth=2)
+            move = chess.Move.from_uci(self.uci(result.action))
+            self.assertIn(move, board.legal_moves)
+            board.push(move)
+            self.assertTrue(board.is_checkmate())
+            self.assertEqual(result.value, 1)
+            board.pop()
