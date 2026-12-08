@@ -186,3 +186,28 @@ planning, deception, message latency, faction-level information
 sharing or comprehensive hidden world. Phase 6 should benchmark and
 validate the whole system and examine longitudinal political/economic
 stability across seeds before adding further mechanisms.
+
+## Phase 6A–B: experimental validation substrate
+
+Freeze phase 5 as the control. The experiment package observes committed
+transitions through simulate(on_step=...), shares the independently
+implemented integer accounting oracle with the regression tests, streams
+daily samples and exact state deltas, and reconstructs state-backed
+episodes. Diagnostics describe activity, flows, reversals, idle streaks,
+report accuracy and completion/abandonment/censoring without turning
+these into a single fitness function. The suite runner stores exact
+specifications and case/seed metadata and runs independent process workers.
+No runtime or phase-5 rule modification is introduced.
+
+Six additional regression tests compare plain/instrumented semantics,
+reconstruct the final digest from recorded deltas, exercise budget
+cutoffs and disabled instrumentation, validate suite expansion and
+held-out seeds, verify matched initial-state interventions, and trace
+successful/refused trade and reversals. (See the test methods for exact
+coverage.) Native execution is the acceptance gate.
+
+Phase 6C remains the experimental campaign: execute the suites, inspect
+trajectories and identify concrete deficiencies. Phase 6D calibrates
+preferences only after that evidence; structural changes and gameplay
+validation follow. The current generator's maximum 360-day horizon
+precludes a multi-year suite without changing the model.

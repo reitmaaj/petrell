@@ -349,3 +349,14 @@ while the outcome can differ. The tests also exercise reconnaissance,
 dispatch timestamps, rejection of older reports, stale intelligence,
 private mandates, both timber repair paths, and an autonomous 28-day
 accounting run. No binding rebuild is required.
+
+## Phase 6: experimental validation
+
+Phase 6A–B provides an offline experiment runner, independent accounting,
+daily telemetry, transition journals, lifecycle reconstruction and
+behavioural diagnostics without changing phase-5 gameplay.
+
+See [experiments/README.md](experiments/README.md) for suite definitions,
+output schemas, paired comparisons, instrumentation costs and commands.
+Start with a miniature 90-day check and the smoke suite. Do not tune
+preferences before examining complete longitudinal results.

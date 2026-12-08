@@ -41,3 +41,16 @@ interregnum:
 
 bench-interregnum: interregnum
 	/usr/bin/time -v $(PYTHON) -m petrell.categorical "$(WORLD)" --simulate --rounds $(ROUNDS) --seed $(SEED)
+
+.PHONY: experiment-interregnum report-interregnum
+
+SUITE ?= smoke
+JOBS ?= 1
+EXPERIMENT_DIR ?= build/interregnum/experiments/$(SUITE)
+EXPERIMENT_FLAGS ?=
+
+experiment-interregnum:
+	$(PYTHON) -m examples.categorical.interregnum.experiments.runner --suite "$(SUITE)" --output "$(EXPERIMENT_DIR)" --jobs $(JOBS) --rounds $(ROUNDS) $(EXPERIMENT_FLAGS)
+
+report-interregnum:
+	$(PYTHON) -m examples.categorical.interregnum.experiments.report "$(EXPERIMENT_DIR)"

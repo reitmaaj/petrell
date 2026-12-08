@@ -43,6 +43,9 @@ def summarize(rows):
     groups, pairs = defaultdict(list), defaultdict(list)
     by_key = {}
     incomplete = []
+    revisions = {row["metadata"].get("provenance", {}).get("git_head") for row in rows}
+    if len(revisions) > 1:
+        raise ValueError("mixed Git revisions; report separately")
     for row in rows:
         c = row["metadata"]["case"]
         if not row["simulation"]["finished"]:
