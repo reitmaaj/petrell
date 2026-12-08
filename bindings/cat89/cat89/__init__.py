@@ -10,3 +10,7 @@ __all__ = ["Category", "Object", "Morphism", "FinSet", "FreeCategory",
 from .constraint import ConstraintProblem, Solution, has_z3
 
 __all__ += ["ConstraintProblem", "Solution", "has_z3"]
+
+from .transition import DuplicateWrite, apply_transition
+
+__all__ += ["DuplicateWrite", "apply_transition"]
