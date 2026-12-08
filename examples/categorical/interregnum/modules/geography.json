@@ -1,0 +1,97 @@
+{
+  "name": "geography",
+  "requires": {
+    "types": ["Agent","Bool","Day","Direction","Region","Road","Role","Settlement","Weekday"],
+    "fields": {
+      "day": {
+        "args": [],
+        "returns": "Day"
+      },
+      "location": {
+        "args": ["Agent"],
+        "returns": "Region"
+      },
+      "next_agent": {
+        "args": ["Weekday","Agent"],
+        "returns": "Agent"
+      },
+      "road_at": {
+        "args": ["Region","Direction"],
+        "returns": "Road"
+      },
+      "road_open": {
+        "args": ["Road"],
+        "returns": "Bool"
+      },
+      "role": {
+        "args": ["Agent"],
+        "returns": "Role"
+      },
+      "settlement_agent": {
+        "args": ["Settlement"],
+        "returns": "Agent"
+      },
+      "settlement_region": {
+        "args": ["Settlement"],
+        "returns": "Region"
+      },
+      "source": {
+        "args": ["Road"],
+        "returns": "Region"
+      },
+      "target": {
+        "args": ["Road"],
+        "returns": "Region"
+      },
+      "turn": {
+        "args": [],
+        "returns": "Agent"
+      },
+      "weekday": {
+        "args": ["Day"],
+        "returns": "Weekday"
+      }
+    }
+  },
+  "declarations": {
+    "invariants": {
+      "settlement_location": ["forall","s","Settlement",["eq",["get","location",["get","settlement_agent",["var","s"]]],["get","settlement_region",["var","s"]]]],
+      "closed_missing_road": ["not",["get","road_open",["const","Road","no_road"]]]
+    },
+    "decisions": {
+      "travel": {
+        "params": {
+          "a": "Agent",
+          "d": "Direction"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","person"]],["get","road_open",["get","road_at",["get","location",["var","a"]],["var","d"]]],["eq",["get","source",["get","road_at",["get","location",["var","a"]],["var","d"]]],["get","location",["var","a"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -10
+          }
+        ],
+        "outcomes": {
+          "arrived": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "location",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","target",["get","road_at",["get","location",["var","a"]],["var","d"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

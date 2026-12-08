@@ -1,0 +1,1023 @@
+{
+  "types": {
+    "Agent": [
+      "traveller"
+    ],
+    "Place": [
+      "village",
+      "wood",
+      "ford",
+      "mill"
+    ],
+    "Person": [
+      "traveller",
+      "ferryman",
+      "miller"
+    ],
+    "Kind": [
+      "none",
+      "herb",
+      "food",
+      "timber"
+    ],
+    "Condition": [
+      "well",
+      "wounded",
+      "hungry"
+    ],
+    "Item": [
+      "bread",
+      "herbs",
+      "timber",
+      "marsh_herb"
+    ],
+    "Stock": [
+      "available",
+      "carried",
+      "spent"
+    ]
+  },
+  "fields": {
+    "location": {
+      "args": [],
+      "returns": "Place",
+      "initial": [
+        "village"
+      ],
+      "visibility": "public",
+      "mutable": true
+    },
+    "condition": {
+      "args": [
+        "Person"
+      ],
+      "returns": "Condition",
+      "initial": [
+        "well",
+        "wounded",
+        "hungry"
+      ],
+      "visibility": "public",
+      "mutable": true
+    },
+    "residence": {
+      "args": [
+        "Person"
+      ],
+      "returns": "Place",
+      "initial": [
+        "village",
+        "ford",
+        "mill"
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "pledge": {
+      "args": [
+        "Person"
+      ],
+      "returns": "Kind",
+      "initial": [
+        "none",
+        "none",
+        "none"
+      ],
+      "visibility": "public",
+      "mutable": true
+    },
+    "stock": {
+      "args": [
+        "Item"
+      ],
+      "returns": "Stock",
+      "initial": [
+        "available",
+        "available",
+        "available",
+        "available"
+      ],
+      "visibility": "public",
+      "mutable": true
+    },
+    "item_kind": {
+      "args": [
+        "Item"
+      ],
+      "returns": "Kind",
+      "initial": [
+        "food",
+        "herb",
+        "timber",
+        "herb"
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "source": {
+      "args": [
+        "Item"
+      ],
+      "returns": "Place",
+      "initial": [
+        "village",
+        "wood",
+        "wood",
+        "mill"
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "remedy": {
+      "args": [
+        "Condition",
+        "Kind"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "work_requirement": {
+      "args": [
+        "Person",
+        "Kind"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "road": {
+      "args": [
+        "Place",
+        "Place"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "river": {
+      "args": [
+        "Place",
+        "Place"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "visibility": "public",
+      "mutable": false
+    },
+    "bridge_repaired": {
+      "args": [],
+      "returns": "Bool",
+      "initial": [
+        false
+      ],
+      "visibility": "public",
+      "mutable": true
+    }
+  },
+  "predicates": {
+    "present": {
+      "params": {
+        "person": "Person",
+        "at": "Place"
+      },
+      "body": [
+        "or",
+        [
+          "and",
+          [
+            "eq",
+            [
+              "var",
+              "person"
+            ],
+            [
+              "const",
+              "Person",
+              "traveller"
+            ]
+          ],
+          [
+            "eq",
+            [
+              "get",
+              "location"
+            ],
+            [
+              "var",
+              "at"
+            ]
+          ]
+        ],
+        [
+          "and",
+          [
+            "not",
+            [
+              "eq",
+              [
+                "var",
+                "person"
+              ],
+              [
+                "const",
+                "Person",
+                "traveller"
+              ]
+            ]
+          ],
+          [
+            "eq",
+            [
+              "get",
+              "residence",
+              [
+                "var",
+                "person"
+              ]
+            ],
+            [
+              "var",
+              "at"
+            ]
+          ]
+        ]
+      ]
+    },
+    "quest": {
+      "params": {
+        "person": "Person",
+        "kind": "Kind"
+      },
+      "body": [
+        "or",
+        [
+          "get",
+          "remedy",
+          [
+            "get",
+            "condition",
+            [
+              "var",
+              "person"
+            ]
+          ],
+          [
+            "var",
+            "kind"
+          ]
+        ],
+        [
+          "and",
+          [
+            "eq",
+            [
+              "get",
+              "condition",
+              [
+                "var",
+                "person"
+              ]
+            ],
+            [
+              "const",
+              "Condition",
+              "well"
+            ]
+          ],
+          [
+            "not",
+            [
+              "get",
+              "bridge_repaired"
+            ]
+          ],
+          [
+            "get",
+            "work_requirement",
+            [
+              "var",
+              "person"
+            ],
+            [
+              "var",
+              "kind"
+            ]
+          ]
+        ]
+      ]
+    },
+    "passable": {
+      "params": {
+        "from": "Place",
+        "to": "Place"
+      },
+      "body": [
+        "or",
+        [
+          "get",
+          "road",
+          [
+            "var",
+            "from"
+          ],
+          [
+            "var",
+            "to"
+          ]
+        ],
+        [
+          "and",
+          [
+            "get",
+            "bridge_repaired"
+          ],
+          [
+            "get",
+            "river",
+            [
+              "var",
+              "from"
+            ],
+            [
+              "var",
+              "to"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "visible_predicates": [
+    "quest"
+  ],
+  "invariants": {
+    "promises_match_needs": [
+      "forall",
+      "p",
+      "Person",
+      [
+        "or",
+        [
+          "eq",
+          [
+            "get",
+            "pledge",
+            [
+              "var",
+              "p"
+            ]
+          ],
+          [
+            "const",
+            "Kind",
+            "none"
+          ]
+        ],
+        [
+          "pred",
+          "quest",
+          [
+            "var",
+            "p"
+          ],
+          [
+            "get",
+            "pledge",
+            [
+              "var",
+              "p"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "no_self_pledge": [
+      "eq",
+      [
+        "get",
+        "pledge",
+        [
+          "const",
+          "Person",
+          "traveller"
+        ]
+      ],
+      [
+        "const",
+        "Kind",
+        "none"
+      ]
+    ]
+  },
+  "terminal": [
+    "and",
+    [
+      "get",
+      "bridge_repaired"
+    ],
+    [
+      "forall",
+      "p",
+      "Person",
+      [
+        "eq",
+        [
+          "get",
+          "condition",
+          [
+            "var",
+            "p"
+          ]
+        ],
+        [
+          "const",
+          "Condition",
+          "well"
+        ]
+      ]
+    ]
+  ],
+  "goals": {
+    "restored": [
+      "and",
+      [
+        "get",
+        "bridge_repaired"
+      ],
+      [
+        "forall",
+        "p",
+        "Person",
+        [
+          "eq",
+          [
+            "get",
+            "condition",
+            [
+              "var",
+              "p"
+            ]
+          ],
+          [
+            "const",
+            "Condition",
+            "well"
+          ]
+        ]
+      ]
+    ]
+  },
+  "controller": [
+    "const",
+    "Agent",
+    "traveller"
+  ],
+  "decisions": {
+    "move": {
+      "params": {
+        "a": "Agent",
+        "to": "Place"
+      },
+      "by": "a",
+      "requires": [
+        "pred",
+        "passable",
+        [
+          "get",
+          "location"
+        ],
+        [
+          "var",
+          "to"
+        ]
+      ],
+      "outcomes": {
+        "arrived": {
+          "effects": [
+            {
+              "field": "location",
+              "at": [],
+              "value": [
+                "var",
+                "to"
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    },
+    "swim": {
+      "params": {
+        "a": "Agent",
+        "to": "Place"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "not",
+          [
+            "get",
+            "bridge_repaired"
+          ]
+        ],
+        [
+          "get",
+          "river",
+          [
+            "get",
+            "location"
+          ],
+          [
+            "var",
+            "to"
+          ]
+        ]
+      ],
+      "outcomes": {
+        "crossed": {
+          "effects": [
+            {
+              "field": "location",
+              "at": [],
+              "value": [
+                "var",
+                "to"
+              ]
+            }
+          ],
+          "reveal": true
+        },
+        "injured": {
+          "effects": [
+            {
+              "field": "location",
+              "at": [],
+              "value": [
+                "var",
+                "to"
+              ]
+            },
+            {
+              "field": "condition",
+              "at": [
+                [
+                  "const",
+                  "Person",
+                  "traveller"
+                ]
+              ],
+              "value": [
+                "const",
+                "Condition",
+                "wounded"
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    },
+    "collect": {
+      "params": {
+        "a": "Agent",
+        "item": "Item"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            "stock",
+            [
+              "var",
+              "item"
+            ]
+          ],
+          [
+            "const",
+            "Stock",
+            "available"
+          ]
+        ],
+        [
+          "eq",
+          [
+            "get",
+            "source",
+            [
+              "var",
+              "item"
+            ]
+          ],
+          [
+            "get",
+            "location"
+          ]
+        ]
+      ],
+      "outcomes": {
+        "collected": {
+          "effects": [
+            {
+              "field": "stock",
+              "at": [
+                [
+                  "var",
+                  "item"
+                ]
+              ],
+              "value": [
+                "const",
+                "Stock",
+                "carried"
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    },
+    "promise": {
+      "params": {
+        "a": "Agent",
+        "person": "Person",
+        "kind": "Kind"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "pred",
+          "present",
+          [
+            "var",
+            "person"
+          ],
+          [
+            "get",
+            "location"
+          ]
+        ],
+        [
+          "not",
+          [
+            "eq",
+            [
+              "var",
+              "person"
+            ],
+            [
+              "const",
+              "Person",
+              "traveller"
+            ]
+          ]
+        ],
+        [
+          "eq",
+          [
+            "get",
+            "pledge",
+            [
+              "var",
+              "person"
+            ]
+          ],
+          [
+            "const",
+            "Kind",
+            "none"
+          ]
+        ],
+        [
+          "pred",
+          "quest",
+          [
+            "var",
+            "person"
+          ],
+          [
+            "var",
+            "kind"
+          ]
+        ]
+      ],
+      "outcomes": {
+        "pledged": {
+          "effects": [
+            {
+              "field": "pledge",
+              "at": [
+                [
+                  "var",
+                  "person"
+                ]
+              ],
+              "value": [
+                "var",
+                "kind"
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    },
+    "abandon": {
+      "params": {
+        "a": "Agent",
+        "person": "Person"
+      },
+      "by": "a",
+      "requires": [
+        "not",
+        [
+          "eq",
+          [
+            "get",
+            "pledge",
+            [
+              "var",
+              "person"
+            ]
+          ],
+          [
+            "const",
+            "Kind",
+            "none"
+          ]
+        ]
+      ],
+      "outcomes": {
+        "abandoned": {
+          "effects": [
+            {
+              "field": "pledge",
+              "at": [
+                [
+                  "var",
+                  "person"
+                ]
+              ],
+              "value": [
+                "const",
+                "Kind",
+                "none"
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    },
+    "aid": {
+      "params": {
+        "a": "Agent",
+        "person": "Person",
+        "item": "Item"
+      },
+      "by": "a",
+      "requires": [
+        "and",
+        [
+          "pred",
+          "present",
+          [
+            "var",
+            "person"
+          ],
+          [
+            "get",
+            "location"
+          ]
+        ],
+        [
+          "eq",
+          [
+            "get",
+            "stock",
+            [
+              "var",
+              "item"
+            ]
+          ],
+          [
+            "const",
+            "Stock",
+            "carried"
+          ]
+        ],
+        [
+          "pred",
+          "quest",
+          [
+            "var",
+            "person"
+          ],
+          [
+            "get",
+            "item_kind",
+            [
+              "var",
+              "item"
+            ]
+          ]
+        ]
+      ],
+      "outcomes": {
+        "relieved": {
+          "effects": [
+            {
+              "field": "stock",
+              "at": [
+                [
+                  "var",
+                  "item"
+                ]
+              ],
+              "value": [
+                "const",
+                "Stock",
+                "spent"
+              ]
+            },
+            {
+              "field": "pledge",
+              "at": [
+                [
+                  "var",
+                  "person"
+                ]
+              ],
+              "value": [
+                "const",
+                "Kind",
+                "none"
+              ]
+            },
+            {
+              "field": "condition",
+              "at": [
+                [
+                  "var",
+                  "person"
+                ]
+              ],
+              "value": [
+                "const",
+                "Condition",
+                "well"
+              ]
+            }
+          ],
+          "reveal": true,
+          "when": [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "condition",
+                [
+                  "var",
+                  "person"
+                ]
+              ],
+              [
+                "const",
+                "Condition",
+                "well"
+              ]
+            ]
+          ]
+        },
+        "work_finished": {
+          "effects": [
+            {
+              "field": "stock",
+              "at": [
+                [
+                  "var",
+                  "item"
+                ]
+              ],
+              "value": [
+                "const",
+                "Stock",
+                "spent"
+              ]
+            },
+            {
+              "field": "pledge",
+              "at": [
+                [
+                  "var",
+                  "person"
+                ]
+              ],
+              "value": [
+                "const",
+                "Kind",
+                "none"
+              ]
+            },
+            {
+              "field": "bridge_repaired",
+              "at": [],
+              "value": [
+                "const",
+                "Bool",
+                true
+              ]
+            }
+          ],
+          "reveal": true,
+          "when": [
+            "eq",
+            [
+              "get",
+              "condition",
+              [
+                "var",
+                "person"
+              ]
+            ],
+            [
+              "const",
+              "Condition",
+              "well"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

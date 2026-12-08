@@ -1,0 +1,1012 @@
+{
+  "name": "politics",
+  "declarations": {
+    "predicates": {
+      "hostile": {
+        "params": {
+          "f": "Faction",
+          "g": "Faction"
+        },
+        "body": ["and",["not",["eq",["var","f"],["var","g"]]],["not",["get","pact",["var","f"],["var","g"]]]]
+      },
+      "controller_present": {
+        "params": {
+          "s": "Settlement"
+        },
+        "body": ["exists","f","Formation",["and",["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]],["eq",["get","location",["get","formation_agent",["var","f"]]],["get","settlement_region",["var","s"]]],["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","control",["var","s"]]]]]
+      },
+      "credible_claim": {
+        "params": {
+          "g": "Faction"
+        },
+        "body": ["exists","s","Settlement",["and",["eq",["get","recognition",["var","s"]],["var","g"]],["eq",["get","control",["var","s"]],["var","g"]],["not",["eq",["get","population",["var","s"]],["const","Population","0"]]]]]
+      },
+      "majority_support": {
+        "params": {
+          "g": "Faction"
+        },
+        "body": ["get","majority_count",["get","votes",["var","g"]]]
+      }
+    },
+    "visible_predicates": ["hostile","credible_claim","majority_support"],
+    "invariants": {
+      "pact_symmetric": ["forall","f","Faction",["forall","g","Faction",["eq",["get","pact",["var","f"],["var","g"]],["get","pact",["var","g"],["var","f"]]]]],
+      "council_identity": ["forall","g","Faction",["and",["get","is_council",["get","council_of",["var","g"]]],["eq",["get","allegiance",["get","council_of",["var","g"]]],["var","g"]]]],
+      "self_peace": ["forall","g","Faction",["get","pact",["var","g"],["var","g"]]]
+    },
+    "decisions": {
+      "offer_peace": {
+        "params": {
+          "a": "Agent",
+          "g": "Faction"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["eq",["get","allegiance",["var","a"]],["var","g"]]],["pred","hostile",["get","allegiance",["var","a"]],["var","g"]],["not",["get","peace_offer",["get","allegiance",["var","a"]],["var","g"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -30
+          },
+          {
+            "when": ["get","m_less",["get","money",["var","a"]],["const","Money","6"]],
+            "weight": 110
+          },
+          {
+            "when": ["get","m_less",["get","money",["get","council_of",["var","g"]]],["const","Money","6"]],
+            "weight": 20
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","consolidate"]],
+            "weight": 50
+          }
+        ],
+        "outcomes": {
+          "peace_offered": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "peace_offer",
+                "at": [
+                  ["get","allegiance",["var","a"]],
+                  ["var","g"]
+                ],
+                "value": ["const","Bool",true]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "accept_peace": {
+        "params": {
+          "a": "Agent",
+          "g": "Faction"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["eq",["get","allegiance",["var","a"]],["var","g"]]],["pred","hostile",["get","allegiance",["var","a"]],["var","g"]],["get","peace_offer",["var","g"],["get","allegiance",["var","a"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 110
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","consolidate"]],
+            "weight": 50
+          }
+        ],
+        "outcomes": {
+          "peace_accepted": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "pact",
+                "at": [
+                  ["get","allegiance",["var","a"]],
+                  ["var","g"]
+                ],
+                "value": ["const","Bool",true]
+              },
+              {
+                "field": "pact",
+                "at": [
+                  ["var","g"],
+                  ["get","allegiance",["var","a"]]
+                ],
+                "value": ["const","Bool",true]
+              },
+              {
+                "field": "peace_offer",
+                "at": [
+                  ["var","g"],
+                  ["get","allegiance",["var","a"]]
+                ],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "peace_offer",
+                "at": [
+                  ["get","allegiance",["var","a"]],
+                  ["var","g"]
+                ],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "break_peace": {
+        "params": {
+          "a": "Agent",
+          "g": "Faction"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["eq",["get","allegiance",["var","a"]],["var","g"]]],["get","pact",["get","allegiance",["var","a"]],["var","g"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -100
+          }
+        ],
+        "outcomes": {
+          "peace_broken": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "pact",
+                "at": [
+                  ["get","allegiance",["var","a"]],
+                  ["var","g"]
+                ],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "pact",
+                "at": [
+                  ["var","g"],
+                  ["get","allegiance",["var","a"]]
+                ],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "retract_peace": {
+        "params": {
+          "a": "Agent",
+          "g": "Faction"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["eq",["get","allegiance",["var","a"]],["var","g"]]],["get","peace_offer",["get","allegiance",["var","a"]],["var","g"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -100
+          }
+        ],
+        "outcomes": {
+          "peace_retracted": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "peace_offer",
+                "at": [
+                  ["get","allegiance",["var","a"]],
+                  ["var","g"]
+                ],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "endorse_claim": {
+        "params": {
+          "a": "Agent",
+          "g": "Faction"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["eq",["get","endorsement",["get","allegiance",["var","a"]]],["var","g"]]],["pred","credible_claim",["var","g"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -20
+          },
+          {
+            "when": ["forall","h","Faction",["or",["not",["pred","credible_claim",["var","h"]]],["not",["get","m_less",["get","money",["get","council_of",["var","g"]]],["get","money",["get","council_of",["var","h"]]]]]]],
+            "weight": 65
+          },
+          {
+            "when": ["not",["pred","credible_claim",["get","endorsement",["get","allegiance",["var","a"]]]]],
+            "weight": 100
+          },
+          {
+            "when": ["get","m_less",["get","money",["get","council_of",["get","endorsement",["get","allegiance",["var","a"]]]]],["get","money",["get","council_of",["var","g"]]]],
+            "weight": 55
+          },
+          {
+            "when": ["eq",["var","g"],["get","allegiance",["var","a"]]],
+            "weight": 10
+          },
+          {
+            "when": ["and",["not",["get","crown_vacant"]],["eq",["get","sovereign"],["get","endorsement",["get","allegiance",["var","a"]]]],["pred","credible_claim",["get","endorsement",["get","allegiance",["var","a"]]]]],
+            "weight": -65
+          },
+          {
+            "when": ["and",["pred","credible_claim",["get","endorsement",["get","allegiance",["var","a"]]]],["not",["get","m_less",["get","money",["get","council_of",["get","endorsement",["get","allegiance",["var","a"]]]]],["get","money",["get","council_of",["var","g"]]]]]],
+            "weight": -100
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","legitimize"]],
+            "weight": 35
+          }
+        ],
+        "outcomes": {
+          "claim_endorsed": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "endorsement",
+                "at": [
+                  ["get","allegiance",["var","a"]]
+                ],
+                "value": ["var","g"]
+              },
+              {
+                "field": "votes",
+                "at": [
+                  ["get","endorsement",["get","allegiance",["var","a"]]]
+                ],
+                "value": ["get","vote_loss",["get","votes",["get","endorsement",["get","allegiance",["var","a"]]]]]
+              },
+              {
+                "field": "votes",
+                "at": [
+                  ["var","g"]
+                ],
+                "value": ["get","vote_gain",["get","votes",["var","g"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "seat_sovereign": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["get","crown_vacant"],["pred","credible_claim",["get","allegiance",["var","a"]]],["pred","majority_support",["get","allegiance",["var","a"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 300
+          }
+        ],
+        "outcomes": {
+          "sovereign_seated": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "sovereign",
+                "at": [],
+                "value": ["get","allegiance",["var","a"]]
+              },
+              {
+                "field": "crown_vacant",
+                "at": [],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "vacate_crown": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["get","crown_vacant"]],["or",["not",["pred","majority_support",["get","sovereign"]]],["not",["pred","credible_claim",["get","sovereign"]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 300
+          }
+        ],
+        "outcomes": {
+          "crown_vacated": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "crown_vacant",
+                "at": [],
+                "value": ["const","Bool",true]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "grant_relief": {
+        "params": {
+          "a": "Agent",
+          "s": "Settlement"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","4"]]],["not",["get","m_less",["get","m_room",["get","money",["get","settlement_agent",["var","s"]]]],["const","Money","4"]]],["not",["eq",["get","grievance",["var","s"]],["const","Grievance","0"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 45
+          },
+          {
+            "when": ["eq",["get","grievance",["var","s"]],["const","Grievance","3"]],
+            "weight": 45
+          },
+          {
+            "when": ["not",["eq",["get","recognition",["var","s"]],["get","allegiance",["var","a"]]]],
+            "weight": 35
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","consolidate"]],
+            "weight": 50
+          }
+        ],
+        "outcomes": {
+          "relief_granted": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_remove",["get","money",["var","a"]],["const","Money","4"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","settlement_agent",["var","s"]]
+                ],
+                "value": ["get","m_add",["get","money",["get","settlement_agent",["var","s"]]],["const","Money","4"]]
+              },
+              {
+                "field": "grievance",
+                "at": [
+                  ["var","s"]
+                ],
+                "value": ["get","grievance_loss",["get","grievance",["var","s"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "subsidize_company": {
+        "params": {
+          "a": "Agent",
+          "f": "Formation"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","allegiance",["var","a"]]],["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","4"]]],["not",["get","m_less",["get","m_room",["get","money",["get","formation_agent",["var","f"]]]],["const","Money","4"]]],["get","m_less",["get","money",["get","formation_agent",["var","f"]]],["const","Money","4"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 70
+          },
+          {
+            "when": ["eq",["get","commission",["get","formation_agent",["var","f"]]],["const","Commission","active"]],
+            "weight": 40
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","consolidate"]],
+            "weight": 50
+          }
+        ],
+        "outcomes": {
+          "company_subsidized": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_remove",["get","money",["var","a"]],["const","Money","4"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","formation_agent",["var","f"]]
+                ],
+                "value": ["get","m_add",["get","money",["get","formation_agent",["var","f"]]],["const","Money","4"]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "offer_commission": {
+        "params": {
+          "a": "Agent",
+          "f": "Formation"
+        },
+        "by": "a",
+        "requires": ["and",["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","allegiance",["var","a"]]],["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]],["eq",["get","commission",["get","formation_agent",["var","f"]]],["const","Commission","none"]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","council_goal",["get","allegiance",["var","a"]]]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","6"]]],["not",["eq",["get","route_distance",["get","council_goal",["get","allegiance",["var","a"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","unreachable"]]],["not",["eq",["get","service_standing",["get","formation_agent",["var","f"]]],["const","Standing","0"]]]]],["not",["get","recon_requested",["get","formation_agent",["var","f"]]]],["not",["eq",["get","military_order",["get","formation_agent",["var","f"]]],["const","MilitaryOrder","recon"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 60
+          },
+          {
+            "when": ["eq",["get","route_distance",["get","council_goal",["get","allegiance",["var","a"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","1"]],
+            "weight": 30
+          },
+          {
+            "when": ["eq",["get","recognition",["get","council_goal",["get","allegiance",["var","a"]]]],["get","allegiance",["var","a"]]],
+            "weight": 30
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","campaign"]],
+            "weight": 55
+          },
+          {
+            "when": ["not",["and",["eq",["get","fort_report_target",["var","a"]],["get","council_goal",["get","allegiance",["var","a"]]]],["not",["eq",["get","fort_report",["var","a"]],["const","FortReport","unknown"]]],["or",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]]],
+            "weight": -55
+          },
+          {
+            "when": ["and",["and",["eq",["get","fort_report_target",["var","a"]],["get","council_goal",["get","allegiance",["var","a"]]]],["not",["eq",["get","fort_report",["var","a"]],["const","FortReport","unknown"]]],["or",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","fort_report",["var","a"]],["const","FortReport","0"]]],
+            "weight": 45
+          },
+          {
+            "when": ["and",["and",["eq",["get","fort_report_target",["var","a"]],["get","council_goal",["get","allegiance",["var","a"]]]],["not",["eq",["get","fort_report",["var","a"]],["const","FortReport","unknown"]]],["or",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","fort_report",["var","a"]],["const","FortReport","2"]]],
+            "weight": -15
+          }
+        ],
+        "outcomes": {
+          "commission_offered": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "commission",
+                "at": [
+                  ["get","formation_agent",["var","f"]]
+                ],
+                "value": ["const","Commission","offered"]
+              },
+              {
+                "field": "commission_goal",
+                "at": [
+                  ["get","formation_agent",["var","f"]]
+                ],
+                "value": ["get","council_goal",["get","allegiance",["var","a"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "cancel_commission": {
+        "params": {
+          "a": "Agent",
+          "f": "Formation"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","allegiance",["var","a"]]],["eq",["get","commission",["get","formation_agent",["var","f"]]],["const","Commission","offered"]],["or",["not",["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]]],["not",["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","commission_goal",["get","formation_agent",["var","f"]]]]]],["not",["not",["eq",["get","route_distance",["get","commission_goal",["get","formation_agent",["var","f"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","unreachable"]]]],["not",["not",["get","m_less",["get","money",["var","a"]],["const","Money","6"]]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 130
+          }
+        ],
+        "outcomes": {
+          "commission_cancelled": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "commission",
+                "at": [
+                  ["get","formation_agent",["var","f"]]
+                ],
+                "value": ["const","Commission","none"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "set_council_goal": {
+        "params": {
+          "a": "Agent",
+          "s": "Settlement"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["pred","hostile",["get","allegiance",["var","a"]],["get","control",["var","s"]]],["not",["eq",["var","s"],["get","council_goal",["get","allegiance",["var","a"]]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -30
+          },
+          {
+            "when": ["not",["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","council_goal",["get","allegiance",["var","a"]]]]]],
+            "weight": 120
+          },
+          {
+            "when": ["eq",["get","recognition",["var","s"]],["get","allegiance",["var","a"]]],
+            "weight": 25
+          },
+          {
+            "when": ["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","1"]],
+            "weight": 15
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","campaign"]],
+            "weight": 55
+          }
+        ],
+        "outcomes": {
+          "council_goal_set": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "council_goal",
+                "at": [
+                  ["get","allegiance",["var","a"]]
+                ],
+                "value": ["var","s"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "remit_royal_due": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["get","crown_vacant"]],["not",["eq",["get","allegiance",["var","a"]],["get","sovereign"]]],["eq",["get","endorsement",["get","allegiance",["var","a"]]],["get","sovereign"]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","12"]]],["not",["get","m_less",["get","m_room",["get","money",["get","council_of",["get","sovereign"]]]],["const","Money","2"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 85
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","legitimize"]],
+            "weight": 35
+          }
+        ],
+        "outcomes": {
+          "royal_due_remitted": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_remove",["get","money",["var","a"]],["const","Money","2"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","council_of",["get","sovereign"]]
+                ],
+                "value": ["get","m_add",["get","money",["get","council_of",["get","sovereign"]]],["const","Money","2"]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "royal_subsidy": {
+        "params": {
+          "a": "Agent",
+          "g": "Faction"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["not",["get","crown_vacant"]],["eq",["get","allegiance",["var","a"]],["get","sovereign"]],["not",["eq",["get","allegiance",["var","a"]],["var","g"]]],["eq",["get","endorsement",["var","g"]],["get","sovereign"]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","12"]]],["get","m_less",["get","money",["get","council_of",["var","g"]]],["const","Money","6"]],["not",["get","m_less",["get","m_room",["get","money",["get","council_of",["var","g"]]]],["const","Money","4"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 100
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","legitimize"]],
+            "weight": 35
+          }
+        ],
+        "outcomes": {
+          "royal_subsidy_granted": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_remove",["get","money",["var","a"]],["const","Money","4"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","council_of",["var","g"]]
+                ],
+                "value": ["get","m_add",["get","money",["get","council_of",["var","g"]]],["const","Money","4"]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "adopt_mandate": {
+        "params": {
+          "a": "Agent",
+          "p": "Mandate"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["not",["eq",["var","p"],["get","mandate",["var","a"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -150
+          },
+          {
+            "when": ["eq",["var","p"],["if",["or",["exists","s","Settlement",["and",["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["or",["eq",["get","grievance",["var","s"]],["const","Grievance","2"]],["eq",["get","grievance",["var","s"]],["const","Grievance","3"]],["eq",["get","hunger",["var","s"]],["const","Hunger","3"]]]]],["not",["not",["get","m_less",["get","money",["var","a"]],["const","Money","8"]]]]],["const","Mandate","consolidate"],["if",["and",["not",["or",["exists","s","Settlement",["and",["eq",["get","control",["var","s"]],["get","allegiance",["var","a"]]],["or",["eq",["get","grievance",["var","s"]],["const","Grievance","2"]],["eq",["get","grievance",["var","s"]],["const","Grievance","3"]],["eq",["get","hunger",["var","s"]],["const","Hunger","3"]]]]],["not",["not",["get","m_less",["get","money",["var","a"]],["const","Money","8"]]]]]],["or",["exists","s","Settlement",["and",["eq",["get","recognition",["var","s"]],["get","allegiance",["var","a"]]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["var","s"]]]]],["and",["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","council_goal",["get","allegiance",["var","a"]]]]],["not",["get","m_less",["get","money",["var","a"]],["const","Money","14"]]]]]],["const","Mandate","campaign"],["const","Mandate","legitimize"]]]],
+            "weight": 290
+          }
+        ],
+        "outcomes": {
+          "mandate_adopted": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "mandate",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["var","p"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "request_recon": {
+        "params": {
+          "a": "Agent",
+          "f": "Formation"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","allegiance",["var","a"]]],["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]],["not",["get","recon_requested",["get","formation_agent",["var","f"]]]],["eq",["get","commission",["get","formation_agent",["var","f"]]],["const","Commission","none"]],["not",["eq",["get","military_order",["get","formation_agent",["var","f"]]],["const","MilitaryOrder","recon"]]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","council_goal",["get","allegiance",["var","a"]]]]],["not",["eq",["get","route_distance",["get","council_goal",["get","allegiance",["var","a"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","unreachable"]]],["not",["and",["eq",["get","fort_report_target",["var","a"]],["get","council_goal",["get","allegiance",["var","a"]]]],["not",["eq",["get","fort_report",["var","a"]],["const","FortReport","unknown"]]],["or",["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","fort_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]]],["not",["exists","z","Formation",["and",["eq",["get","allegiance",["get","formation_agent",["var","z"]]],["get","allegiance",["var","a"]]],["get","recon_requested",["get","formation_agent",["var","z"]]],["eq",["get","recon_goal",["get","formation_agent",["var","z"]]],["get","council_goal",["get","allegiance",["var","a"]]]]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 15
+          },
+          {
+            "when": ["eq",["get","mandate",["var","a"]],["const","Mandate","campaign"]],
+            "weight": 100
+          },
+          {
+            "when": ["eq",["get","route_distance",["get","council_goal",["get","allegiance",["var","a"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","1"]],
+            "weight": 15
+          }
+        ],
+        "outcomes": {
+          "recon_requested": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "recon_requested",
+                "at": [
+                  ["get","formation_agent",["var","f"]]
+                ],
+                "value": ["const","Bool",true]
+              },
+              {
+                "field": "recon_goal",
+                "at": [
+                  ["get","formation_agent",["var","f"]]
+                ],
+                "value": ["get","council_goal",["get","allegiance",["var","a"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "cancel_recon": {
+        "params": {
+          "a": "Agent",
+          "f": "Formation"
+        },
+        "by": "a",
+        "requires": ["and",["and",["eq",["var","a"],["get","turn"]],["get","is_council",["var","a"]],["eq",["get","council_of",["get","allegiance",["var","a"]]],["var","a"]]],["and",["eq",["get","allegiance",["get","formation_agent",["var","f"]]],["get","allegiance",["var","a"]]],["get","recon_requested",["get","formation_agent",["var","f"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -50
+          },
+          {
+            "when": ["or",["not",["not",["eq",["get","strength",["get","formation_agent",["var","f"]]],["const","Strength","0"]]]],["not",["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","recon_goal",["get","formation_agent",["var","f"]]]]]],["not",["not",["eq",["get","route_distance",["get","recon_goal",["get","formation_agent",["var","f"]]],["get","location",["get","formation_agent",["var","f"]]]],["const","RouteDistance","unreachable"]]]],["not",["eq",["get","recon_goal",["get","formation_agent",["var","f"]]],["get","council_goal",["get","allegiance",["var","a"]]]]]],
+            "weight": 190
+          }
+        ],
+        "outcomes": {
+          "recon_cancelled": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "recon_requested",
+                "at": [
+                  ["get","formation_agent",["var","f"]]
+                ],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "requires": {
+    "types": ["Agent","Bool","Commission","Day","Epoch","Faction","Formation","FortReport","Grievance","Hunger","Mandate","MilitaryOrder","Money","Population","Region","RouteDistance","Settlement","Standing","Strength","VoteCount","Weekday"],
+    "fields": {
+      "allegiance": {
+        "args": ["Agent"],
+        "returns": "Faction"
+      },
+      "commission": {
+        "args": ["Agent"],
+        "returns": "Commission"
+      },
+      "commission_goal": {
+        "args": ["Agent"],
+        "returns": "Settlement"
+      },
+      "control": {
+        "args": ["Settlement"],
+        "returns": "Faction"
+      },
+      "council_goal": {
+        "args": ["Faction"],
+        "returns": "Settlement"
+      },
+      "council_of": {
+        "args": ["Faction"],
+        "returns": "Agent"
+      },
+      "crown_vacant": {
+        "args": [],
+        "returns": "Bool"
+      },
+      "day": {
+        "args": [],
+        "returns": "Day"
+      },
+      "day_epoch": {
+        "args": ["Day"],
+        "returns": "Epoch"
+      },
+      "endorsement": {
+        "args": ["Faction"],
+        "returns": "Faction"
+      },
+      "formation_agent": {
+        "args": ["Formation"],
+        "returns": "Agent"
+      },
+      "fort_report": {
+        "args": ["Agent"],
+        "returns": "FortReport"
+      },
+      "fort_report_day": {
+        "args": ["Agent"],
+        "returns": "Day"
+      },
+      "fort_report_target": {
+        "args": ["Agent"],
+        "returns": "Settlement"
+      },
+      "grievance": {
+        "args": ["Settlement"],
+        "returns": "Grievance"
+      },
+      "grievance_loss": {
+        "args": ["Grievance"],
+        "returns": "Grievance"
+      },
+      "hunger": {
+        "args": ["Settlement"],
+        "returns": "Hunger"
+      },
+      "is_council": {
+        "args": ["Agent"],
+        "returns": "Bool"
+      },
+      "location": {
+        "args": ["Agent"],
+        "returns": "Region"
+      },
+      "m_add": {
+        "args": ["Money","Money"],
+        "returns": "Money"
+      },
+      "m_less": {
+        "args": ["Money","Money"],
+        "returns": "Bool"
+      },
+      "m_remove": {
+        "args": ["Money","Money"],
+        "returns": "Money"
+      },
+      "m_room": {
+        "args": ["Money"],
+        "returns": "Money"
+      },
+      "majority_count": {
+        "args": ["VoteCount"],
+        "returns": "Bool"
+      },
+      "mandate": {
+        "args": ["Agent"],
+        "returns": "Mandate"
+      },
+      "military_order": {
+        "args": ["Agent"],
+        "returns": "MilitaryOrder"
+      },
+      "money": {
+        "args": ["Agent"],
+        "returns": "Money"
+      },
+      "next_agent": {
+        "args": ["Weekday","Agent"],
+        "returns": "Agent"
+      },
+      "pact": {
+        "args": ["Faction","Faction"],
+        "returns": "Bool"
+      },
+      "peace_offer": {
+        "args": ["Faction","Faction"],
+        "returns": "Bool"
+      },
+      "population": {
+        "args": ["Settlement"],
+        "returns": "Population"
+      },
+      "previous_epoch": {
+        "args": ["Epoch"],
+        "returns": "Epoch"
+      },
+      "recognition": {
+        "args": ["Settlement"],
+        "returns": "Faction"
+      },
+      "recon_goal": {
+        "args": ["Agent"],
+        "returns": "Settlement"
+      },
+      "recon_requested": {
+        "args": ["Agent"],
+        "returns": "Bool"
+      },
+      "service_standing": {
+        "args": ["Agent"],
+        "returns": "Standing"
+      },
+      "settlement_agent": {
+        "args": ["Settlement"],
+        "returns": "Agent"
+      },
+      "settlement_region": {
+        "args": ["Settlement"],
+        "returns": "Region"
+      },
+      "sovereign": {
+        "args": [],
+        "returns": "Faction"
+      },
+      "strength": {
+        "args": ["Agent"],
+        "returns": "Strength"
+      },
+      "turn": {
+        "args": [],
+        "returns": "Agent"
+      },
+      "vote_gain": {
+        "args": ["VoteCount"],
+        "returns": "VoteCount"
+      },
+      "vote_loss": {
+        "args": ["VoteCount"],
+        "returns": "VoteCount"
+      },
+      "votes": {
+        "args": ["Faction"],
+        "returns": "VoteCount"
+      },
+      "weekday": {
+        "args": ["Day"],
+        "returns": "Weekday"
+      }
+    },
+    "paths": ["route_distance"]
+  }
+}

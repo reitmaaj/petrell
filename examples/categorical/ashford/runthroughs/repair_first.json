@@ -1,0 +1,189 @@
+{
+  "seed": 0,
+  "finished": true,
+  "steps": [
+    {
+      "actor": "traveller",
+      "decision": "collect",
+      "arguments": {
+        "a": "traveller",
+        "item": "bread"
+      },
+      "outcome": "collected",
+      "before_present": [
+        "quest(\"ferryman\",\"herb\")",
+        "quest(\"miller\",\"food\")"
+      ],
+      "before_absent": [
+        "quest(\"ferryman\",\"timber\")"
+      ],
+      "present": [
+        "stock(\"bread\",\"carried\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "wood"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"wood\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "collect",
+      "arguments": {
+        "a": "traveller",
+        "item": "herbs"
+      },
+      "outcome": "collected",
+      "present": [
+        "stock(\"herbs\",\"carried\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "collect",
+      "arguments": {
+        "a": "traveller",
+        "item": "timber"
+      },
+      "outcome": "collected",
+      "present": [
+        "stock(\"timber\",\"carried\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "village"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"village\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "ford"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"ford\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "promise",
+      "arguments": {
+        "a": "traveller",
+        "person": "ferryman",
+        "kind": "herb"
+      },
+      "outcome": "pledged",
+      "present": [
+        "pledge(\"ferryman\",\"herb\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "aid",
+      "arguments": {
+        "a": "traveller",
+        "person": "ferryman",
+        "item": "herbs"
+      },
+      "outcome": "relieved",
+      "present": [
+        "stock(\"herbs\",\"spent\")",
+        "condition(\"ferryman\",\"well\")",
+        "quest(\"ferryman\",\"timber\")",
+        "pledge(\"ferryman\",\"none\")"
+      ],
+      "absent": [
+        "quest(\"ferryman\",\"herb\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "promise",
+      "arguments": {
+        "a": "traveller",
+        "person": "ferryman",
+        "kind": "timber"
+      },
+      "outcome": "pledged",
+      "present": [
+        "pledge(\"ferryman\",\"timber\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "aid",
+      "arguments": {
+        "a": "traveller",
+        "person": "ferryman",
+        "item": "timber"
+      },
+      "outcome": "work_finished",
+      "present": [
+        "stock(\"timber\",\"spent\")",
+        "bridge_repaired(true)"
+      ],
+      "absent": [
+        "quest(\"ferryman\",\"timber\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "mill"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"mill\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "promise",
+      "arguments": {
+        "a": "traveller",
+        "person": "miller",
+        "kind": "food"
+      },
+      "outcome": "pledged",
+      "present": [
+        "pledge(\"miller\",\"food\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "aid",
+      "arguments": {
+        "a": "traveller",
+        "person": "miller",
+        "item": "bread"
+      },
+      "outcome": "relieved",
+      "present": [
+        "stock(\"bread\",\"spent\")",
+        "condition(\"miller\",\"well\")"
+      ],
+      "absent": [
+        "quest(\"miller\",\"food\")"
+      ]
+    }
+  ]
+}

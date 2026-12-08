@@ -1,0 +1,80 @@
+{
+  "groups": [
+    {
+      "sizes": [
+        "miniature"
+      ],
+      "days": [
+        90
+      ],
+      "world_seeds": [
+        7,
+        11,
+        19,
+        23
+      ],
+      "seeds": [
+        7,
+        11,
+        13,
+        17
+      ],
+      "variants": [
+        {
+          "name": "baseline"
+        },
+        {
+          "name": "crop_failure",
+          "failed_harvests": [
+            "greyhaven"
+          ]
+        },
+        {
+          "name": "crown_cash_depletion",
+          "initial_overrides": [
+            {
+              "field": "money",
+              "args": [
+                "council_crown"
+              ],
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "name": "recognized_peace",
+          "initial_overrides": [
+            {
+              "field": "pact",
+              "args": [
+                "crown",
+                "house_north"
+              ],
+              "value": true
+            },
+            {
+              "field": "pact",
+              "args": [
+                "house_north",
+                "crown"
+              ],
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "disputed_recognition",
+          "initial_overrides": [
+            {
+              "field": "recognition",
+              "args": [
+                "highcourt"
+              ],
+              "value": "house_north"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

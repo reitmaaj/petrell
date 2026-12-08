@@ -1,0 +1,33 @@
+{
+  "groups": [
+    {
+      "sizes": [
+        "miniature",
+        "standard"
+      ],
+      "days": [
+        360
+      ],
+      "world_seeds": [
+        29,
+        31
+      ],
+      "seeds": [
+        37,
+        41
+      ],
+      "variants": [
+        {
+          "name": "baseline",
+          "phase": 5,
+          "geography": "shuffled"
+        },
+        {
+          "name": "sustainable",
+          "phase": 6,
+          "geography": "shuffled"
+        }
+      ]
+    }
+  ]
+}

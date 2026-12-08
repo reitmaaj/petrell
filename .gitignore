@@ -2,3 +2,8 @@ __pycache__/
 *.py[cod]
 .venv/
 conf.json
+
+# Generated native binding and simulation artifacts
+/build/
+/bindings/cat89/build/
+/bindings/cat89/*.egg-info/

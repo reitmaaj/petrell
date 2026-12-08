@@ -1,0 +1,8 @@
+{
+  "modules": [
+    "calendar",
+    "geography",
+    "economy",
+    "personal"
+  ]
+}

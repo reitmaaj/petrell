@@ -1,0 +1,62 @@
+{
+  "groups": [
+    {
+      "sizes": [
+        "miniature"
+      ],
+      "days": [
+        90
+      ],
+      "world_seeds": [
+        7,
+        11
+      ],
+      "seeds": [
+        7,
+        13,
+        19
+      ],
+      "variants": [
+        {
+          "name": "baseline",
+          "phase": 5
+        },
+        {
+          "name": "sustainable",
+          "phase": 6
+        },
+        {
+          "name": "sustainable_peace",
+          "phase": 6,
+          "initial_overrides": [
+            {
+              "field": "pact",
+              "args": [
+                "crown",
+                "house_north"
+              ],
+              "value": true
+            },
+            {
+              "field": "pact",
+              "args": [
+                "house_north",
+                "crown"
+              ],
+              "value": true
+            }
+          ],
+          "compare_to": "sustainable"
+        },
+        {
+          "name": "sustainable_famine",
+          "phase": 6,
+          "failed_harvests": [
+            "greyhaven"
+          ],
+          "compare_to": "sustainable"
+        }
+      ]
+    }
+  ]
+}

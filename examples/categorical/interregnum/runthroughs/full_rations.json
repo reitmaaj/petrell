@@ -1,0 +1,97 @@
+{
+  "seed": 7,
+  "steps": [
+    {
+      "actor": "town_highcourt",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_highcourt",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day",
+      "present": [
+        "stock(\"town_highcourt\",\"grain\",\"13\")",
+        "grain_produced(\"highcourt\",\"4\")",
+        "grain_consumed(\"highcourt\",\"3\")",
+        "hunger(\"highcourt\",\"0\")",
+        "turn(\"town_greyhaven\")"
+      ]
+    },
+    {
+      "actor": "town_greyhaven",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_greyhaven",
+        "allocation": "workshop",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day",
+      "present": [
+        "stock(\"town_greyhaven\",\"grain\",\"12\")",
+        "stock(\"town_greyhaven\",\"iron\",\"3\")",
+        "grain_consumed(\"greyhaven\",\"4\")",
+        "hunger(\"greyhaven\",\"0\")",
+        "turn(\"alden\")"
+      ]
+    },
+    {
+      "actor": "alden",
+      "decision": "forage",
+      "arguments": {
+        "a": "alden"
+      },
+      "outcome": "gathered",
+      "present": [
+        "stock(\"alden\",\"grain\",\"3\")",
+        "foraged(\"alden\",\"1\")",
+        "turn(\"mara\")"
+      ]
+    },
+    {
+      "actor": "mara",
+      "decision": "donate_grain",
+      "arguments": {
+        "a": "mara"
+      },
+      "outcome": "donated",
+      "present": [
+        "stock(\"mara\",\"grain\",\"1\")",
+        "stock(\"town_greyhaven\",\"grain\",\"13\")",
+        "turn(\"company_001\")"
+      ]
+    },
+    {
+      "actor": "company_001",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_001"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "company_002",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_002"
+      },
+      "outcome": "rested",
+      "present": [
+        "turn(\"calendar\")"
+      ]
+    },
+    {
+      "actor": "calendar",
+      "decision": "advance_day",
+      "arguments": {
+        "a": "calendar"
+      },
+      "outcome": "day_ended",
+      "present": [
+        "day(\"1\")",
+        "turn(\"town_highcourt\")"
+      ]
+    }
+  ],
+  "finished": false
+}

@@ -1,0 +1,768 @@
+{
+  "name": "commerce",
+  "requires": {
+    "types": ["AccessReport","Agent","Bool","Commodity","Day","Direction","Epoch","Faction","Mission","Money","Quantity","Region","Road","Role","RouteDistance","Settlement","Weekday"],
+    "fields": {
+      "access_report": {
+        "args": ["Agent"],
+        "returns": "AccessReport"
+      },
+      "access_report_day": {
+        "args": ["Agent"],
+        "returns": "Day"
+      },
+      "access_report_target": {
+        "args": ["Agent"],
+        "returns": "Settlement"
+      },
+      "allegiance": {
+        "args": ["Agent"],
+        "returns": "Faction"
+      },
+      "ask_quote": {
+        "args": ["Quantity"],
+        "returns": "Money"
+      },
+      "at_settlement": {
+        "args": ["Region"],
+        "returns": "Bool"
+      },
+      "bid_quote": {
+        "args": ["Quantity"],
+        "returns": "Money"
+      },
+      "cargo": {
+        "args": ["Agent"],
+        "returns": "Quantity"
+      },
+      "cargo_cost": {
+        "args": ["Agent"],
+        "returns": "Money"
+      },
+      "control": {
+        "args": ["Settlement"],
+        "returns": "Faction"
+      },
+      "day": {
+        "args": [],
+        "returns": "Day"
+      },
+      "day_epoch": {
+        "args": ["Day"],
+        "returns": "Epoch"
+      },
+      "location": {
+        "args": ["Agent"],
+        "returns": "Region"
+      },
+      "lot": {
+        "args": [],
+        "returns": "Quantity"
+      },
+      "m_add": {
+        "args": ["Money","Money"],
+        "returns": "Money"
+      },
+      "m_less": {
+        "args": ["Money","Money"],
+        "returns": "Bool"
+      },
+      "m_remove": {
+        "args": ["Money","Money"],
+        "returns": "Money"
+      },
+      "m_room": {
+        "args": ["Money"],
+        "returns": "Money"
+      },
+      "market_goal": {
+        "args": ["Agent"],
+        "returns": "Settlement"
+      },
+      "market_restricted": {
+        "args": ["Settlement"],
+        "returns": "Bool"
+      },
+      "merchant": {
+        "args": ["Agent"],
+        "returns": "Bool"
+      },
+      "mission": {
+        "args": ["Agent"],
+        "returns": "Mission"
+      },
+      "money": {
+        "args": ["Agent"],
+        "returns": "Money"
+      },
+      "next_agent": {
+        "args": ["Weekday","Agent"],
+        "returns": "Agent"
+      },
+      "previous_epoch": {
+        "args": ["Epoch"],
+        "returns": "Epoch"
+      },
+      "q_less": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Bool"
+      },
+      "q_remove": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Quantity"
+      },
+      "q_room": {
+        "args": ["Quantity"],
+        "returns": "Quantity"
+      },
+      "q_store": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Quantity"
+      },
+      "road_at": {
+        "args": ["Region","Direction"],
+        "returns": "Road"
+      },
+      "road_open": {
+        "args": ["Road"],
+        "returns": "Bool"
+      },
+      "role": {
+        "args": ["Agent"],
+        "returns": "Role"
+      },
+      "route_next_rank": {
+        "args": ["RouteDistance"],
+        "returns": "RouteDistance"
+      },
+      "settlement_agent": {
+        "args": ["Settlement"],
+        "returns": "Agent"
+      },
+      "settlement_at": {
+        "args": ["Region"],
+        "returns": "Settlement"
+      },
+      "settlement_region": {
+        "args": ["Settlement"],
+        "returns": "Region"
+      },
+      "source": {
+        "args": ["Road"],
+        "returns": "Region"
+      },
+      "stock": {
+        "args": ["Agent","Commodity"],
+        "returns": "Quantity"
+      },
+      "target": {
+        "args": ["Road"],
+        "returns": "Region"
+      },
+      "trade_good": {
+        "args": ["Agent"],
+        "returns": "Commodity"
+      },
+      "turn": {
+        "args": [],
+        "returns": "Agent"
+      },
+      "weekday": {
+        "args": ["Day"],
+        "returns": "Weekday"
+      }
+    },
+    "predicates": {
+      "hostile": ["Faction","Faction"]
+    },
+    "paths": ["route_distance"]
+  },
+  "declarations": {
+    "predicates": {
+      "market_offer": {
+        "params": {
+          "s": "Settlement",
+          "g": "Commodity"
+        },
+        "body": ["and",["not",["get","q_less",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]],["get","lot"]]],["not",["get","m_less",["get","m_room",["get","money",["get","settlement_agent",["var","s"]]]],["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]]]]]]
+      },
+      "market_bid": {
+        "params": {
+          "s": "Settlement",
+          "g": "Commodity"
+        },
+        "body": ["and",["not",["get","q_less",["get","q_room",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]]],["get","lot"]]],["not",["get","m_less",["get","money",["get","settlement_agent",["var","s"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["var","g"]]]]]]
+      }
+    },
+    "visible_predicates": ["market_offer","market_bid"],
+    "observations": {
+      "local_ask": ["if",["get","at_settlement",["get","location",["var","self"]]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","self"]]]],["get","trade_good",["var","self"]]]],["const","Money","0"]],
+      "local_bid": ["if",["get","at_settlement",["get","location",["var","self"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","self"]]]],["get","trade_good",["var","self"]]]],["const","Money","0"]],
+      "at_market": ["get","at_settlement",["get","location",["var","self"]]]
+    },
+    "invariants": {
+      "cargo_lifecycle": ["forall","a","Agent",["or",["and",["eq",["get","mission",["var","a"]],["const","Mission","delivering"]],["eq",["get","cargo",["var","a"]],["get","lot"]],["not",["eq",["get","cargo_cost",["var","a"]],["const","Money","0"]]],["get","merchant",["var","a"]]],["and",["not",["eq",["get","mission",["var","a"]],["const","Mission","delivering"]]],["eq",["get","cargo",["var","a"]],["const","Quantity","0"]],["eq",["get","cargo_cost",["var","a"]],["const","Money","0"]]]]],
+      "merchants_are_people": ["forall","a","Agent",["or",["not",["get","merchant",["var","a"]]],["eq",["get","role",["var","a"]],["const","Role","person"]]]]
+    },
+    "decisions": {
+      "purchase_cargo": {
+        "params": {
+          "a": "Agent",
+          "s": "Settlement"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["or",["eq",["get","mission",["var","a"]],["const","Mission","idle"]],["and",["eq",["get","mission",["var","a"]],["const","Mission","seeking"]],["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]]]],["get","at_settlement",["get","location",["var","a"]]],["not",["eq",["var","a"],["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]]]],["eq",["get","cargo",["var","a"]],["const","Quantity","0"]],["and",["pred","market_offer",["get","settlement_at",["get","location",["var","a"]]],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]]],["and",["not",["eq",["get","settlement_at",["get","location",["var","a"]]],["var","s"]]],["pred","market_bid",["var","s"],["get","trade_good",["var","a"]]],["get","m_less",["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]],["not",["eq",["get","route_distance",["var","s"],["get","settlement_region",["get","settlement_at",["get","location",["var","a"]]]]],["const","RouteDistance","unreachable"]]]],["not",["get","m_less",["get","m_room",["get","m_remove",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 300
+          },
+          {
+            "when": ["get","m_less",["const","Money","4"],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]],
+            "weight": 20
+          },
+          {
+            "when": ["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","1"]],
+            "weight": 5
+          },
+          {
+            "when": ["and",["and",["eq",["get","access_report_target",["var","a"]],["get","settlement_at",["get","location",["var","a"]]]],["not",["eq",["get","access_report",["var","a"]],["const","AccessReport","unknown"]]],["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]]],
+            "weight": -400
+          },
+          {
+            "when": ["and",["and",["eq",["get","access_report_target",["var","a"]],["var","s"]],["not",["eq",["get","access_report",["var","a"]],["const","AccessReport","unknown"]]],["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]]],
+            "weight": -350
+          }
+        ],
+        "outcomes": {
+          "purchased": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "stock",
+                "at": [
+                  ["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],
+                  ["get","trade_good",["var","a"]]
+                ],
+                "value": ["get","q_remove",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]],["get","lot"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_remove",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]]
+                ],
+                "value": ["get","m_add",["get","money",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]]],["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]]
+              },
+              {
+                "field": "cargo",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","lot"]
+              },
+              {
+                "field": "cargo_cost",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","ask_quote",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["get","trade_good",["var","a"]]]]
+              },
+              {
+                "field": "mission",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","Mission","delivering"]
+              },
+              {
+                "field": "market_goal",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["var","s"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              },
+              {
+                "field": "access_report",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","AccessReport","permitted"]
+              },
+              {
+                "field": "access_report_target",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","settlement_at",["get","location",["var","a"]]]
+              },
+              {
+                "field": "access_report_day",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","day"]
+              }
+            ],
+            "when": ["not",["and",["get","market_restricted",["get","settlement_at",["get","location",["var","a"]]]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","settlement_at",["get","location",["var","a"]]]]]]]
+          },
+          "purchase_refused": {
+            "when": ["and",["get","market_restricted",["get","settlement_at",["get","location",["var","a"]]]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","settlement_at",["get","location",["var","a"]]]]]],
+            "reveal": true,
+            "effects": [
+              {
+                "field": "access_report",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","AccessReport","refused"]
+              },
+              {
+                "field": "access_report_target",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","settlement_at",["get","location",["var","a"]]]
+              },
+              {
+                "field": "access_report_day",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","day"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "seek_supply": {
+        "params": {
+          "a": "Agent",
+          "s": "Settlement"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","idle"]],["not",["eq",["get","location",["var","a"]],["get","settlement_region",["var","s"]]]],["not",["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]],["and",["and",["pred","market_offer",["var","s"],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","money",["var","a"]],["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]]],["exists","b","Settlement",["and",["not",["eq",["var","s"],["var","b"]]],["pred","market_bid",["var","b"],["get","trade_good",["var","a"]]],["get","m_less",["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","b"]],["get","trade_good",["var","a"]]]]],["not",["eq",["get","route_distance",["var","b"],["get","settlement_region",["var","s"]]],["const","RouteDistance","unreachable"]]]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 150
+          },
+          {
+            "when": ["get","m_less",["get","ask_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]],["const","Money","4"]],
+            "weight": 10
+          },
+          {
+            "when": ["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","1"]],
+            "weight": 5
+          },
+          {
+            "when": ["and",["and",["eq",["get","access_report_target",["var","a"]],["var","s"]],["not",["eq",["get","access_report",["var","a"]],["const","AccessReport","unknown"]]],["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]]],
+            "weight": -250
+          }
+        ],
+        "outcomes": {
+          "supply_sought": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "mission",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","Mission","seeking"]
+              },
+              {
+                "field": "market_goal",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["var","s"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "follow_route": {
+        "params": {
+          "a": "Agent",
+          "d": "Direction"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["not",["eq",["get","mission",["var","a"]],["const","Mission","idle"]]],["not",["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]]],["not",["eq",["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]],["get","road_open",["get","road_at",["get","location",["var","a"]],["var","d"]]],["eq",["get","source",["get","road_at",["get","location",["var","a"]],["var","d"]]],["get","location",["var","a"]]],["eq",["get","route_next_rank",["get","route_distance",["get","market_goal",["var","a"]],["get","target",["get","road_at",["get","location",["var","a"]],["var","d"]]]]],["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 240
+          }
+        ],
+        "outcomes": {
+          "route_step": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "location",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","target",["get","road_at",["get","location",["var","a"]],["var","d"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "sell_cargo": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","delivering"]],["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]],["eq",["get","cargo",["var","a"]],["get","lot"]],["and",["pred","market_bid",["get","market_goal",["var","a"]],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","m_room",["get","money",["var","a"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]],["not",["eq",["var","a"],["get","settlement_agent",["get","market_goal",["var","a"]]]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 300
+          },
+          {
+            "when": ["get","m_less",["get","cargo_cost",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]],
+            "weight": 30
+          },
+          {
+            "when": ["and",["and",["eq",["get","access_report_target",["var","a"]],["get","market_goal",["var","a"]]],["not",["eq",["get","access_report",["var","a"]],["const","AccessReport","unknown"]]],["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]]],
+            "weight": -400
+          }
+        ],
+        "outcomes": {
+          "sold": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "stock",
+                "at": [
+                  ["get","settlement_agent",["get","market_goal",["var","a"]]],
+                  ["get","trade_good",["var","a"]]
+                ],
+                "value": ["get","q_store",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]],["get","lot"]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["get","settlement_agent",["get","market_goal",["var","a"]]]
+                ],
+                "value": ["get","m_remove",["get","money",["get","settlement_agent",["get","market_goal",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]
+              },
+              {
+                "field": "money",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","m_add",["get","money",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]
+              },
+              {
+                "field": "cargo",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","Quantity","0"]
+              },
+              {
+                "field": "cargo_cost",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","Money","0"]
+              },
+              {
+                "field": "mission",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","Mission","idle"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              },
+              {
+                "field": "access_report",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","AccessReport","permitted"]
+              },
+              {
+                "field": "access_report_target",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","market_goal",["var","a"]]
+              },
+              {
+                "field": "access_report_day",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","day"]
+              }
+            ],
+            "when": ["not",["and",["get","market_restricted",["get","market_goal",["var","a"]]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","market_goal",["var","a"]]]]]]
+          },
+          "sale_refused": {
+            "when": ["and",["get","market_restricted",["get","market_goal",["var","a"]]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","market_goal",["var","a"]]]]],
+            "reveal": true,
+            "effects": [
+              {
+                "field": "access_report",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","AccessReport","refused"]
+              },
+              {
+                "field": "access_report_target",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","market_goal",["var","a"]]
+              },
+              {
+                "field": "access_report_day",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","day"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "redirect_cargo": {
+        "params": {
+          "a": "Agent",
+          "s": "Settlement"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","delivering"]],["not",["eq",["var","s"],["get","market_goal",["var","a"]]]],["not",["eq",["get","route_distance",["var","s"],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]],["and",["pred","market_bid",["var","s"],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","m_room",["get","money",["var","a"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]],["not",["eq",["var","a"],["get","settlement_agent",["var","s"]]]]],["or",["not",["not",["eq",["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]]],["not",["and",["pred","market_bid",["get","market_goal",["var","a"]],["get","trade_good",["var","a"]]],["not",["get","m_less",["get","m_room",["get","money",["var","a"]]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]],["not",["eq",["var","a"],["get","settlement_agent",["get","market_goal",["var","a"]]]]]]],["and",["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]],["not",["get","m_less",["get","cargo_cost",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]]]],["get","m_less",["get","bid_quote",["get","stock",["get","settlement_agent",["get","market_goal",["var","a"]]],["get","trade_good",["var","a"]]]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]]],["and",["and",["eq",["get","access_report_target",["var","a"]],["get","market_goal",["var","a"]]],["not",["eq",["get","access_report",["var","a"]],["const","AccessReport","unknown"]]],["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 260
+          },
+          {
+            "when": ["get","m_less",["get","cargo_cost",["var","a"]],["get","bid_quote",["get","stock",["get","settlement_agent",["var","s"]],["get","trade_good",["var","a"]]]]],
+            "weight": 40
+          },
+          {
+            "when": ["eq",["get","location",["var","a"]],["get","settlement_region",["var","s"]]],
+            "weight": 5
+          },
+          {
+            "when": ["and",["and",["eq",["get","access_report_target",["var","a"]],["var","s"]],["not",["eq",["get","access_report",["var","a"]],["const","AccessReport","unknown"]]],["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]]],
+            "weight": -350
+          },
+          {
+            "when": ["and",["and",["eq",["get","access_report_target",["var","a"]],["get","market_goal",["var","a"]]],["not",["eq",["get","access_report",["var","a"]],["const","AccessReport","unknown"]]],["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]]],
+            "weight": 60
+          }
+        ],
+        "outcomes": {
+          "redirected": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "market_goal",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["var","s"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "abandon_supply": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["get","merchant",["var","a"]],["eq",["get","mission",["var","a"]],["const","Mission","seeking"]],["or",["not",["not",["eq",["get","route_distance",["get","market_goal",["var","a"]],["get","location",["var","a"]]],["const","RouteDistance","unreachable"]]]],["eq",["get","location",["var","a"]],["get","settlement_region",["get","market_goal",["var","a"]]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 200
+          }
+        ],
+        "outcomes": {
+          "supply_abandoned": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "mission",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["const","Mission","idle"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "close_road": {
+        "params": {
+          "a": "Agent",
+          "d": "Direction"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","institution"]],["not",["eq",["get","road_at",["get","location",["var","a"]],["var","d"]],["const","Road","no_road"]]],["get","road_open",["get","road_at",["get","location",["var","a"]],["var","d"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -100
+          }
+        ],
+        "outcomes": {
+          "road_closed": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "road_open",
+                "at": [
+                  ["get","road_at",["get","location",["var","a"]],["var","d"]]
+                ],
+                "value": ["const","Bool",false]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "open_road": {
+        "params": {
+          "a": "Agent",
+          "d": "Direction"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","institution"]],["not",["eq",["get","road_at",["get","location",["var","a"]],["var","d"]],["const","Road","no_road"]]],["not",["get","road_open",["get","road_at",["get","location",["var","a"]],["var","d"]]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -100
+          }
+        ],
+        "outcomes": {
+          "road_opened": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "road_open",
+                "at": [
+                  ["get","road_at",["get","location",["var","a"]],["var","d"]]
+                ],
+                "value": ["const","Bool",true]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "inspect_market": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["get","merchant",["var","a"]],["get","at_settlement",["get","location",["var","a"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -30
+          },
+          {
+            "when": ["and",["eq",["get","access_report_target",["var","a"]],["get","settlement_at",["get","location",["var","a"]]]],["eq",["get","access_report",["var","a"]],["const","AccessReport","refused"]],["not",["or",["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","day_epoch",["get","day"]]],["eq",["get","day_epoch",["get","access_report_day",["var","a"]]],["get","previous_epoch",["get","day_epoch",["get","day"]]]]]]],
+            "weight": 50
+          }
+        ],
+        "outcomes": {
+          "market_inspected": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "access_report",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["if",["and",["get","market_restricted",["get","settlement_at",["get","location",["var","a"]]]],["pred","hostile",["get","allegiance",["var","a"]],["get","control",["get","settlement_at",["get","location",["var","a"]]]]]],["const","AccessReport","refused"],["const","AccessReport","permitted"]]
+              },
+              {
+                "field": "access_report_target",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","settlement_at",["get","location",["var","a"]]]
+              },
+              {
+                "field": "access_report_day",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","day"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

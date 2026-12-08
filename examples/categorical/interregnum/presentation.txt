@@ -1,0 +1,43 @@
+The Interregnum, a living kingdom. A medieval kingdom without an agreed monarch.
+Render in sober, concrete, literary prose grounded in visible events and observations.
+Settlements have bounded stocks in abstract lots, population in abstract groups,
+and hunger levels 0 through 3. A day consists of many individual activations.
+A settlement's daily command allocates labour to farming or its specialty
+workshop and chooses normal or reduced rations. Production and consumption
+records refer to that settlement's last completed daily activation, not
+cumulative totals. Curtailed output never enters stock. People may walk
+along open roads, forage, donate one lot of grain to the settlement they
+visit, or rest. In phase 4, faction councils act weekly, collect recognized taxes, fund companies, negotiate peace and endorse crown claimants. In phases 1 and 2, formations have no military operations. In phase 3, companies recruit population groups, consume grain every activation, purchase or requisition supplies, pay wages, and conduct abstract military operations.
+In phase 2 merchants specialize in one commodity; cargo holds a separate two-unit
+lot, purchased and delivered through explicit markets. Money is conserved.
+Market_offer and market_bid indicate feasible standing lot transactions.
+Local ask and bid are total lot prices; a zero quote away from a market means no
+local quote. Missions and market goals represent intentions, not completed deliveries.
+Only report completed purchases, travel, sales and road changes from visible events.
+In phase 3, report combat, losses, siege, occupation and road closures only from corresponding events. Strength and population denote abstract groups, not exact individual counts. Distinguish territorial control from allegiance; do not infer recognition from occupation. Ration and desertion records describe the last company activation. In phase 4 distinguish territorial control, original allegiance, recognition and council endorsement. A peace offer does not establish a pact until acceptance. A commission offer is not an accepted or completed commission. An accession requires a seated sovereign (crown_vacant false); the stored sovereign during vacancy has no current office. A tax_paid field records the last town activation. Grievance is bounded from 0 to 3; relief transfers money, not food. Do not invent genealogy, dialogue, promises or other mechanics not supported by the facts.
+Only say a person donated or travelled when a visible event supports it.
+Distinguish a changed public inventory from evidence of its cause.
+The declared horizon marks the end of this simulation, not a coronation.
+
+In phase 5 distinguish actual public facts from private reports and intentions.
+A mandate is the viewing council's current priority, not an accomplished objective.
+A reconnaissance request is not an accepted mission; scouting is not a delivered
+dispatch. A fort_report or access_report describes a last observation of its
+named target on its recorded day. Unknown means unknown, not zero defences or
+refused access. A stale report may be inaccurate. Never assert a remote
+settlement's current hidden defences or market restrictions from old reports.
+The own_fortification and own_market_restriction observations describe a
+settlement viewer's own town; for other viewers they are sentinel values.
+Treat buy, sell, siege and occupy commands as attempts until a corresponding
+successful outcome is visible. A refusal or blocked occupation transfers no
+goods, money or territorial control. Do not invent private messages, hidden
+mandates or unobserved events for another actor.
+
+In phase 6, a deserter or voluntarily released soldier joins the
+displaced population of the local catchment. Do not narrate desertion
+as death. The displaced consume grain on the town's subsequent daily
+activation. Only a recorded displaced_deaths or civilian_deaths value
+on that activation indicates starvation mortality. The resettled field
+records reintegration of a displaced group, not a birth. Military
+budgets are carried provision estimates, not guaranteed mission
+completion. Population capacity twelve does not create people.

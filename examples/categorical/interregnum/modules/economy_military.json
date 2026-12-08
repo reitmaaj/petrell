@@ -1,0 +1,277 @@
+{
+  "name": "economy",
+  "requires": {
+    "types": ["Agent","Allocation","Bool","Commodity","Day","Fertility","Hunger","Population","Quantity","Ration","Role","Season","Settlement","Weekday"],
+    "fields": {
+      "agent_settlement": {
+        "args": ["Agent"],
+        "returns": "Settlement"
+      },
+      "craft_curtailed": {
+        "args": ["Settlement"],
+        "returns": "Quantity"
+      },
+      "craft_produced": {
+        "args": ["Settlement"],
+        "returns": "Quantity"
+      },
+      "craft_yield": {
+        "args": ["Population","Allocation"],
+        "returns": "Quantity"
+      },
+      "day": {
+        "args": [],
+        "returns": "Day"
+      },
+      "fertility": {
+        "args": ["Settlement"],
+        "returns": "Fertility"
+      },
+      "food_demand": {
+        "args": ["Population","Ration"],
+        "returns": "Quantity"
+      },
+      "grain_consumed": {
+        "args": ["Settlement"],
+        "returns": "Quantity"
+      },
+      "grain_curtailed": {
+        "args": ["Settlement"],
+        "returns": "Quantity"
+      },
+      "grain_produced": {
+        "args": ["Settlement"],
+        "returns": "Quantity"
+      },
+      "grain_yield": {
+        "args": ["Fertility","Season","Population","Allocation"],
+        "returns": "Quantity"
+      },
+      "hunger": {
+        "args": ["Settlement"],
+        "returns": "Hunger"
+      },
+      "last_allocation": {
+        "args": ["Settlement"],
+        "returns": "Allocation"
+      },
+      "last_ration": {
+        "args": ["Settlement"],
+        "returns": "Ration"
+      },
+      "next_agent": {
+        "args": ["Weekday","Agent"],
+        "returns": "Agent"
+      },
+      "next_hunger": {
+        "args": ["Hunger","Bool"],
+        "returns": "Hunger"
+      },
+      "population": {
+        "args": ["Settlement"],
+        "returns": "Population"
+      },
+      "population_loss": {
+        "args": ["Population"],
+        "returns": "Population"
+      },
+      "q_less": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Bool"
+      },
+      "q_min": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Quantity"
+      },
+      "q_remove": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Quantity"
+      },
+      "q_store": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Quantity"
+      },
+      "role": {
+        "args": ["Agent"],
+        "returns": "Role"
+      },
+      "season": {
+        "args": ["Day"],
+        "returns": "Season"
+      },
+      "settlement_agent": {
+        "args": ["Settlement"],
+        "returns": "Agent"
+      },
+      "specialty": {
+        "args": ["Settlement"],
+        "returns": "Commodity"
+      },
+      "stock": {
+        "args": ["Agent","Commodity"],
+        "returns": "Quantity"
+      },
+      "turn": {
+        "args": [],
+        "returns": "Agent"
+      },
+      "weekday": {
+        "args": ["Day"],
+        "returns": "Weekday"
+      }
+    },
+    "predicates": {
+      "besieged": ["Settlement"]
+    }
+  },
+  "declarations": {
+    "predicates": {
+      "needs_relief": {
+        "params": {
+          "s": "Settlement"
+        },
+        "body": ["not",["eq",["get","hunger",["var","s"]],["const","Hunger","0"]]]
+      },
+      "food_reserve": {
+        "params": {
+          "s": "Settlement"
+        },
+        "body": ["not",["get","q_less",["get","stock",["get","settlement_agent",["var","s"]],["const","Commodity","grain"]],["const","Quantity","12"]]]
+      },
+      "living_settlement": {
+        "params": {
+          "s": "Settlement"
+        },
+        "body": ["not",["eq",["get","population",["var","s"]],["const","Population","0"]]]
+      }
+    },
+    "visible_predicates": ["needs_relief"],
+    "invariants": {
+      "specialty_not_grain": ["forall","s","Settlement",["not",["eq",["get","specialty",["var","s"]],["const","Commodity","grain"]]]]
+    },
+    "decisions": {
+      "settle_day": {
+        "params": {
+          "a": "Agent",
+          "allocation": "Allocation",
+          "ration": "Ration"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["eq",["get","role",["var","a"]],["const","Role","settlement"]]],
+        "preferences": [
+          {
+            "when": ["eq",["get","q_min",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["var","ration"]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["const","Ration","normal"]]],
+            "weight": 100
+          },
+          {
+            "when": ["eq",["var","ration"],["const","Ration","normal"]],
+            "weight": 20
+          },
+          {
+            "when": ["and",["eq",["var","allocation"],["const","Allocation","farm"]],["not",["pred","food_reserve",["get","agent_settlement",["var","a"]]]]],
+            "weight": 30
+          },
+          {
+            "when": ["and",["eq",["var","allocation"],["const","Allocation","workshop"]],["pred","food_reserve",["get","agent_settlement",["var","a"]]],["get","q_less",["get","stock",["var","a"],["get","specialty",["get","agent_settlement",["var","a"]]]],["const","Quantity","63"]]],
+            "weight": 10
+          },
+          {
+            "when": ["eq",["var","allocation"],["const","Allocation","farm"]],
+            "weight": 1
+          }
+        ],
+        "outcomes": {
+          "settlement_day": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "stock",
+                "at": [
+                  ["var","a"],
+                  ["const","Commodity","grain"]
+                ],
+                "value": ["get","q_remove",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","q_min",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["var","ration"]]]]
+              },
+              {
+                "field": "stock",
+                "at": [
+                  ["var","a"],
+                  ["get","specialty",["get","agent_settlement",["var","a"]]]
+                ],
+                "value": ["get","q_store",["get","stock",["var","a"],["get","specialty",["get","agent_settlement",["var","a"]]]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","1"]],["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]]
+              },
+              {
+                "field": "grain_produced",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["get","q_remove",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","stock",["var","a"],["const","Commodity","grain"]]]
+              },
+              {
+                "field": "grain_consumed",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["get","q_min",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["var","ration"]]]
+              },
+              {
+                "field": "grain_curtailed",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["get","q_remove",["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]],["get","q_remove",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","stock",["var","a"],["const","Commodity","grain"]]]]
+              },
+              {
+                "field": "craft_produced",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["get","q_remove",["get","q_store",["get","stock",["var","a"],["get","specialty",["get","agent_settlement",["var","a"]]]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","1"]],["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","stock",["var","a"],["get","specialty",["get","agent_settlement",["var","a"]]]]]
+              },
+              {
+                "field": "craft_curtailed",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["get","q_remove",["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","1"]],["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]],["get","q_remove",["get","q_store",["get","stock",["var","a"],["get","specialty",["get","agent_settlement",["var","a"]]]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","1"]],["get","craft_yield",["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","stock",["var","a"],["get","specialty",["get","agent_settlement",["var","a"]]]]]]
+              },
+              {
+                "field": "hunger",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["get","next_hunger",["get","hunger",["get","agent_settlement",["var","a"]]],["eq",["get","q_min",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["var","ration"]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["const","Ration","normal"]]]]
+              },
+              {
+                "field": "population",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["if",["and",["eq",["get","hunger",["get","agent_settlement",["var","a"]]],["const","Hunger","3"]],["not",["eq",["get","q_min",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["if",["pred","besieged",["get","agent_settlement",["var","a"]]],["get","q_remove",["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]],["const","Quantity","2"]],["get","grain_yield",["get","fertility",["get","agent_settlement",["var","a"]]],["get","season",["get","day"]],["get","population",["get","agent_settlement",["var","a"]]],["var","allocation"]]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["var","ration"]]],["get","food_demand",["get","population",["get","agent_settlement",["var","a"]]],["const","Ration","normal"]]]]],["get","population_loss",["get","population",["get","agent_settlement",["var","a"]]]],["get","population",["get","agent_settlement",["var","a"]]]]
+              },
+              {
+                "field": "last_allocation",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["var","allocation"]
+              },
+              {
+                "field": "last_ration",
+                "at": [
+                  ["get","agent_settlement",["var","a"]]
+                ],
+                "value": ["var","ration"]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

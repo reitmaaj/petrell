@@ -1,0 +1,164 @@
+{
+  "name": "personal",
+  "requires": {
+    "types": ["Agent","Bool","Commodity","Day","Quantity","Region","Role","Settlement","Weekday"],
+    "fields": {
+      "at_settlement": {
+        "args": ["Region"],
+        "returns": "Bool"
+      },
+      "day": {
+        "args": [],
+        "returns": "Day"
+      },
+      "forage_yield": {
+        "args": ["Region"],
+        "returns": "Quantity"
+      },
+      "foraged": {
+        "args": ["Agent"],
+        "returns": "Quantity"
+      },
+      "location": {
+        "args": ["Agent"],
+        "returns": "Region"
+      },
+      "next_agent": {
+        "args": ["Weekday","Agent"],
+        "returns": "Agent"
+      },
+      "q_less": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Bool"
+      },
+      "q_remove": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Quantity"
+      },
+      "q_store": {
+        "args": ["Quantity","Quantity"],
+        "returns": "Quantity"
+      },
+      "role": {
+        "args": ["Agent"],
+        "returns": "Role"
+      },
+      "settlement_agent": {
+        "args": ["Settlement"],
+        "returns": "Agent"
+      },
+      "settlement_at": {
+        "args": ["Region"],
+        "returns": "Settlement"
+      },
+      "stock": {
+        "args": ["Agent","Commodity"],
+        "returns": "Quantity"
+      },
+      "turn": {
+        "args": [],
+        "returns": "Agent"
+      },
+      "weekday": {
+        "args": ["Day"],
+        "returns": "Weekday"
+      }
+    },
+    "predicates": {
+      "needs_relief": ["Settlement"]
+    }
+  },
+  "declarations": {
+    "decisions": {
+      "forage": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","person"]],["get","q_less",["const","Quantity","0"],["get","forage_yield",["get","location",["var","a"]]]],["get","q_less",["get","stock",["var","a"],["const","Commodity","grain"]],["const","Quantity","63"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -2
+          },
+          {
+            "when": ["get","q_less",["get","stock",["var","a"],["const","Commodity","grain"]],["const","Quantity","3"]],
+            "weight": 7
+          }
+        ],
+        "outcomes": {
+          "gathered": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "stock",
+                "at": [
+                  ["var","a"],
+                  ["const","Commodity","grain"]
+                ],
+                "value": ["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["get","forage_yield",["get","location",["var","a"]]]]
+              },
+              {
+                "field": "foraged",
+                "at": [
+                  ["var","a"]
+                ],
+                "value": ["get","q_remove",["get","q_store",["get","stock",["var","a"],["const","Commodity","grain"]],["get","forage_yield",["get","location",["var","a"]]]],["get","stock",["var","a"],["const","Commodity","grain"]]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      },
+      "donate_grain": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","person"]],["get","at_settlement",["get","location",["var","a"]]],["get","q_less",["const","Quantity","0"],["get","stock",["var","a"],["const","Commodity","grain"]]],["get","q_less",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["const","Commodity","grain"]],["const","Quantity","63"]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": -10
+          },
+          {
+            "when": ["pred","needs_relief",["get","settlement_at",["get","location",["var","a"]]]],
+            "weight": 100
+          }
+        ],
+        "outcomes": {
+          "donated": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "stock",
+                "at": [
+                  ["var","a"],
+                  ["const","Commodity","grain"]
+                ],
+                "value": ["get","q_remove",["get","stock",["var","a"],["const","Commodity","grain"]],["const","Quantity","1"]]
+              },
+              {
+                "field": "stock",
+                "at": [
+                  ["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],
+                  ["const","Commodity","grain"]
+                ],
+                "value": ["get","q_store",["get","stock",["get","settlement_agent",["get","settlement_at",["get","location",["var","a"]]]],["const","Commodity","grain"]],["const","Quantity","1"]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

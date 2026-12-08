@@ -1,14 +1,23 @@
 # Petrell
 
-Proof-of-concept multiplayer adventure engine using communicating parameterized
-multiset rewriting (PMR) instances. Python 3.9+, with no mandatory third-party
-dependencies.
+Declarative simulation and multiplayer adventure framework with three independent engines.
+
+| Engine | Entry point | Mechanics |
+| --- | --- | --- |
+| PMR+Datalog | `python -m petrell` | Communicating multisets, positive Horn closure and simultaneous rewriting |
+| Categorical | `python -m petrell.categorical` | Structured state and native libcat89 computations |
+| LLM-declarative | `python -m petrell.declarative` | Model-proposed transitions with structural validation and a SQLite journal |
+
+The PMR+Datalog engine remains dependency-free (Python 3.9+). The categorical
+engine requires the native binding; the LLM-declarative engine requires the optional
+HTTP dependencies and a configured model. LLM presentation is separate from mechanics.
+See [categorical authoring](docs/categorical.md) and [LLM-declarative authoring](docs/declarative.md).
 
 ## Run
 
     python -m petrell
     python -m petrell --format examples/world.pmr
-    python -m unittest discover -s tests -v
+    make test-pmr
 
 The default game is a two-player hot-seat treasure race. Both players receive
 private observations, then independently choose whether to request the same
@@ -304,3 +313,85 @@ iteration, cached relation supports and lazy argument indexes. Changed groups
 recompute from scratch; full cross-snapshot incremental maintenance and a
 cost-based join optimizer remain future work. Parallelism is semantic, not
 multithreaded. See [optimization results](benchmarks/OPTIMIZATION.md).
+
+## Categorical engine
+
+The separate categorical backend uses libcat89 via an independent compiled
+CFFI package. The legacy PMR engine does not import it. See
+[the categorical guide](docs/categorical.md) for installation, the data-only
+game format, inference and proof obligations.
+
+    python -m pip install cffi  # first installation only
+    make binding  # sibling libcat89 checkout, -O2 by default
+    # or: make binding CAT89_SOURCE=/absolute/path/to/libcat89 OPT=-O3
+    python -m petrell.categorical examples/categorical/treasure/game.json --verify --explore
+    python -m petrell.categorical examples/categorical/wumpus/game.json
+    python -m petrell.categorical examples/categorical/psyche/game.json --human none --order random --seed 7
+
+The native binding pins an exact reconciled libcat89 main revision; see
+[the binding instructions](bindings/cat89/README.md). Optional Z3, HiGHS and
+OpenSpiel providers can be enabled independently.
+
+### Ashford: emergent quests
+
+See [the Ashford example](examples/categorical/ashford/README.md), a data-only adventure with
+persistent promises, conditional quests and two checked runthroughs.
+
+### Cynoscephalae: ancient battle
+
+See [the categorical battle example](examples/categorical/cynoscephalae/README.md): terrain, formation cohesion, support, reserves and a declarative opponent with a checked runthrough.
+
+### Crossroads, 1944: persistent command
+
+See [the WWII-era command scenario](examples/categorical/ww2_crossroads/README.md): standing orders, independently acting formations, mission lifecycle, terrain and a checked campaign runthrough.
+
+### Catalaunian Plains, 451
+
+See [the balanced hex-map battle](examples/categorical/catalaunian_plains/README.md): 63 hexes, matched coalitions, weighted movement, persistent orders and fog of war.
+
+### The Interregnum: living-world simulation
+
+See [The Interregnum](examples/categorical/interregnum/README.md) for a
+modular declarative medieval kingdom and headless simulation benchmark.
+The current increment adds conserved-money market transactions and cargo
+missions using dynamic, native family-indexed shortest routes to the living
+resource economy. Phase 3 adds resource-mediated military formations, recruitment, wages,
+combat, sieges and occupation. Phase 4 adds autonomous faction councils,
+recognition, taxation, treaties, commissions and contested crown accession.
+Phase 5 adds private mandates, reconnaissance, bounded last-known reports,
+and uncertain military and market outcomes.
+
+    make bench-interregnum SIZE=miniature DAYS=7
+    make bench-interregnum SIZE=standard DAYS=30
+
+For the native-mechanics migration plan and matched Interregnum
+acceptance benchmark, see [native mechanics](docs/native-mechanics.md).
+
+Ordinary outcome point writes now execute in libcat89. The original Python
+implementation remains only as a differential-test oracle. Other mechanics
+still use the existing evaluator.
+
+Typed finite expression DAGs and dense Boolean quantifier reductions now
+execute in libcat89 as well. Python retains observation scoping, sparse
+quantifier planning, recursive closure orchestration and game scheduling.
+
+Finite parameter enumeration, guard ordering, stable projected binding
+deduplication and sparse equality-index probes now execute in libcat89.
+Python still binds lexical scopes, extends row dictionaries, evaluates
+residual guards and orchestrates predicate closure.
+
+## LLM-declarative engine
+
+The independent PMR-free runtime uses model-proposed actions and state patches,
+structural validation and a durable journal. See [the declarative guide](docs/declarative.md).
+The PMR Iliad scenario remains independent: see [its guide](examples/iliad/README.md).
+
+## Regression tests
+
+    python -m pip install pytest -r requirements-llm.txt
+    make test-pmr
+    # After make binding (install cffi and python-chess for native/chess tests):
+    make test-all
+
+Test suites run in separate processes to preserve existing test-module imports.
+Symbolic presentation is forced for deterministic regression tests.

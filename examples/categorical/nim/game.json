@@ -1,0 +1,266 @@
+{
+  "types": {
+    "Agent": [
+      "white",
+      "black"
+    ],
+    "Pile": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "Take": [
+      "1",
+      "2"
+    ]
+  },
+  "fields": {
+    "pile": {
+      "args": [],
+      "returns": "Pile",
+      "initial": [
+        "12"
+      ],
+      "visibility": "public"
+    },
+    "turn": {
+      "args": [],
+      "returns": "Agent",
+      "initial": [
+        "white"
+      ],
+      "visibility": "public"
+    },
+    "other": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Agent",
+      "initial": [
+        "black",
+        "white"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "allowed": {
+      "args": [
+        "Pile",
+        "Take"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    },
+    "subtract": {
+      "args": [
+        "Pile",
+        "Take"
+      ],
+      "returns": "Pile",
+      "initial": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "2",
+        "1",
+        "3",
+        "2",
+        "4",
+        "3",
+        "5",
+        "4",
+        "6",
+        "5",
+        "7",
+        "6",
+        "8",
+        "7",
+        "9",
+        "8",
+        "10",
+        "9",
+        "11",
+        "10"
+      ],
+      "visibility": "public",
+      "mutable": false,
+      "observe": false
+    }
+  },
+  "controller": [
+    "get",
+    "turn"
+  ],
+  "terminal": [
+    "eq",
+    [
+      "get",
+      "pile"
+    ],
+    [
+      "const",
+      "Pile",
+      "0"
+    ]
+  ],
+  "decisions": {
+    "take": {
+      "params": {
+        "a": "Agent",
+        "n": "Take"
+      },
+      "by": "a",
+      "requires": [
+        "get",
+        "allowed",
+        [
+          "get",
+          "pile"
+        ],
+        [
+          "var",
+          "n"
+        ]
+      ],
+      "outcomes": {
+        "taken": {
+          "effects": [
+            {
+              "field": "pile",
+              "at": [],
+              "value": [
+                "get",
+                "subtract",
+                [
+                  "get",
+                  "pile"
+                ],
+                [
+                  "var",
+                  "n"
+                ]
+              ]
+            },
+            {
+              "field": "turn",
+              "at": [],
+              "value": [
+                "get",
+                "other",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            }
+          ],
+          "reveal": "public"
+        }
+      }
+    }
+  },
+  "search": {
+    "max_length": 12,
+    "wins": {
+      "white": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            "pile"
+          ],
+          [
+            "const",
+            "Pile",
+            "0"
+          ]
+        ],
+        [
+          "eq",
+          [
+            "get",
+            "turn"
+          ],
+          [
+            "const",
+            "Agent",
+            "black"
+          ]
+        ]
+      ],
+      "black": [
+        "and",
+        [
+          "eq",
+          [
+            "get",
+            "pile"
+          ],
+          [
+            "const",
+            "Pile",
+            "0"
+          ]
+        ],
+        [
+          "eq",
+          [
+            "get",
+            "turn"
+          ],
+          [
+            "const",
+            "Agent",
+            "white"
+          ]
+        ]
+      ]
+    },
+    "evaluation": []
+  }
+}

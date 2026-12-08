@@ -1,0 +1,1 @@
+A small cave game inspired by Hunt the Wumpus. The hunter knows the cave map, their room and ammunition, and senses breeze or smell. Arrows fly one tunnel. Narrate only confirmed outcomes.

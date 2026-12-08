@@ -1,0 +1,170 @@
+goal_base(P,"honour",Q,12) :- grievance(P,Q).
+goal_base(P,"revenge",Q,20) :- revenge(P,Q), life(Q,"alive").
+goal_base(P,"mourning",Q,20) :- bereaved(P,Q).
+goal_base(P,"burial",C,18) :- kin(P,C), corpse(C,Q).
+goal_base(P,"burial",C,18) :- kin(P,C), returned_body(C,Q).
+goal_base(P,"liberation",C,14) :- kin(P,C), ownership(C,Q), distinct(P,Q).
+goal_base(P,"protect",C,8) :- kin(P,C), life(C,"alive").
+goal_base(P,"burial",C,19) :- bond(P,C), corpse(C,Q).
+goal_base(P,"burial",C,19) :- bond(P,C), returned_body(C,Q).
+goal_base(P,"protect",C,10) :- bond(P,C), life(C,"alive").
+goal_base(P,"aid",S,10) :- divine_allegiance(P,S).
+goal_base(P,"war",S,5) :- side(P,S), belligerent(S).
+goal_base(P,"family",Q,12) :- family_plea(Q,P).
+goal_base(P,"mercy",C,8) :- ransom_request(Q,P,C).
+belligerent("trojan").
+belligerent("achaean").
+goal_strength(P,G,T,W) :- goal_base(P,G,T,B), goal_value(G,V), affect(P,V,A), weight_shift(B,A,W).
+goal_target_progress("protect",T,1,36) :- life(T,"alive").
+goal_target_progress("protect",T,2,12) :- exposed(T,Q).
+goal_target_progress("protect",T,3,60) :- service(T,"withdrawn"), life(T,"alive").
+goal_target_progress("protect",T,4,0) :- life(T,"dead").
+goal_actor_progress(P,"family",1,36) :- person(P).
+goal_actor_progress(P,"family",2,12) :- service(P,"active").
+goal_actor_progress(P,"family",3,60) :- service(P,"withdrawn").
+goal_target_progress("mercy",T,1,60) :- returned_body(T,Q).
+goal_target_progress("mercy",T,1,60) :- buried(T).
+goal_progress(P,"honour",T,1,24) :- grievance(P,T), service(P,"withdrawn").
+goal_progress(P,"honour",T,2,36) :- grievance(P,T), divine_request(P,Q).
+goal_progress(P,"honour",T,2,36) :- grievance(P,T), appeal_origin(P,Q).
+goal_progress(P,"honour",T,4,60) :- reconciled(P,T).
+goal_actor_progress(P,"revenge",1,24) :- service(P,"active").
+goal_target_progress("revenge",T,2,60) :- life(T,"dead").
+goal_actor_progress(P,"mourning",1,60) :- mourning(P).
+goal_progress(P,"burial",T,1,24) :- ransom_request(P,Q,T).
+goal_target_progress("burial",T,2,48) :- returned_body(T,Q).
+goal_target_progress("burial",T,3,60) :- buried(T).
+goal_actor_progress(P,"liberation",1,12) :- refused(P,Q,C).
+goal_actor_progress(P,"liberation",2,24) :- request(P,Q,C).
+goal_progress(P,"liberation",T,3,60) :- ownership(T,P).
+goal_progress(P,"aid","achaean",1,12) :- bargain(P,Q).
+goal_progress(P,"aid","achaean",2,24) :- aid(Q,P).
+goal_progress(P,"aid","achaean",3,X) :- god(P), divine_rule("open"), pressure(N), aid_progress(N,X).
+goal_progress(P,"war",S,1,X) :- side(P,S), pressure(N), war_progress(S,N,X).
+goal_progress(P,"war",S,2,Y) :- side(P,S), service(P,"active"), pressure(N), war_progress(S,N,X), add_twelve(X,Y).
+strategy_candidate(P,G,T,S,1) :- goal_strength(P,G,T,W), default_strategy(G,S).
+strategy_candidate(P,"honour",T,"limited_assistance",2) :- goal_strength(P,"honour",T,H), goal_strength(P,G,Q,D), duty_goal(G), front("ships"), near_strength(D,H).
+strategy_candidate(P,"honour",T,"negotiate_restitution",3) :- goal_strength(P,"honour",T,H), goal_strength(P,G,Q,D), duty_goal(G), offer(O,P), affect(P,"compassion",C), sum_small(D,C,X), at_least(X,H).
+strategy_candidate(P,"honour",T,"negotiate_restitution",3) :- goal_strength(P,"honour",T,H), goal_strength(P,G,Q,D), duty_goal(G), offer(O,P), affect(P,"compassion",C), sum_small(D,C,X), front("ships"), near_offer(X,H).
+duty_goal("war").
+duty_goal("protect").
+value_bonus(P,V,W) :- affect(P,G,W), positive_value_action(V,G).
+value_bonus(P,V,N) :- affect(P,G,W), negative_value_action(V,G), negate_weight(W,N).
+default_strategy("honour","withhold_service").
+goal_value("honour","honour").
+default_strategy("revenge","prepare_and_confront").
+goal_value("revenge","revenge").
+default_strategy("mourning","acknowledge_loss").
+goal_value("mourning","mourning").
+default_strategy("burial","recover_and_honour").
+goal_value("burial","burial").
+default_strategy("liberation","petition_and_negotiate").
+goal_value("liberation","liberation").
+default_strategy("aid","secure_permission").
+goal_value("aid","aid").
+default_strategy("war","defend_or_advance").
+goal_value("war","war").
+default_strategy("protect","protect_companion").
+goal_value("protect","protect").
+default_strategy("family","preserve_family").
+goal_value("family","family").
+default_strategy("mercy","relinquish_claim").
+goal_value("mercy","compassion").
+strategy_bonus("withhold_service","withdraw",5).
+strategy_bonus("withhold_service","petition",5).
+strategy_bonus("withhold_service","reject",5).
+strategy_bonus("withhold_service","delegate",5).
+strategy_bonus("withhold_service","advance",-6).
+strategy_bonus("withhold_service","defend",-6).
+strategy_bonus("withhold_service","aristeia",-6).
+strategy_bonus("withhold_service","accept",-6).
+strategy_bonus("negotiate_restitution","accept",6).
+strategy_bonus("negotiate_restitution","reject",-4).
+strategy_bonus("limited_assistance","delegate",6).
+strategy_bonus("limited_assistance","advance",-3).
+strategy_bonus("protect_companion","relieve",5).
+strategy_bonus("protect_companion","delegate",5).
+strategy_bonus("protect_companion","recover_body",5).
+strategy_bonus("preserve_family","heed_family",5).
+strategy_bonus("relinquish_claim","release_body",6).
+strategy_bonus("relinquish_claim","refuse_ransom",-4).
+strategy_bonus("prepare_and_confront","lose_armour",6).
+strategy_bonus("prepare_and_confront","request_armour",6).
+strategy_bonus("prepare_and_confront","receive_armour",6).
+strategy_bonus("prepare_and_confront","return_to_battle",6).
+strategy_target_bonus("prepare_and_confront","attempt_vengeance",8).
+strategy_target_bonus("prepare_and_confront","avenge",8).
+strategy_bonus("acknowledge_loss","mourn",8).
+strategy_target_bonus("recover_and_honour","recover_body",6).
+strategy_bonus("recover_and_honour","ransom",6).
+strategy_target_bonus("recover_and_honour","bury",6).
+strategy_bonus("petition_and_negotiate","supplicate",6).
+strategy_bonus("secure_permission","seek_aid",5).
+strategy_bonus("secure_permission","distract",5).
+strategy_bonus("secure_permission","assist",5).
+positive_value_action("release_body","compassion").
+positive_value_action("accept","compassion").
+positive_value_action("heed_family","compassion").
+positive_value_action("withdraw","honour").
+positive_value_action("reject","honour").
+positive_value_action("petition","honour").
+positive_value_action("avenge","revenge").
+positive_value_action("attempt_vengeance","revenge").
+positive_value_action("return_to_battle","revenge").
+positive_value_action("request_armour","revenge").
+negative_value_action("refuse_ransom","compassion").
+appraisal_reason("seize","honour","public dispossession").
+appraisal_reason("learn_death","revenge","loss of companion").
+appraisal_reason("learn_death","compassion","experience of loss").
+appraisal_reason("learn_death","honour","cost of conflict").
+appraisal_reason("ransom","compassion","shared bereavement").
+appraisal_reason("ransom","revenge","shared bereavement").
+appraisal_reason("release_body","compassion","enacted mercy").
+appraisal_reason("release_body","revenge","enacted mercy").
+appraisal_reason("accept","honour","accepted restitution").
+appraisal_reason("avenge","revenge","vengeance fulfilled").
+affect_kind("honour").
+affect_kind("revenge").
+affect_kind("mourning").
+affect_kind("burial").
+affect_kind("liberation").
+affect_kind("aid").
+affect_kind("war").
+affect_kind("protect").
+affect_kind("family").
+affect_kind("compassion").
+affect_shift(A,D,B) :- affect_shift_fact(A,D,B).
+event_authority("prevail","world").
+event_authority("win_duel","world").
+event_authority("force_back","world").
+event_authority("resist_push","world").
+event_authority("hold_ground","world").
+event_authority("ward_spear","world").
+event_authority("recover_footing","world").
+event_authority("notice_fear","world").
+event_authority("learn_death","world").
+event_authority("lose_armour","world").
+event_authority("suffer_losses","world").
+event_authority("breach","world").
+event_authority("counterattack","world").
+event_authority("end_operation","world").
+event_authority("suspend_operation","world").
+event_authority("interrupt_duel","world").
+event_authority("withdraw_host","world").
+event_authority("cease_fighting","world").
+event_authority("fulfil_promise","world").
+event_authority("abandon_operation","world").
+event_authority("slay","world").
+event_authority("avenge","world").
+event_authority("aristeia","world").
+event_authority("rescue","reaction").
+focus_hysteresis(2).
+beam_depth(3).
+beam_width(4).
+policy_plan_bonus(6).
+policy_progress_scale(4).
+policy_repeat_percent(60).
+policy_weight_power(3).
+policy_loss_percent(125).
+policy_step_cost_hundredths(12).
+policy_other_cost_hundredths(8).

@@ -1,0 +1,15 @@
+name: Psyche validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PETRELL_PRESENTATION: symbolic
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install pytest -r requirements-llm.txt
+      - run: make test-pmr PYTHON=python3
+      - run: python3 -m examples.psyche --human none --turns 30 --seed 7
