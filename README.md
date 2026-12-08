@@ -361,3 +361,7 @@ acceptance benchmark, see [native mechanics](docs/native-mechanics.md).
 Ordinary outcome point writes now execute in libcat89. The original Python
 implementation remains only as a differential-test oracle. Other mechanics
 still use the existing evaluator.
+
+Typed finite expression DAGs and dense Boolean quantifier reductions now
+execute in libcat89 as well. Python retains observation scoping, sparse
+quantifier planning, recursive closure orchestration and game scheduling.
