@@ -319,7 +319,7 @@ game format, inference and proof obligations.
     python -m petrell.categorical examples/categorical/wumpus/game.json
     python -m petrell.categorical examples/categorical/psyche/game.json --human none --order random --seed 7
 
-The native binding pins libcat89's experimental performance revision.
+The native binding pins libcat89's experimental extensibility revision.
 This is an initial implementation, not a claim that the native build or
 test gates have passed.
 
@@ -354,3 +354,6 @@ and uncertain military and market outcomes.
 
     make bench-interregnum SIZE=miniature DAYS=7
     make bench-interregnum SIZE=standard DAYS=30
+
+For the native-mechanics migration plan and matched Interregnum
+acceptance benchmark, see [native mechanics](docs/native-mechanics.md).
