@@ -1,0 +1,56 @@
+mod PETRELL-ECONOMY is
+  protecting NAT .
+  sorts Actor Action Choices View Item Inventory World .
+  subsort Item < Inventory .
+  ops buyer seller finished : -> Actor [ctor] .
+  ops buy pass : -> Action [ctor] .
+  op nil : -> Choices [ctor] .
+  op cons : Action Choices -> Choices [ctor] .
+  op empty : -> Inventory [ctor] .
+  op __ : Inventory Inventory -> Inventory [ctor assoc comm id: empty] .
+  op money : Actor Nat -> Item [ctor] .
+  op grain : Actor Nat -> Item [ctor] .
+  op market : Inventory -> World [ctor] .
+  op closed : Inventory -> World [ctor] .
+  op initial : -> World .
+  op request : World Actor Action -> World [ctor] .
+  op view : Nat -> View [ctor] .
+  op turn : World -> Actor .
+  op observe : World Actor -> View .
+  op options : View -> Choices .
+  op conserved : World -> Bool .
+  op conservedInventory : Inventory -> Bool .
+  vars M N G H : Nat .
+  var X : Inventory .
+  var W : World .
+
+  eq initial = market(money(buyer, 2) money(seller, 0)
+                      grain(buyer, 0) grain(seller, 2)) .
+  eq turn(market(X)) = buyer .
+  eq turn(closed(X)) = finished .
+  eq observe(market(money(buyer, M) X), buyer) = view(M) .
+  eq options(view(0)) = cons(pass, nil) .
+  ceq options(view(M)) = cons(buy, cons(pass, nil)) if M > 0 .
+
+  crl [trade] :
+    request(market(money(buyer, M) money(seller, N)
+                   grain(buyer, G) grain(seller, H)), buyer, buy)
+    => market(money(buyer, M - 1) money(seller, N + 1)
+              grain(buyer, G + 1) grain(seller, H - 1))
+    if M > 0 /\ H > 0 .
+  rl [close] : request(market(X), buyer, pass) => closed(X) .
+
+  eq conserved(market(X)) = conservedInventory(X) .
+  eq conserved(closed(X)) = conservedInventory(X) .
+  eq conserved(W) = false [owise] .
+  eq conservedInventory(money(buyer, M) money(seller, N)
+                       grain(buyer, G) grain(seller, H))
+      = (M + N == 2) and (G + H == 2) .
+  eq conservedInventory(X) = false [owise] .
+endm
+
+smod PETRELL-ECONOMY-STRATEGY is
+  protecting PETRELL-ECONOMY .
+  strat resolve @ World .
+  sd resolve := top(trade) | top(close) .
+endsm
