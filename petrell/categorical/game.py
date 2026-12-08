@@ -5,7 +5,7 @@ import json
 from random import Random
 from weakref import WeakKeyDictionary, WeakSet
 
-from cat89 import FinSet, FreeCategory
+from cat89 import FinSet, FreeCategory, DuplicateWrite, apply_transition
 
 from .query import Evaluator, InferencePlan, index_of
 from .schema import Specification, compile_specification
@@ -253,6 +253,30 @@ class Game:
         return tuple(a for a, yes in zip(self.players, visible) if yes)
 
     def _apply(self, state, evaluator, outcome, row, *, evaluated=False):
+        # Compile point assignments from one pre-state. The native
+        # operation owns duplicate detection and simultaneous publication.
+        fields = {}
+        maps = []
+        writes = []
+        for effect in outcome.effects:
+            fi, f = self._fields[effect.field]
+            indices = tuple(evaluator.scalar(x, row) for x in effect.at)
+            cell = index_of(self.spec, f.args, indices)
+            if fi not in fields:
+                fields[fi] = len(maps)
+                maps.append(evaluator.tables[f.name][1])
+            writes.append((fields[fi], cell, evaluator.scalar(effect.value, row)))
+        try:
+            changed = apply_transition(self.category, maps, writes)
+        except DuplicateWrite as exc:
+            raise InvalidTransition("multiple writes to one cell") from exc
+        tables = list(state.values)
+        for fi, index in fields.items():
+            tables[fi] = changed[index].values()
+        return self._refresh(tuple(tables), evaluator, evaluated=evaluated)
+
+    def _apply_reference(self, state, evaluator, outcome, row, *, evaluated=False):
+        """Independent Python oracle retained for migration tests."""
         # Every index and new value reads the same pre-state. A duplicate
         # write is rejected rather than relying on effect-list order.
         updates = {}
