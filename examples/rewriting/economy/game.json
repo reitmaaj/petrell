@@ -1,0 +1,8 @@
+{
+  "module": "PETRELL-ECONOMY-STRATEGY",
+  "sources": [
+    "economy.maude"
+  ],
+  "initial": "initial",
+  "strategy": "resolve"
+}
