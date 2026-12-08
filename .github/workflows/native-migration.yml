@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 5bf2d77551616f78f2089a08f067c8de7b22b9b6
+          ref: f8f60bb98992a86ee376b9ab0cd4529971af0962
           path: libcat89
       - uses: actions/setup-python@v5
         with:
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 5bf2d77551616f78f2089a08f067c8de7b22b9b6
+          ref: f8f60bb98992a86ee376b9ab0cd4529971af0962
           path: libcat89
       - uses: actions/checkout@v4
         with:
@@ -82,3 +82,50 @@ jobs:
             (cd candidate && "$RUNNER_TEMP/new-venv/bin/python" -m examples.categorical.interregnum.experiments.runner --size miniature --days 7 --phase "$phase" --output "$RUNNER_TEMP/new")
           done
           (cd candidate && "$RUNNER_TEMP/new-venv/bin/python" -m examples.categorical.interregnum.experiments.compare "$RUNNER_TEMP/old" "$RUNNER_TEMP/new")
+
+  openspiel:
+    runs-on: ubuntu-latest
+    env:
+      OPEN_SPIEL_INSTALL_SYSTEM_DEPS: 0
+      OPEN_SPIEL_BUILD_WITH_PYTHON: OFF
+      OPEN_SPIEL_BUILD_WITH_HANABI: OFF
+      OPEN_SPIEL_BUILD_WITH_ACPC: OFF
+      OPEN_SPIEL_BUILD_WITH_XINXIN: OFF
+      OPEN_SPIEL_BUILD_WITH_ROSHAMBO: OFF
+      OPEN_SPIEL_BUILD_WITH_LIBNOP: OFF
+      OPEN_SPIEL_BUILD_WITH_LIBTORCH: OFF
+      OPEN_SPIEL_BUILD_WITH_ORTOOLS: OFF
+      OPEN_SPIEL_BUILD_WITH_JULIA: OFF
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/libcat89
+          ref: f8f60bb98992a86ee376b9ab0cd4529971af0962
+          path: libcat89
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned OpenSpiel
+        run: |
+          git init "$RUNNER_TEMP/openspiel"
+          git -C "$RUNNER_TEMP/openspiel" remote add origin https://github.com/google-deepmind/open_spiel.git
+          git -C "$RUNNER_TEMP/openspiel" fetch --depth 1 origin 4956843d7375e29a4c986425c66f897d7ac15340
+          git -C "$RUNNER_TEMP/openspiel" checkout --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/openspiel"
+          ./install.sh
+      - name: Build provider
+        run: |
+          cmake -S libcat89/extensions/game_search_openspiel -B "$RUNNER_TEMP/provider" -DOPENSPIEL_SOURCE="$RUNNER_TEMP/openspiel"
+          cmake --build "$RUNNER_TEMP/provider" --target cat89_test_game --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/provider" -R '^cat89_game_openspiel' --output-on-failure
+      - name: Build binding and verify
+        working-directory: candidate
+        run: |
+          export OPENSPIEL_LIBS="-L$RUNNER_TEMP/provider -Wl,-rpath,$RUNNER_TEMP/provider -lcat89_game_openspiel"
+          python -m pip install cffi
+          make binding WITH_OPENSPIEL=1
+          make test-binding
+          make test-categorical

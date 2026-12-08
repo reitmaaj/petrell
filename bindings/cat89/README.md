@@ -56,3 +56,16 @@ The ordinal query binding exposes bounded Cartesian enumeration,
 conjunction ordering, stable distinct projections and reusable equality
 indexes. JoinProbe streams matching pairs in bounded batches; duplicate
 keys retain ascending witness order and no dense join matrix is allocated.
+
+## Game search
+
+Native alpha-beta is included by default. To enable OpenSpiel, build the
+libcat89 game_search_openspiel CMake project against the pinned upstream
+OpenSpiel revision (see its README). Then link its shared C ABI provider:
+
+    OPENSPIEL_LIBS="-L/absolute/path/to/build/openspiel -Wl,-rpath,/absolute/path/to/build/openspiel -lcat89_game_openspiel" make binding WITH_OPENSPIEL=1
+
+The search_game binding accepts immutable states and synchronous callbacks;
+the provider owns search, while the callback model remains the host's
+responsibility. Exceptions from callbacks propagate to Python. The binding
+must not be used concurrently with mutation of a model or its states.

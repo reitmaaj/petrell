@@ -14,3 +14,7 @@ __all__ += ["ConstraintProblem", "Solution", "has_z3"]
 from .transition import DuplicateWrite, apply_transition
 
 __all__ += ["DuplicateWrite", "apply_transition"]
+
+from .game import SearchResult, search_game, has_openspiel
+
+__all__ += ["SearchResult", "search_game", "has_openspiel"]

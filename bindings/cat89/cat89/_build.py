@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "5bf2d77551616f78f2089a08f067c8de7b22b9b6"
+REVISION = "f8f60bb98992a86ee376b9ab0cd4529971af0962"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -20,11 +20,19 @@ with_z3 = os.environ.get("CAT89_WITH_Z3", "0")
 if with_z3 not in ("0", "1"):
     raise ValueError("CAT89_WITH_Z3 must be 0 or 1")
 with_z3 = with_z3 == "1"
-extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr", "ordinal_query"]
+extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr", "ordinal_query", "game_search_native"]
 if with_z3:
     extensions.append("solver_z3")
 z3_cflags = shlex.split(os.environ.get("Z3_CFLAGS", ""))
 z3_libs = shlex.split(os.environ.get("Z3_LIBS", "-lz3")) if with_z3 else []
+
+
+with_openspiel = os.environ.get("CAT89_WITH_OPENSPIEL", "0")
+if with_openspiel not in ("0", "1"):
+    raise ValueError("CAT89_WITH_OPENSPIEL must be 0 or 1")
+with_openspiel = with_openspiel == "1"
+openspiel_libs = shlex.split(os.environ.get(
+    "OPENSPIEL_LIBS", "-lcat89_game_openspiel")) if with_openspiel else []
 
 
 def native_archive():
@@ -220,6 +228,109 @@ cat89_status cat89_constraint_validate(const cat89_constraint_problem *,
 int petrell_cat89_has_z3(void);
 cat89_status petrell_cat89_solve(const cat89_constraint_problem *, int,
     const cat89_constraint_options *, size_t *, size_t, cat89_constraint_result *);
+
+
+
+
+typedef struct cat89_game_state cat89_game_state;
+typedef size_t cat89_game_action;
+
+typedef struct cat89_game
+{
+    void *ctx;
+    size_t player_count;
+    size_t action_count;
+    size_t max_length;
+    double min_utility;
+    double max_utility;
+    int zero_sum;
+    cat89_status (*initial)(void *, cat89_game_state **);
+    void (*release)(void *, cat89_game_state *);
+    cat89_status (*player)(void *, const cat89_game_state *, size_t *);
+    cat89_status (*actions)(void *, const cat89_game_state *,
+                            cat89_game_action *, size_t, size_t *);
+    cat89_status (*child)(void *, const cat89_game_state *,
+                          cat89_game_action, cat89_game_state **);
+    cat89_status (*returns)(void *, const cat89_game_state *, double *, size_t);
+} cat89_game;
+
+cat89_status cat89_game_validate(const cat89_game *game);
+cat89_status cat89_game_player(const cat89_game *game,
+    const cat89_game_state *state, size_t *player);
+cat89_status cat89_game_actions(const cat89_game *game,
+    const cat89_game_state *state, cat89_game_action *actions,
+    size_t capacity, size_t *count);
+cat89_status cat89_game_child(const cat89_game *game,
+    const cat89_game_state *state, cat89_game_action action,
+    cat89_game_state **out);
+cat89_status cat89_game_returns(const cat89_game *game,
+    const cat89_game_state *state, double *values, size_t count);
+
+
+
+
+typedef cat89_status (*cat89_game_search_evaluator)(void *ctx,
+    const cat89_game_state *state, double *values, size_t count);
+
+
+typedef cat89_status (*cat89_game_search_prior_fn)(void *ctx,
+    const cat89_game_state *state, const cat89_game_action *actions,
+    size_t count, double *probabilities);
+
+typedef struct cat89_game_search_problem
+{
+    const cat89_game *game;
+    const cat89_game_state *root;
+    cat89_game_search_evaluator evaluate;
+    void *evaluate_ctx;
+    cat89_game_search_prior_fn prior;
+    void *prior_ctx;
+} cat89_game_search_problem;
+
+
+typedef struct cat89_game_search_options
+{
+    size_t depth;
+    size_t simulations;
+    size_t node_limit;
+    size_t seed;
+    int mcts_puct;          
+    double mcts_exploration; 
+} cat89_game_search_options;
+
+typedef struct cat89_game_search_result
+{
+    cat89_game_action action;
+    double value;
+    int exact;
+    int has_value;
+    int has_nodes;
+    size_t nodes;
+    int has_simulations;
+    size_t simulations;
+} cat89_game_search_result;
+
+typedef cat89_status (*cat89_game_search_solver)(void *ctx,
+    const cat89_game_search_problem *, const cat89_game_search_options *,
+    cat89_game_search_result *);
+
+cat89_status cat89_game_search(const cat89_game_search_problem *problem,
+    cat89_game_search_solver solver, void *ctx,
+    const cat89_game_search_options *options, cat89_game_search_result *result);
+
+
+cat89_status cat89_game_search_evaluate(const cat89_game_search_problem *problem,
+    const cat89_game_state *state, double *values, size_t count);
+
+
+cat89_status cat89_game_search_prior(const cat89_game_search_problem *problem,
+    const cat89_game_state *state, const cat89_game_action *actions,
+    size_t count, double *probabilities);
+
+
+int petrell_cat89_has_openspiel(void);
+cat89_status petrell_cat89_game_search(const cat89_game_search_problem *,
+    int, const cat89_game_search_options *, cat89_game_search_result *);
 """)
 ffibuilder.set_source("cat89._native", """
 #include <cat89.h>
@@ -233,6 +344,41 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/ordinal_query.h>
 #include <cat89/constraint.h>
 #include <cat89/solver_native.h>
+#include <cat89/game_search_native.h>
+#ifdef PETRELL_CAT89_WITH_OPENSPIEL
+#include <cat89/game_search_openspiel.h>
+#endif
+
+static int petrell_cat89_has_openspiel(void)
+{
+#ifdef PETRELL_CAT89_WITH_OPENSPIEL
+    return 1;
+#else
+    return 0;
+#endif
+}
+
+static cat89_status petrell_cat89_game_search(
+    const cat89_game_search_problem *p, int provider,
+    const cat89_game_search_options *options, cat89_game_search_result *out)
+{
+    cat89_game_search_solver solver = cat89_game_search_native_alphabeta;
+    if (provider != 0)
+    {
+#ifdef PETRELL_CAT89_WITH_OPENSPIEL
+        if (provider == 1)
+            solver = cat89_game_search_openspiel_alphabeta;
+        else if (provider == 2)
+            solver = cat89_game_search_openspiel_mcts;
+        else
+            return CAT89_INVALID;
+#else
+        return CAT89_NOT_SUPPORTED;
+#endif
+    }
+    return cat89_game_search(p, solver, NULL, options, out);
+}
+
 #ifdef PETRELL_CAT89_WITH_Z3
 #include <cat89/solver_z3.h>
 #endif
@@ -265,5 +411,6 @@ static cat89_status petrell_cat89_solve(const cat89_constraint_problem *problem,
 }
 """, include_dirs=[str(root / "include")], extra_objects=[str(native_archive())],
      extra_compile_args=[optimization],
-     define_macros=[("PETRELL_CAT89_WITH_Z3", "1")] if with_z3 else [],
-     extra_link_args=z3_libs)
+     define_macros=([("PETRELL_CAT89_WITH_Z3", "1")] if with_z3 else []) +
+                   ([("PETRELL_CAT89_WITH_OPENSPIEL", "1")] if with_openspiel else []),
+     extra_link_args=z3_libs + openspiel_libs)

@@ -123,6 +123,7 @@ class Specification:
     max_cells: int
     refresh: tuple
     paths: tuple = ()
+    search: object = None
 
     def size(self, typ):
         return len(self.types[typ])
@@ -141,7 +142,7 @@ class Specification:
 class Compiler:
     def __init__(self, raw, max_cells):
         keys(raw, ("types", "fields", "decisions"),
-             ("predicates", "observations", "visible_predicates", "invariants", "terminal", "controller", "goals", "refresh", "paths"))
+             ("predicates", "observations", "visible_predicates", "invariants", "terminal", "controller", "goals", "refresh", "paths", "search"))
         require(type(max_cells) is int and max_cells > 0, "invalid cell limit")
         self.raw = raw
         self.max_cells = max_cells
@@ -426,11 +427,36 @@ class Compiler:
         refresh = self.build_refresh()
         rules = tuple(self.build_rule(k, d, public) for k, d in
                       mapping(self.raw["decisions"], "decisions").items())
+        search = None
+        if "search" in self.raw:
+            decl = mapping(self.raw["search"], "search")
+            keys(decl, ("max_length", "wins"), ("evaluation",))
+            limit = decl["max_length"]
+            require(type(limit) is int and 0 < limit <= 2147483647,
+                    "invalid search game-length bound")
+            require(controller is not None and len(self.types["Agent"]) == 2,
+                    "search requires two players and an explicit controller")
+            require(all(f.visibility == "public" for f in self.state_fields),
+                    "perfect-information search requires public state fields")
+            wins = mapping(decl["wins"], "search wins")
+            require(set(wins) == set(self.types["Agent"]),
+                    "search requires a win predicate for each agent")
+            winners = tuple(self.bool_expr(wins[a], {}) for a in self.types["Agent"])
+            features = []
+            for item in sequence(decl.get("evaluation", []), "search evaluation"):
+                keys(item, ("when", "weight"))
+                weight = item["weight"]
+                require(type(weight) is int and abs(weight) <= 1000000,
+                        "invalid search feature weight")
+                features.append((self.bool_expr(item["when"], {}), weight))
+            require(all(len(r.outcomes) == 1 for r in rules),
+                    "search requires deterministic single-outcome decisions")
+            search = (limit, winners, tuple(features))
         return Specification(MappingProxyType(dict(self.types)),
                              self.state_fields, predicates,
                              MappingProxyType(dict(self.observations)), exported,
                              MappingProxyType(invariants), rules, terminal,
-                             controller, MappingProxyType(goals), self.max_cells, refresh, self.paths)
+                             controller, MappingProxyType(goals), self.max_cells, refresh, self.paths, search)
 
 
 def children(expr):

@@ -24,7 +24,7 @@ def print_report(report, write=print):
 
 
 def play(game, *, humans, rounds, rng, order="canonical", session=None,
-         read=input, write=print, coalesce=False, board=None):
+         read=input, write=print, coalesce=False, board=None, adversarial=None):
     state = game.initial_state()
     previous = {}
     presenter = SymbolicPresenter()
@@ -65,7 +65,8 @@ def play(game, *, humans, rounds, rng, order="canonical", session=None,
             if not menu:
                 continue
             if agent not in humans:
-                commands.append(game.autonomous_choice(state, menu, rng=rng))
+                commands.append(adversarial.choose(state, menu)[0] if adversarial is not None
+                                else game.autonomous_choice(state, menu, rng=rng))
                 continue
             while True:
                 answer = read(terminal_text(agent, multiline=False) + "> ").strip()
@@ -113,6 +114,10 @@ def main():
     parser.add_argument("--max-transitions", type=int, default=100000)
     parser.add_argument("--max-cells", type=int, default=100000)
     parser.add_argument("--human", default="all", help="all, none, or one agent name")
+    parser.add_argument("--ai", choices=("default", "native", "openspiel", "mcts"),
+                        default="default", help="opt-in adversarial search provider")
+    parser.add_argument("--depth", type=int, default=4)
+    parser.add_argument("--simulations", type=int, default=256)
     parser.add_argument("--rounds", type=int, default=30)
     parser.add_argument("--map", action="store_true",
                         help="display declared hex board and perspective-local reports")
@@ -126,6 +131,11 @@ def main():
         parser.error("execution and analysis modes are mutually exclusive")
     if args.runthrough and args.simulate:
         parser.error("runthrough and simulation are mutually exclusive")
+    if args.ai != "default" and (args.runthrough or args.simulate or
+                                  args.verify or args.explore or args.winning):
+        parser.error("--ai currently supports interactive play only")
+    if args.depth < 1 or args.simulations < 2:
+        parser.error("invalid search budget")
     if args.rounds < 0:
         parser.error("negative round budget")
     try:
@@ -138,6 +148,14 @@ def main():
         if args.map and board is None:
             parser.error("--map requires a board declaration")
         game = Game(compile_specification(raw, max_cells=args.max_cells))
+        adversarial = None
+        if args.ai != "default":
+            from .adversarial import Adversarial
+            from cat89 import has_openspiel
+            if args.ai != "native" and not has_openspiel():
+                parser.error("rebuild binding with WITH_OPENSPIEL=1")
+            adversarial = Adversarial(game, provider=args.ai, depth=args.depth,
+                                      simulations=args.simulations, seed=args.seed)
         if args.simulate:
             from .simulation import simulate
             _, report = simulate(game, rounds=args.rounds, seed=args.seed)
@@ -189,7 +207,8 @@ def main():
                           "finished =", game.finished(result.state))
                 else:
                     play(game, humans=humans, rounds=args.rounds, rng=Random(args.seed),
-                         order=args.order, session=session, coalesce=args.coalesce, board=board)
+                         order=args.order, session=session, coalesce=args.coalesce, board=board,
+                         adversarial=adversarial)
             except (EOFError, KeyboardInterrupt):
                 return 0
     except (OSError, ValueError, SpecificationError, InvalidTransition) as exc:

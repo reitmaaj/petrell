@@ -6,7 +6,7 @@ from .schema import keys, mapping, name, require, sequence
 
 SECTIONS = ("types", "fields", "predicates", "observations", "invariants",
             "decisions", "goals", "refresh", "paths")
-SINGLETONS = ("controller", "terminal", "board")
+SINGLETONS = ("controller", "terminal", "board", "search")
 
 
 def compose_modules(modules):
