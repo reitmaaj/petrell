@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 35034d9c3fe04eb850944b3717013209d09f9a74
+          ref: a3052c2ccb29cf2747171a37e5001862d0d0c0c2
           path: libcat89
       - uses: actions/setup-python@v5
         with:
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 35034d9c3fe04eb850944b3717013209d09f9a74
+          ref: a3052c2ccb29cf2747171a37e5001862d0d0c0c2
           path: libcat89
       - uses: actions/checkout@v4
         with:
@@ -103,7 +103,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 35034d9c3fe04eb850944b3717013209d09f9a74
+          ref: a3052c2ccb29cf2747171a37e5001862d0d0c0c2
           path: libcat89
       - uses: actions/setup-python@v5
         with:

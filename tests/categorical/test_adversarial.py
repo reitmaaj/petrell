@@ -63,3 +63,14 @@ class AdversarialTests(unittest.TestCase):
         self.assertIs(c, menu[0])
         after, _ = g.execute(s, c, rng=Random(7))
         self.assertEqual(after.values[0], (10,))
+
+    def test_dead_end(self):
+        raw = model()
+        raw["search"]["terminal_no_actions"] = True
+        raw["decisions"]["take"]["ensures"] = ["const", "Bool", False]
+        g = Game.compile(raw)
+        s = g.initial_state()
+        self.assertTrue(g.finished(s))
+        self.assertEqual(g.decisions(s, "white"), ())
+        ai = Adversarial(g, depth=2)
+        self.assertEqual(ai.program.actions(s.values, s.revision), ())

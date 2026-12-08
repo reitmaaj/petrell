@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "35034d9c3fe04eb850944b3717013209d09f9a74"
+REVISION = "a3052c2ccb29cf2747171a37e5001862d0d0c0c2"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -381,6 +381,8 @@ typedef struct cat89_game_program_desc
     const cat89_game_program_expr *win[2];
     const cat89_game_program_feature *features;
     size_t feature_count;
+    int terminal_no_actions;
+    const unsigned char *mutable_fields;
 } cat89_game_program_desc;
 
 typedef struct cat89_game_program cat89_game_program;

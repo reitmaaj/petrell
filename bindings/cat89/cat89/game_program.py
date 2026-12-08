@@ -14,8 +14,9 @@ class GameProgram:
     """
     def __init__(self, *, domains, bool_type, player_type, fields, actions,
                  max_length, controller, terminal, wins, invariant=None,
-                 features=()):
+                 features=(), terminal_no_actions=False, mutable_fields=None):
         keep = []
+        expression_cache = {}
 
         def alloc(ctype, value):
             ptr = ffi.new(ctype, value)
@@ -29,12 +30,17 @@ class GameProgram:
         def expression(e):
             if e is None:
                 return ffi.NULL
+            key = id(e)
+            if key in expression_cache:
+                return expression_cache[key]
             nodes, operands = e
             ns = array("cat89_expr_node", nodes)
             ops = array("size_t", operands)
-            return alloc("cat89_game_program_expr *", {
+            ptr = alloc("cat89_game_program_expr *", {
                 "nodes": ns, "node_count": len(nodes),
                 "operands": ops, "operand_count": len(operands)})
+            expression_cache[key] = ptr
+            return ptr
 
         tables = []
         self.lengths = tuple(len(values) for _, _, values in fields)
@@ -61,7 +67,8 @@ class GameProgram:
             "invariant": expression(invariant),
             "win": [expression(w) for w in wins],
             "features": array("cat89_game_program_feature", fs),
-            "feature_count": len(fs)})
+            "feature_count": len(fs), "terminal_no_actions": int(terminal_no_actions),
+            "mutable_fields": array("unsigned char", mutable_fields) if mutable_fields is not None else ffi.NULL})
         out = ffi.new("cat89_game_program **")
         check(lib.cat89_game_program_new(d, out))
 

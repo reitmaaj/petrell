@@ -437,7 +437,7 @@ class Compiler:
         search = None
         if "search" in self.raw:
             decl = mapping(self.raw["search"], "search")
-            keys(decl, ("max_length", "wins"), ("evaluation",))
+            keys(decl, ("max_length", "wins"), ("evaluation", "terminal_no_actions"))
             limit = decl["max_length"]
             require(type(limit) is int and 0 < limit <= 2147483647,
                     "invalid search game-length bound")
@@ -458,7 +458,9 @@ class Compiler:
                 features.append((self.bool_expr(item["when"], {}), weight))
             require(all(len(r.outcomes) == 1 for r in rules),
                     "search requires deterministic single-outcome decisions")
-            search = (limit, winners, tuple(features))
+            no_actions = decl.get("terminal_no_actions", False)
+            require(type(no_actions) is bool, "terminal_no_actions must be Boolean")
+            search = (limit, winners, tuple(features), no_actions)
         return Specification(MappingProxyType(dict(self.types)),
                              self.state_fields, predicates,
                              MappingProxyType(dict(self.observations)), exported,

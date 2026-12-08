@@ -38,3 +38,9 @@ bounded grounded action space and validates nominal expression types.
 A rule may declare an "ensures" expression evaluated in the successor
 with the same parameter bindings. A false postcondition filters a move.
 The reference interpreter checks it both during admission and commitment.
+
+Native compilation shares identical grounded expressions, folds immutable
+lookups and Boolean constants, and accepts immutable table lookup indices
+as fixed write targets. Immutable data tables are shared across native
+successors. The optional search.terminal_no_actions treats exhaustion of
+legal moves as terminal; explicit winner predicates determine the outcome.

@@ -125,7 +125,10 @@ class Game:
         return self._cached_evaluator
 
     def _terminal(self, evaluator):
-        return bool(evaluator.scalar(self.spec.terminal))
+        if evaluator.scalar(self.spec.terminal):
+            return True
+        return (self.spec.search is not None and self.spec.search[3]
+                and next(self._instances_raw(evaluator), None) is None)
 
     def finished(self, state):
         self._require_state(state)
@@ -148,8 +151,11 @@ class Game:
         return self.spec.decode("Agent", actor)
 
     def _instances(self, evaluator, actor=None):
-        if self._terminal(evaluator):
+        if evaluator.scalar(self.spec.terminal):
             return
+        yield from self._instances_raw(evaluator, actor)
+
+    def _instances_raw(self, evaluator, actor=None):
         controller = self._controller(evaluator)
         if controller is not None:
             if actor is not None and actor != controller:

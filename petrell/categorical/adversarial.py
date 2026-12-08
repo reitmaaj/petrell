@@ -15,7 +15,7 @@ class Adversarial:
         if game.spec.search is None:
             raise ValueError("game does not declare search semantics")
         self.game = game
-        self.limit, self.wins, self.features = game.spec.search
+        self.limit, self.wins, self.features, _ = game.spec.search
         self.provider = provider
         self.depth = depth
         self.simulations = simulations
