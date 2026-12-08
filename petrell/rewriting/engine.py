@@ -60,7 +60,7 @@ def _module(scenario):
         # Even a failed load may have changed the interpreter.
         _loaded = scenario.digest
         for source in scenario.sources:
-            if not _native.input(source):
+            if _native.input(source) is False:
                 raise RewriteError("Maude rejected a scenario source")
     elif _loaded != scenario.digest:
         raise RewriteError("load a different scenario in a fresh process")
@@ -74,7 +74,7 @@ def _ground(term):
     stack = [term]
     while stack:
         node = stack.pop()
-        if node.getVarName() is not None:
+        if node.getVarName():
             return False
         stack.extend(node.arguments())
     return True
@@ -129,10 +129,13 @@ class Engine:
         result = []
         while not tail.equal(nil):
             args = list(tail.arguments())
-            if len(args) != 2 or str(tail.symbol()) != "cons":
+            if len(args) != 2:
                 raise RewriteError("invalid Choices constructor")
             action = _typed(args[0], "Action")
-            tail = _typed(args[1], "Choices")
+            rest = _typed(args[1], "Choices")
+            if not tail.equal(self.call("cons", "Choices", action, rest)):
+                raise RewriteError("invalid Choices constructor")
+            tail = rest
             if any(action.equal(old) for old in result):
                 raise RewriteError("duplicate intention")
             if len(result) == self.limit:
