@@ -41,7 +41,7 @@ def main(argv=None):
         try:
             for _ in range(args.turns):
                 if engine.finished():
-                    print("Finished.")
+                    print("Finished: " + str(engine.observation()))
                     break
                 actor = str(engine.actor())
                 menu = engine.intentions()
@@ -71,7 +71,8 @@ def main(argv=None):
                     journal.write(json.dumps(record, sort_keys=True) + "\n")
                     journal.flush()
             else:
-                print("Finished." if engine.finished() else "Turn budget exhausted.")
+                print("Finished: " + str(engine.observation()) if engine.finished()
+                      else "Turn budget exhausted.")
         finally:
             if journal:
                 journal.close()
