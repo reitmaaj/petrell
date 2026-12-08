@@ -1,0 +1,97 @@
+# Native mechanics migration
+
+## Responsibility boundary
+
+Petrell hosts a declarative simulation. Networking, input, presentation
+(including LLM narration), configuration and persistence adapters live in
+Python. All decisions that change simulation semantics must ultimately
+come from libcat89: type checking, interpretation, state transitions,
+admission, scheduling, visibility, random choices, strategy and verification.
+No game-specific vocabulary belongs in libcat89.
+
+The existing Python categorical evaluator and verifier are migration
+oracles, not a second production semantics. Preserve nominal types,
+stable parameter and decision order, pre-state reads, atomic simultaneous
+effects and refreshes, visibility/declassification, weighted outcomes,
+denial semantics, and explicit unknown/resource exhaustion.
+
+## First increment
+
+The CFFI build pins the v2-extensible revision and uses libcat89's
+dependency resolver rather than enumerating src/*.c. The constraint binding
+calls the native solver (or opt-in Z3) without Python callbacks. The common
+libcat89 wrapper validates SAT witnesses. Operational errors and UNKNOWN
+never imply UNSAT. The game loop still uses the existing evaluator.
+No change to the Interregnum scenario or its policies is part of this
+increment.
+
+## Native extension sequence
+
+1. Introduce generic transition-system handles and typed declarative
+   finite-function expressions, with a reference interpretation and
+   checked ownership. Keep the finite model independent of Petrell.
+2. Transfer expression evaluation and simultaneous updates, derived
+   closure, visibility, observation and refresh into native code. Compare
+   every relevant result against the Python oracle.
+3. Transfer admission, outcome resolution, scheduler and explicit PRNG
+   state, with canonical menus and independently checkable witnesses.
+4. Lower the same typed expressions into constraints. Add bounded
+   enumeration, verification counterexamples and planning. Compare SAT
+   witnesses with native interpretation; do not make a solver mandatory.
+5. Introduce ACSet/DPO structural transitions and composition independently
+   of the fixed-domain model. Do not silently change existing game rules.
+6. Only remove Python mechanics after differential and benchmark gates pass.
+
+All new mathematics belongs in libcat89 extensions, with representation-
+neutral contracts in its foundation if genuinely generic. CFFI should
+marshal data and manage handles, never implement an alternative evaluator.
+
+## Interregnum acceptance
+
+Baseline Petrell: 50faabc816827d254466f21d8a72e3113c904935.
+Baseline libcat89: 7cec3c11d268711b583faa460b495b0ae62da90a.
+Use separate checkouts and Python environments so a candidate binding
+cannot contaminate the baseline. Record the pinned native revision, build
+flags, Python/compiler versions and git cleanliness.
+
+Both baseline and candidate, after installing their own native bindings:
+
+    make test-binding
+    make test-categorical
+    python -m unittest discover -s tests -v
+    make bench-interregnum SIZE=miniature DAYS=90 PHASE=5
+    make bench-interregnum SIZE=miniature DAYS=90 PHASE=6
+    make bench-interregnum SIZE=standard DAYS=30 PHASE=5
+
+For semantic acceptance, use matching world and engine seeds, identical
+suite, audit flags and event journals. Example (run in each checkout,
+changing EXPERIMENT_DIR to the respective absolute output path):
+
+    make experiment-interregnum SUITE=smoke JOBS=1 EXPERIMENT_DIR=/tmp/old-smoke
+    make experiment-interregnum SUITE=smoke JOBS=1 EXPERIMENT_DIR=/tmp/new-smoke
+
+Run the comparator from the candidate checkout:
+
+    python -m examples.categorical.interregnum.experiments.compare /tmp/old-smoke /tmp/new-smoke
+
+Require matching case sets, specification and initial digests, complete
+runs, complete audits when enabled, activation/menu/command/outcome counts,
+final digests, and exact event journals (including hidden state changes).
+The comparator exits nonzero on any mismatch. An explicit --summary-only
+opt-in allows comparison without journals but cannot establish equality
+of intermediate trajectories. The independent accounting oracle remains
+mandatory for correctness acceptance; retain events for the strongest
+gate. Menu contents and observation noninterference still require the
+existing focused differential tests; aggregate counts cannot prove them.
+
+For timing, use the uninstrumented bench-interregnum target at matched
+size, phase, seeds, compiler flags and hardware. Report CPU/wall time
+and peak RSS over repeated runs; event journal timing includes
+instrumentation and should not substitute for the uninstrumented results.
+Expand to perturbations, sustainability, longitudinal and held-out suites
+after smoke and miniature acceptance. Keep the existing phases and
+scenario files unchanged while migrating mechanics.
+
+The initial binding migration has not yet been verified with a native
+build or measured on Interregnum. Do not infer success from the existence
+of these commands or tests.
