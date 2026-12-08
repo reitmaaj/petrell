@@ -1,6 +1,6 @@
 # cat89 Python binding
 
-Out-of-line CFFI API-mode binding for the pinned libcat89 extensibility branch.
+Out-of-line CFFI API-mode binding for the pinned libcat89 transition branch.
 Build against a clean checkout at the exact revision in cat89/_build.py:
 
 From the Petrell repository root, with the sibling libcat89 checkout at
@@ -44,3 +44,5 @@ ConstraintProblem wrapper exposes equality, disequality and allowed
 tuple tables, with explicit sat/unsat/unknown and independently validated
 SAT assignments. The existing game evaluator still uses its join plan;
 this binding adds no new runtime selection policy.
+The finite transition binding applies simultaneous point assignments to an
+immutable family of native maps, including conflict rejection.
