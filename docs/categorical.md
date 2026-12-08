@@ -2,8 +2,8 @@
 
 ## Build
 
-Check out libcat89 at 7cec3c11d268711b583faa460b495b0ae62da90a
-(on v2-performance) and run its own verification gates first.
+Check out libcat89 at 820a0d745745f7fbc3df19bc8099a3702ce6d29f
+(on v2-extensible) and run its own verification gates first.
 
     CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
     python -m unittest discover -s bindings/cat89/tests -v
@@ -11,7 +11,8 @@ Check out libcat89 at 7cec3c11d268711b583faa460b495b0ae62da90a
     python -m unittest discover -s tests -v
 
 The binding compiles a separate C89 PIC archive; the generated CFFI code
-links it. Python 3.9+, CFFI, compiler and archiver required for this backend.
+links it. The source list is resolved by libcat89's selected-extension
+profile; Z3 is opt-in with make binding WITH_Z3=1. Python 3.9+, CFFI, compiler and archiver required for this backend.
 
 ## Semantics
 
@@ -408,3 +409,12 @@ join_index_reuses, join_residual_rows, scalar_cache_hits,
 vector_cache_hits, invariant_evaluations and invariants_reused when
 nonzero. Measure them against the unchanged phase-three workload.
 No binding rebuild or scenario modification is needed.
+
+## Native mechanics migration
+
+The native binding now exposes finite CSPs using the libcat89 reference
+solver and optional Z3 backend. This is infrastructure, not an SMT
+lowering of the Petrell game language. Existing admission, transition,
+visibility, scheduling and verification semantics are unchanged.
+See [native mechanics migration](native-mechanics.md) for the architecture
+and acceptance gates.
