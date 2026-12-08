@@ -2,7 +2,7 @@
 
 ## Build
 
-Check out libcat89 at d76324e77c0fe4744e293b394eed2b52e2e5df7a
+Check out libcat89 at 5bf2d77551616f78f2089a08f067c8de7b22b9b6
 (on v2-transition, based on v2-extensible) and run its own verification gates first.
 
     CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
@@ -430,3 +430,12 @@ Python still binds variables and observation scope, plans sparse joins,
 and orchestrates fixed-point closure. The old physical interpreter can
 be selected for differential tests via InferencePlan(expression_backend=
 "python"). The independent dense reference evaluator is unchanged.
+
+The native query migration moves parameter enumeration, guard selection
+and equality-join indexing into libcat89's ordinal_query extension.
+The host caches static guard schedules, skips redundant distinct indexes
+for full projections and retains bounded state-local join caches. Native
+join pairs stream in outer-row then witness-row order; residual tests
+retain the existing batched evaluation and cell limits. Python continues
+to lower lexical scopes, construct projected bindings, and orchestrate SCC
+closure. The Python physical oracle also retains its original join path.
