@@ -1,7 +1,9 @@
 name: Interregnum optimization
 on:
   push:
-    branches: [interregnum-optimization]
+    branches: [main, reconcile-engines]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,10 +18,10 @@ jobs:
       - name: Fetch pinned libcat89
         run: |
           git clone https://github.com/reitmaaj/libcat89.git "$RUNNER_TEMP/libcat89"
-          git -C "$RUNNER_TEMP/libcat89" checkout 5c7fe82ea6e76f6cdbc5c12b3490fde6be930cf6
+          git -C "$RUNNER_TEMP/libcat89" checkout 35bc94d3522aad2c691be43c5407dcc54de4a90c
       - name: Verify ordinary binding without HiGHS
         run: |
-          python -m pip install cffi
+          python -m pip install cffi python-chess
           make binding CAT89_SOURCE="$RUNNER_TEMP/libcat89"
           python -c "from cat89 import has_highs; assert not has_highs()"
           make test-binding
