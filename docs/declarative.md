@@ -1,8 +1,8 @@
 # Declarative Petrell (experimental)
 
-The llm-declarative branch adds a PMR-free runtime. The legacy engine and
-examples remain available as a reference, but the new entry point does not
-import them. No game-specific Python is needed.
+Petrell includes an independent PMR-free runtime. The PMR+Datalog and
+categorical engines remain first-class alternatives; this entry point does not
+import the PMR engine. No game-specific Python is needed.
 
 Install the existing optional HTTP dependency:
 
