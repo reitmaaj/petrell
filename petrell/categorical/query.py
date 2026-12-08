@@ -5,6 +5,9 @@ from math import prod
 from operator import and_, eq, or_
 from types import MappingProxyType
 
+from cat89.expression import quantify as native_quantify
+
+from .native_expression import NativeExpressions
 from .schema import Expr
 
 
@@ -337,6 +340,18 @@ class VectorEvaluation:
         return result
 
     def compute(self, expr, rows, actor):
+        if self.plan.native_expressions is None:
+            return self.compute_python(expr, rows, actor)
+        if expr.op == "obs":
+            return self.values(self.e.spec.observations[expr.args[0]],
+                               tuple({"self": row[actor]} for row in rows))
+        if expr.op in ("exists", "forall"):
+            return self.quantify(expr, rows, actor)
+        self.plan.count("native_expression_calls")
+        return self.plan.native_expressions.evaluate(self, expr, rows, actor)
+
+    def compute_python(self, expr, rows, actor):
+        """Pre-migration vector interpreter retained as a physical oracle."""
         op, args = expr.op, expr.args
         if op == "const":
             return (args[0],) * len(rows)
@@ -384,9 +399,13 @@ class VectorEvaluation:
         if len(rows) * n > self.e.spec.max_cells:
             raise EvaluationLimit("quantifier exceeds cell budget")
         if not n:
+            if self.plan.native_expressions is not None:
+                return native_quantify((), len(rows), n, universal=expr.op == "forall")
             return (int(expr.op == "forall"),) * len(rows)
         extended = tuple(dict(row, **{var: j}) for row in rows for j in range(n))
         values = self.values(body, extended, actor)
+        if self.plan.native_expressions is not None:
+            return native_quantify(values, len(rows), n, universal=expr.op == "forall")
         reduce = any if expr.op == "exists" else all
         return tuple(int(reduce(values[i:i + n])) for i in range(0, len(values), n))
 
@@ -468,9 +487,11 @@ class InferencePlan:
     Only state-independent data live here. Domain caches are bounded;
     evaluators never retain predecessors or historical world tables.
     """
-    def __init__(self, spec, category):
+    def __init__(self, spec, category, *, expression_backend="native"):
         self.spec = spec
         self.category = category
+        if expression_backend not in ("native", "python"):
+            raise ValueError("unknown expression backend")
         self.logic = category.logic()
         self.metrics = None
         self._domains = OrderedDict()
@@ -480,6 +501,8 @@ class InferencePlan:
         self._projection_cells = 0
         self._path_solvers = {}
         self.expressions = ExpressionPlan()
+        self.native_expressions = (NativeExpressions(spec, self.expressions)
+                                   if expression_backend == "native" else None)
         self.invariant_dependencies = {k: dependencies(e) for k, e in spec.invariants.items()}
         self.guards = {rule.name: tuple((term, free_variables(term, rule.by))
                                        for term in conjuncts(rule.guard))
