@@ -1,0 +1,89 @@
+{
+  "types": {
+    "Agent": [
+      "alice",
+      "bob"
+    ],
+    "Owner": [
+      "none",
+      "alice",
+      "bob"
+    ]
+  },
+  "fields": {
+    "owner": {
+      "args": [],
+      "returns": "Owner",
+      "initial": [
+        "none"
+      ],
+      "visibility": "public"
+    },
+    "claimant": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Owner",
+      "initial": [
+        "alice",
+        "bob"
+      ],
+      "visibility": "public",
+      "mutable": false
+    }
+  },
+  "decisions": {
+    "take": {
+      "params": {
+        "a": "Agent"
+      },
+      "by": "a",
+      "requires": [
+        "eq",
+        [
+          "get",
+          "owner"
+        ],
+        [
+          "const",
+          "Owner",
+          "none"
+        ]
+      ],
+      "outcomes": {
+        "acquired": {
+          "effects": [
+            {
+              "field": "owner",
+              "at": [],
+              "value": [
+                "get",
+                "claimant",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            }
+          ],
+          "reveal": true
+        }
+      }
+    }
+  },
+  "terminal": [
+    "not",
+    [
+      "eq",
+      [
+        "get",
+        "owner"
+      ],
+      [
+        "const",
+        "Owner",
+        "none"
+      ]
+    ]
+  ]
+}

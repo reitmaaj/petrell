@@ -1,0 +1,2224 @@
+{
+  "seed": 7,
+  "finished": true,
+  "steps": [
+    {
+      "actor": "allied",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve",
+        "to": "hill"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"allied_reserve\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"steady\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"advance\")",
+        "report_destination(\"allied\",\"a_reserve\",\"hill\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_reserve\",\"german_reserve\")",
+        "report_cohesion(\"german\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"german\",\"g_reserve\",\"advance\")",
+        "report_destination(\"german\",\"g_reserve\",\"station\")",
+        "report_mission(\"german\",\"g_reserve\",\"active\")",
+        "report_blocked(\"german\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"german\",\"g_reserve\",\"false\")",
+        "report_contact(\"german\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"steady\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"steady\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"active\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"advance\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"completed\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"false\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "prepared",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"steady\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"defend\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"station\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"active\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"true\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"south_junction\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"steady\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"active\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "prepared",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"defend\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"active\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"true\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"steady\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"active\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"german_reserve\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"advance\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"1\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"false\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "wait",
+      "arguments": {
+        "a": "allied"
+      },
+      "outcome": "orders_unchanged",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_armour\",\"station\")",
+        "report_cohesion(\"german\",\"g_armour\",\"steady\")",
+        "report_standing_order(\"german\",\"g_armour\",\"advance\")",
+        "report_destination(\"german\",\"g_armour\",\"bridge\")",
+        "report_mission(\"german\",\"g_armour\",\"active\")",
+        "report_blocked(\"german\",\"g_armour\",\"0\")",
+        "report_entrenched(\"german\",\"g_armour\",\"false\")",
+        "report_contact(\"german\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"steady\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"shaken\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"active\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)",
+        "report_position(\"g_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"g_rifles\",\"a_rifles\",\"shaken\")",
+        "report_standing_order(\"g_rifles\",\"a_rifles\",\"unknown\")",
+        "report_destination(\"g_rifles\",\"a_rifles\",\"unknown\")",
+        "report_mission(\"g_rifles\",\"a_rifles\",\"unknown\")",
+        "report_blocked(\"g_rifles\",\"a_rifles\",\"unknown\")",
+        "report_entrenched(\"g_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"advance\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"completed\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"false\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"shaken\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"active\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)",
+        "report_position(\"g_armour\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"g_armour\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"a_rifles\",\"unknown\")",
+        "report_destination(\"g_armour\",\"a_rifles\",\"unknown\")",
+        "report_mission(\"g_armour\",\"a_rifles\",\"unknown\")",
+        "report_blocked(\"g_armour\",\"a_rifles\",\"unknown\")",
+        "report_entrenched(\"g_armour\",\"a_rifles\",\"false\")",
+        "report_contact(\"g_armour\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"steady\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"active\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"defend\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"active\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"true\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"orchard\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"steady\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"active\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "mission_failed",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"german_reserve\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"advance\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"failed\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"false\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "defend_here",
+      "arguments": {
+        "a": "allied",
+        "u": "a_armour"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"allied\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"allied\",\"a_armour\",\"defend\")",
+        "report_destination(\"allied\",\"a_armour\",\"bridge\")",
+        "report_mission(\"allied\",\"a_armour\",\"active\")",
+        "report_blocked(\"allied\",\"a_armour\",\"0\")",
+        "report_entrenched(\"allied\",\"a_armour\",\"false\")",
+        "report_contact(\"allied\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_reserve\",\"german_reserve\")",
+        "report_cohesion(\"german\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"german\",\"g_reserve\",\"advance\")",
+        "report_destination(\"german\",\"g_reserve\",\"station\")",
+        "report_mission(\"german\",\"g_reserve\",\"active\")",
+        "report_blocked(\"german\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"german\",\"g_reserve\",\"false\")",
+        "report_contact(\"german\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)",
+        "report_position(\"g_rifles\",\"a_recon\",\"village\")",
+        "report_cohesion(\"g_rifles\",\"a_recon\",\"shaken\")",
+        "report_standing_order(\"g_rifles\",\"a_recon\",\"unknown\")",
+        "report_destination(\"g_rifles\",\"a_recon\",\"unknown\")",
+        "report_mission(\"g_rifles\",\"a_recon\",\"unknown\")",
+        "report_blocked(\"g_rifles\",\"a_recon\",\"unknown\")",
+        "report_entrenched(\"g_rifles\",\"a_recon\",\"false\")",
+        "report_contact(\"g_rifles\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "prepared",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)",
+        "report_position(\"g_armour\",\"a_recon\",\"village\")",
+        "report_cohesion(\"g_armour\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"a_recon\",\"unknown\")",
+        "report_destination(\"g_armour\",\"a_recon\",\"unknown\")",
+        "report_mission(\"g_armour\",\"a_recon\",\"unknown\")",
+        "report_blocked(\"g_armour\",\"a_recon\",\"unknown\")",
+        "report_entrenched(\"g_armour\",\"a_recon\",\"false\")",
+        "report_contact(\"g_armour\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"defend\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"active\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"true\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"steady\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"completed\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"advance\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"completed\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"false\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "wait",
+      "arguments": {
+        "a": "allied"
+      },
+      "outcome": "orders_unchanged",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"german\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"german\",\"g_reserve\",\"advance\")",
+        "report_destination(\"german\",\"g_reserve\",\"village\")",
+        "report_mission(\"german\",\"g_reserve\",\"active\")",
+        "report_blocked(\"german\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"german\",\"g_reserve\",\"false\")",
+        "report_contact(\"german\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"defend\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"active\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"true\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"steady\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"completed\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"village\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"advance\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"village\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"completed\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"false\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve",
+        "to": "village"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"hill\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"steady\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"advance\")",
+        "report_destination(\"allied\",\"a_reserve\",\"village\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_reserve\",\"village\")",
+        "report_cohesion(\"german\",\"g_reserve\",\"steady\")",
+        "report_standing_order(\"german\",\"g_reserve\",\"advance\")",
+        "report_destination(\"german\",\"g_reserve\",\"station\")",
+        "report_mission(\"german\",\"g_reserve\",\"active\")",
+        "report_blocked(\"german\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"german\",\"g_reserve\",\"false\")",
+        "report_contact(\"german\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"defend\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"active\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"true\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"village\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"active\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)",
+        "report_position(\"a_reserve\",\"g_reserve\",\"village\")",
+        "report_cohesion(\"a_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"g_reserve\",\"unknown\")",
+        "report_destination(\"a_reserve\",\"g_reserve\",\"unknown\")",
+        "report_mission(\"a_reserve\",\"g_reserve\",\"unknown\")",
+        "report_blocked(\"a_reserve\",\"g_reserve\",\"unknown\")",
+        "report_entrenched(\"a_reserve\",\"g_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"advance\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"completed\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"false\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "withdraw_to_rear",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"hill\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"withdraw\")",
+        "report_destination(\"allied\",\"a_reserve\",\"allied_rear\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"german\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"german\",\"g_reserve\",\"defend\")",
+        "report_destination(\"german\",\"g_reserve\",\"station\")",
+        "report_mission(\"german\",\"g_reserve\",\"active\")",
+        "report_blocked(\"german\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"german\",\"g_reserve\",\"false\")",
+        "report_contact(\"german\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"defend\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"east_road\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"active\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"true\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"orchard\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"withdraw\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"active\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "prepared",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"defend\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"true\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "wait",
+      "arguments": {
+        "a": "allied"
+      },
+      "outcome": "orders_unchanged",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_recon\",\"east_road\")",
+        "report_cohesion(\"german\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"german\",\"g_recon\",\"advance\")",
+        "report_destination(\"german\",\"g_recon\",\"hill\")",
+        "report_mission(\"german\",\"g_recon\",\"active\")",
+        "report_blocked(\"german\",\"g_recon\",\"0\")",
+        "report_entrenched(\"german\",\"g_recon\",\"false\")",
+        "report_contact(\"german\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"village\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"advance\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"hill\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"active\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"false\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"withdraw\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"completed\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"defend\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"true\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve",
+        "to": "hill"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"allied_rear\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"advance\")",
+        "report_destination(\"allied\",\"a_reserve\",\"hill\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "orders_unchanged",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"hill\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"advance\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"hill\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"completed\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"false\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"orchard\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"active\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"defend\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"true\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "withdraw_to_rear",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"orchard\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"withdraw\")",
+        "report_destination(\"allied\",\"a_reserve\",\"allied_rear\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_recon\",\"hill\")",
+        "report_cohesion(\"german\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"german\",\"g_recon\",\"advance\")",
+        "report_destination(\"german\",\"g_recon\",\"village\")",
+        "report_mission(\"german\",\"g_recon\",\"active\")",
+        "report_blocked(\"german\",\"g_recon\",\"0\")",
+        "report_entrenched(\"german\",\"g_recon\",\"false\")",
+        "report_contact(\"german\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"village\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"advance\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"village\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"completed\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"false\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"withdraw\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"completed\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"defend\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"true\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve",
+        "to": "hill"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"allied_rear\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"advance\")",
+        "report_destination(\"allied\",\"a_reserve\",\"hill\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_recon\",\"village\")",
+        "report_cohesion(\"german\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"german\",\"g_recon\",\"advance\")",
+        "report_destination(\"german\",\"g_recon\",\"hill\")",
+        "report_mission(\"german\",\"g_recon\",\"active\")",
+        "report_blocked(\"german\",\"g_recon\",\"0\")",
+        "report_entrenched(\"german\",\"g_recon\",\"false\")",
+        "report_contact(\"german\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"hill\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"advance\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"hill\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"completed\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"false\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"orchard\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"active\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"defend\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"true\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "withdraw_to_rear",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"orchard\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"withdraw\")",
+        "report_destination(\"allied\",\"a_reserve\",\"allied_rear\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_recon\",\"hill\")",
+        "report_cohesion(\"german\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"german\",\"g_recon\",\"advance\")",
+        "report_destination(\"german\",\"g_recon\",\"village\")",
+        "report_mission(\"german\",\"g_recon\",\"active\")",
+        "report_blocked(\"german\",\"g_recon\",\"0\")",
+        "report_entrenched(\"german\",\"g_recon\",\"false\")",
+        "report_contact(\"german\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"village\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"advance\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"village\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"completed\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"false\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"10\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"withdraw\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"allied_rear\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"completed\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"defend\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"true\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "allied",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "allied",
+        "u": "a_reserve",
+        "to": "hill"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"german\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"allied\",\"a_reserve\",\"allied_rear\")",
+        "report_cohesion(\"allied\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"allied\",\"a_reserve\",\"advance\")",
+        "report_destination(\"allied\",\"a_reserve\",\"hill\")",
+        "report_mission(\"allied\",\"a_reserve\",\"active\")",
+        "report_blocked(\"allied\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"allied\",\"a_reserve\",\"false\")",
+        "report_contact(\"allied\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "german",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"a_rifles\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"german\",\"g_recon\",\"village\")",
+        "report_cohesion(\"german\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"german\",\"g_recon\",\"advance\")",
+        "report_destination(\"german\",\"g_recon\",\"hill\")",
+        "report_mission(\"german\",\"g_recon\",\"active\")",
+        "report_blocked(\"german\",\"g_recon\",\"0\")",
+        "report_entrenched(\"german\",\"g_recon\",\"false\")",
+        "report_contact(\"german\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_rifles\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_cohesion(\"a_rifles\",\"a_rifles\",\"routed\")",
+        "report_standing_order(\"a_rifles\",\"a_rifles\",\"advance\")",
+        "report_destination(\"a_rifles\",\"a_rifles\",\"village\")",
+        "report_mission(\"a_rifles\",\"a_rifles\",\"completed\")",
+        "report_blocked(\"a_rifles\",\"a_rifles\",\"0\")",
+        "report_entrenched(\"a_rifles\",\"a_rifles\",\"false\")",
+        "report_contact(\"a_rifles\",\"a_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "g_rifles",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_armour\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_rifles\",\"g_rifles\",\"hill\")",
+        "report_cohesion(\"g_rifles\",\"g_rifles\",\"routed\")",
+        "report_standing_order(\"g_rifles\",\"g_rifles\",\"advance\")",
+        "report_destination(\"g_rifles\",\"g_rifles\",\"village\")",
+        "report_mission(\"g_rifles\",\"g_rifles\",\"failed\")",
+        "report_blocked(\"g_rifles\",\"g_rifles\",\"0\")",
+        "report_entrenched(\"g_rifles\",\"g_rifles\",\"false\")",
+        "report_contact(\"g_rifles\",\"g_rifles\",true)"
+      ]
+    },
+    {
+      "actor": "a_armour",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"g_armour\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_cohesion(\"a_armour\",\"a_armour\",\"steady\")",
+        "report_standing_order(\"a_armour\",\"a_armour\",\"defend\")",
+        "report_destination(\"a_armour\",\"a_armour\",\"bridge\")",
+        "report_mission(\"a_armour\",\"a_armour\",\"active\")",
+        "report_blocked(\"a_armour\",\"a_armour\",\"0\")",
+        "report_entrenched(\"a_armour\",\"a_armour\",\"true\")",
+        "report_contact(\"a_armour\",\"a_armour\",true)"
+      ]
+    },
+    {
+      "actor": "g_armour",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"a_recon\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_armour\",\"g_armour\",\"station\")",
+        "report_cohesion(\"g_armour\",\"g_armour\",\"routed\")",
+        "report_standing_order(\"g_armour\",\"g_armour\",\"advance\")",
+        "report_destination(\"g_armour\",\"g_armour\",\"bridge\")",
+        "report_mission(\"g_armour\",\"g_armour\",\"failed\")",
+        "report_blocked(\"g_armour\",\"g_armour\",\"0\")",
+        "report_entrenched(\"g_armour\",\"g_armour\",\"false\")",
+        "report_contact(\"g_armour\",\"g_armour\",true)"
+      ]
+    },
+    {
+      "actor": "a_recon",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"g_recon\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_recon\",\"a_recon\",\"village\")",
+        "report_cohesion(\"a_recon\",\"a_recon\",\"routed\")",
+        "report_standing_order(\"a_recon\",\"a_recon\",\"advance\")",
+        "report_destination(\"a_recon\",\"a_recon\",\"station\")",
+        "report_mission(\"a_recon\",\"a_recon\",\"failed\")",
+        "report_blocked(\"a_recon\",\"a_recon\",\"0\")",
+        "report_entrenched(\"a_recon\",\"a_recon\",\"false\")",
+        "report_contact(\"a_recon\",\"a_recon\",true)"
+      ]
+    },
+    {
+      "actor": "g_recon",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"a_reserve\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"g_recon\",\"g_recon\",\"hill\")",
+        "report_cohesion(\"g_recon\",\"g_recon\",\"steady\")",
+        "report_standing_order(\"g_recon\",\"g_recon\",\"advance\")",
+        "report_destination(\"g_recon\",\"g_recon\",\"hill\")",
+        "report_mission(\"g_recon\",\"g_recon\",\"completed\")",
+        "report_blocked(\"g_recon\",\"g_recon\",\"0\")",
+        "report_entrenched(\"g_recon\",\"g_recon\",\"false\")",
+        "report_contact(\"g_recon\",\"g_recon\",true)"
+      ]
+    },
+    {
+      "actor": "a_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"g_reserve\")",
+        "cycle(\"11\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"a_reserve\",\"a_reserve\",\"orchard\")",
+        "report_cohesion(\"a_reserve\",\"a_reserve\",\"shaken\")",
+        "report_standing_order(\"a_reserve\",\"a_reserve\",\"advance\")",
+        "report_destination(\"a_reserve\",\"a_reserve\",\"hill\")",
+        "report_mission(\"a_reserve\",\"a_reserve\",\"active\")",
+        "report_blocked(\"a_reserve\",\"a_reserve\",\"0\")",
+        "report_entrenched(\"a_reserve\",\"a_reserve\",\"false\")",
+        "report_contact(\"a_reserve\",\"a_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "g_reserve",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"allied\")",
+        "cycle(\"12\")",
+        "battle_result(\"draw\")",
+        "report_position(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_cohesion(\"g_reserve\",\"g_reserve\",\"shaken\")",
+        "report_standing_order(\"g_reserve\",\"g_reserve\",\"defend\")",
+        "report_destination(\"g_reserve\",\"g_reserve\",\"station\")",
+        "report_mission(\"g_reserve\",\"g_reserve\",\"active\")",
+        "report_blocked(\"g_reserve\",\"g_reserve\",\"0\")",
+        "report_entrenched(\"g_reserve\",\"g_reserve\",\"true\")",
+        "report_contact(\"g_reserve\",\"g_reserve\",true)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+PYTHON ?= python
+CAT89_SOURCE ?= $(abspath ../libcat89)
+OPT ?= -O2
+WITH_Z3 ?= 0
+WITH_OPENSPIEL ?= 0
+
+.PHONY: binding
+
+# Recompile both libcat89 and the CFFI extension, then reinstall.
+binding:
+	CAT89_SOURCE="$(CAT89_SOURCE)" CAT89_OPT="$(OPT)" CAT89_WITH_Z3="$(WITH_Z3)" CAT89_WITH_OPENSPIEL="$(WITH_OPENSPIEL)" $(PYTHON) -m pip install --force-reinstall --no-deps --no-cache-dir ./bindings/cat89
+
+.PHONY: test-binding test-categorical bench-categorical
+
+test-binding:
+	$(PYTHON) -m unittest discover -s bindings/cat89/tests -v
+
+test-categorical:
+	PETRELL_PRESENTATION=symbolic $(PYTHON) -m unittest discover -s tests/categorical -v
+
+SCENARIO ?= catalaunian_plains
+RUNTHROUGH ?= ridge_battle
+VIEWER ?= aetius
+
+# Whole checked runthrough; include all inference and state validation.
+bench-categorical:
+	PETRELL_PRESENTATION=symbolic /usr/bin/time -v $(PYTHON) -m petrell.categorical examples/categorical/$(SCENARIO)/game.json --runthrough examples/categorical/$(SCENARIO)/runthroughs/$(RUNTHROUGH).json --human $(VIEWER) --presentation symbolic >/dev/null
+
+.PHONY: interregnum bench-interregnum
+
+SIZE ?= standard
+DAYS ?= 30
+WORLD_SEED ?= 7
+SEED ?= 7
+ROUNDS ?= 1000000
+PHASE ?= 5
+GEOGRAPHY ?= legacy
+WORLD ?= build/interregnum/$(SIZE)-$(DAYS)-p$(PHASE).json
+CLOSED_ROAD ?=
+FAILED_HARVEST ?=
+
+interregnum:
+	$(PYTHON) -m examples.categorical.interregnum.generate --size $(SIZE) --days $(DAYS) --phase $(PHASE) --geography $(GEOGRAPHY) --seed $(WORLD_SEED) $(if $(FAILED_HARVEST),--failed-harvest $(FAILED_HARVEST)) $(foreach road,$(CLOSED_ROAD),--closed-road $(road)) --output "$(WORLD)"
+
+bench-interregnum: interregnum
+	/usr/bin/time -v $(PYTHON) -m petrell.categorical "$(WORLD)" --simulate --rounds $(ROUNDS) --seed $(SEED)
+
+.PHONY: experiment-interregnum report-interregnum
+
+SUITE ?= smoke
+JOBS ?= 1
+EXPERIMENT_DIR ?= build/interregnum/experiments/$(SUITE)
+EXPERIMENT_FLAGS ?=
+
+experiment-interregnum:
+	$(PYTHON) -m examples.categorical.interregnum.experiments.runner --suite "$(SUITE)" --output "$(EXPERIMENT_DIR)" --jobs $(JOBS) --rounds $(ROUNDS) $(EXPERIMENT_FLAGS)
+
+report-interregnum:
+	$(PYTHON) -m examples.categorical.interregnum.experiments.report "$(EXPERIMENT_DIR)"

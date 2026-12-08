@@ -39,21 +39,42 @@ def validate_rendering(value, ids, *, narrative_required):
     return Rendering(narrative, tuple(Label(i, found[i]) for i in ids), 'llm')
 
 
+def _record_groups(payload):
+    """Keep categorical event facts together across request boundaries."""
+    categorical = payload.get('kind') in ('categorical_decision', 'categorical_event')
+    groups = []
+    for key in SECTIONS:
+        event_group = None
+        for value in payload[key]:
+            if categorical and key == 'derived' and type(value) is str:
+                if value.startswith('event('):
+                    event_group = [(key, value)]
+                    groups.append(event_group)
+                    continue
+                if event_group is not None and value.startswith(
+                        ('argument(', 'outcome(', 'attempted(')):
+                    event_group.append((key, value))
+                    continue
+            event_group = None
+            groups.append([(key, value)])
+    return groups
+
+
 def split_requests(model, payload, byte_limit, max_chunks, max_options=48):
-    """Split deterministically by records, never split or truncate a record."""
+    """Split by records, keeping each categorical event group intact."""
     body = model.encode(payload)
     if len(body) <= byte_limit and len(payload['options']) <= max_options:
         return [(payload, body)]
     common = {k: v for k, v in payload.items() if k not in SECTIONS}
     common['partial'] = True
-    entries = [(key, value) for key in SECTIONS for value in payload[key]]
-    pending = [entries]
+    pending = [_record_groups(payload)]
     result = []
     while pending:
         records = pending.pop()
         chunk = dict(common, **{k: [] for k in SECTIONS})
-        for key, value in records:
-            chunk[key].append(value)
+        for group in records:
+            for key, value in group:
+                chunk[key].append(value)
         body = model.encode(chunk)
         if len(body) <= byte_limit and len(chunk['options']) <= max_options:
             result.append((chunk, body))

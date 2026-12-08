@@ -43,6 +43,7 @@ class Option:
     guards: tuple
     produces: tuple
     symbolic: str
+    command: str = None  # optional, outcome-free categorical command
 
     @classmethod
     def from_transition(cls, number, t):
@@ -52,6 +53,8 @@ class Option:
     def payload(self):
         result = asdict(self)
         del result['symbolic']
+        if result['command'] is None:
+            del result['command']
         return result
 
 

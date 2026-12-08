@@ -1,0 +1,225 @@
+{
+  "types": {
+    "Agent": [
+      "honour",
+      "fear",
+      "hunger"
+    ],
+    "Control": [
+      "none",
+      "honour",
+      "fear",
+      "hunger"
+    ],
+    "Action": [
+      "idle",
+      "fight",
+      "withdraw",
+      "rest"
+    ]
+  },
+  "fields": {
+    "authority": {
+      "args": [],
+      "returns": "Control",
+      "initial": [
+        "none"
+      ],
+      "visibility": "public"
+    },
+    "body": {
+      "args": [],
+      "returns": "Action",
+      "initial": [
+        "idle"
+      ],
+      "visibility": "public"
+    },
+    "processed": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false
+      ],
+      "visibility": "public"
+    },
+    "frustrated": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Bool",
+      "initial": [
+        false,
+        false,
+        false
+      ],
+      "visibility": "private"
+    },
+    "claim": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Control",
+      "initial": [
+        "honour",
+        "fear",
+        "hunger"
+      ],
+      "mutable": false
+    },
+    "intention": {
+      "args": [
+        "Agent"
+      ],
+      "returns": "Action",
+      "initial": [
+        "fight",
+        "withdraw",
+        "rest"
+      ],
+      "visibility": "private",
+      "mutable": false
+    }
+  },
+  "decisions": {
+    "request_control": {
+      "params": {
+        "a": "Agent"
+      },
+      "by": "a",
+      "requires": [
+        "not",
+        [
+          "get",
+          "processed",
+          [
+            "var",
+            "a"
+          ]
+        ]
+      ],
+      "outcomes": {
+        "admitted": {
+          "when": [
+            "eq",
+            [
+              "get",
+              "authority"
+            ],
+            [
+              "const",
+              "Control",
+              "none"
+            ]
+          ],
+          "reveal": true,
+          "effects": [
+            {
+              "field": "authority",
+              "at": [],
+              "value": [
+                "get",
+                "claim",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "body",
+              "at": [],
+              "value": [
+                "get",
+                "intention",
+                [
+                  "var",
+                  "a"
+                ]
+              ]
+            },
+            {
+              "field": "processed",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                true
+              ]
+            }
+          ]
+        },
+        "denied": {
+          "when": [
+            "not",
+            [
+              "eq",
+              [
+                "get",
+                "authority"
+              ],
+              [
+                "const",
+                "Control",
+                "none"
+              ]
+            ]
+          ],
+          "reveal": true,
+          "effects": [
+            {
+              "field": "frustrated",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                true
+              ]
+            },
+            {
+              "field": "processed",
+              "at": [
+                [
+                  "var",
+                  "a"
+                ]
+              ],
+              "value": [
+                "const",
+                "Bool",
+                true
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "terminal": [
+    "forall",
+    "a",
+    "Agent",
+    [
+      "get",
+      "processed",
+      [
+        "var",
+        "a"
+      ]
+    ]
+  ]
+}

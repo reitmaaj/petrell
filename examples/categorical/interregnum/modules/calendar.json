@@ -1,0 +1,108 @@
+{
+  "name": "calendar",
+  "requires": {
+    "types": ["Agent","Bool","Day","Phase","Role","Season","Weekday"],
+    "fields": {
+      "day": {
+        "args": [],
+        "returns": "Day"
+      },
+      "end_day": {
+        "args": [],
+        "returns": "Day"
+      },
+      "first_agent": {
+        "args": ["Weekday"],
+        "returns": "Agent"
+      },
+      "next_agent": {
+        "args": ["Weekday","Agent"],
+        "returns": "Agent"
+      },
+      "next_day": {
+        "args": ["Day"],
+        "returns": "Day"
+      },
+      "phase_of": {
+        "args": ["Agent"],
+        "returns": "Phase"
+      },
+      "role": {
+        "args": ["Agent"],
+        "returns": "Role"
+      },
+      "season": {
+        "args": ["Day"],
+        "returns": "Season"
+      },
+      "turn": {
+        "args": [],
+        "returns": "Agent"
+      },
+      "weekday": {
+        "args": ["Day"],
+        "returns": "Weekday"
+      }
+    }
+  },
+  "declarations": {
+    "controller": ["get","turn"],
+    "terminal": ["eq",["get","day"],["get","end_day"]],
+    "observations": {
+      "season_now": ["get","season",["get","day"]],
+      "weekday_now": ["get","weekday",["get","day"]],
+      "phase_now": ["get","phase_of",["get","turn"]]
+    },
+    "decisions": {
+      "advance_day": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["eq",["get","role",["var","a"]],["const","Role","calendar"]],["not",["eq",["get","day"],["get","end_day"]]]]],
+        "outcomes": {
+          "day_ended": {
+            "reveal": "public",
+            "effects": [
+              {
+                "field": "day",
+                "at": [],
+                "value": ["get","next_day",["get","day"]]
+              },
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","first_agent",["get","weekday",["get","next_day",["get","day"]]]]
+              }
+            ]
+          }
+        }
+      },
+      "rest": {
+        "params": {
+          "a": "Agent"
+        },
+        "by": "a",
+        "requires": ["and",["eq",["var","a"],["get","turn"]],["and",["not",["eq",["get","role",["var","a"]],["const","Role","calendar"]]],["not",["eq",["get","role",["var","a"]],["const","Role","settlement"]]]]],
+        "preferences": [
+          {
+            "when": ["const","Bool",true],
+            "weight": 0
+          }
+        ],
+        "outcomes": {
+          "rested": {
+            "reveal": true,
+            "effects": [
+              {
+                "field": "turn",
+                "at": [],
+                "value": ["get","next_agent",["get","weekday",["get","day"]],["var","a"]]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

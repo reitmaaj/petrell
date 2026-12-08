@@ -304,3 +304,69 @@ iteration, cached relation supports and lazy argument indexes. Changed groups
 recompute from scratch; full cross-snapshot incremental maintenance and a
 cost-based join optimizer remain future work. Parallelism is semantic, not
 multithreaded. See [optimization results](benchmarks/OPTIMIZATION.md).
+
+## Experimental categorical backend
+
+The separate categorical backend uses libcat89 via an independent compiled
+CFFI package. The legacy PMR engine does not import it. See
+[the categorical guide](docs/categorical.md) for installation, the data-only
+game format, inference and proof obligations.
+
+    python -m pip install cffi  # first installation only
+    make binding  # sibling libcat89 checkout, -O2 by default
+    # or: make binding CAT89_SOURCE=/absolute/path/to/libcat89 OPT=-O3
+    python -m petrell.categorical examples/categorical/treasure/game.json --verify --explore
+    python -m petrell.categorical examples/categorical/wumpus/game.json
+    python -m petrell.categorical examples/categorical/psyche/game.json --human none --order random --seed 7
+
+The native binding pins libcat89's experimental finite-transition revision (based on v2-extensible).
+This is an initial implementation, not a claim that the native build or
+test gates have passed.
+
+### Ashford: emergent quests
+
+See [the Ashford example](examples/categorical/ashford/README.md), a data-only adventure with
+persistent promises, conditional quests and two checked runthroughs.
+
+### Cynoscephalae: ancient battle
+
+See [the categorical battle example](examples/categorical/cynoscephalae/README.md): terrain, formation cohesion, support, reserves and a declarative opponent with a checked runthrough.
+
+### Crossroads, 1944: persistent command
+
+See [the WWII-era command scenario](examples/categorical/ww2_crossroads/README.md): standing orders, independently acting formations, mission lifecycle, terrain and a checked campaign runthrough.
+
+### Catalaunian Plains, 451
+
+See [the balanced hex-map battle](examples/categorical/catalaunian_plains/README.md): 63 hexes, matched coalitions, weighted movement, persistent orders and fog of war.
+
+### The Interregnum: living-world simulation
+
+See [The Interregnum](examples/categorical/interregnum/README.md) for a
+modular declarative medieval kingdom and headless simulation benchmark.
+The current increment adds conserved-money market transactions and cargo
+missions using dynamic, native family-indexed shortest routes to the living
+resource economy. Phase 3 adds resource-mediated military formations, recruitment, wages,
+combat, sieges and occupation. Phase 4 adds autonomous faction councils,
+recognition, taxation, treaties, commissions and contested crown accession.
+Phase 5 adds private mandates, reconnaissance, bounded last-known reports,
+and uncertain military and market outcomes.
+
+    make bench-interregnum SIZE=miniature DAYS=7
+    make bench-interregnum SIZE=standard DAYS=30
+
+For the native-mechanics migration plan and matched Interregnum
+acceptance benchmark, see [native mechanics](docs/native-mechanics.md).
+
+Ordinary outcome point writes now execute in libcat89. The original Python
+implementation remains only as a differential-test oracle. Other mechanics
+still use the existing evaluator.
+
+Typed finite expression DAGs and dense Boolean quantifier reductions now
+execute in libcat89 as well. Python retains observation scoping, sparse
+quantifier planning, recursive closure orchestration and game scheduling.
+
+Finite parameter enumeration, guard ordering, stable projected binding
+deduplication and sparse equality-index probes now execute in libcat89.
+Python still binds lexical scopes, extends row dictionaries, evaluates
+residual guards and orchestrates predicate closure.

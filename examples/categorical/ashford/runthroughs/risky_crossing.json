@@ -1,0 +1,211 @@
+{
+  "seed": 8,
+  "finished": true,
+  "steps": [
+    {
+      "actor": "traveller",
+      "decision": "collect",
+      "arguments": {
+        "a": "traveller",
+        "item": "bread"
+      },
+      "outcome": "collected",
+      "present": [
+        "stock(\"bread\",\"carried\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "ford"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"ford\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "swim",
+      "arguments": {
+        "a": "traveller",
+        "to": "mill"
+      },
+      "outcome": "injured",
+      "before_absent": [
+        "quest(\"traveller\",\"herb\")"
+      ],
+      "present": [
+        "quest(\"traveller\",\"herb\")",
+        "location(\"mill\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "collect",
+      "arguments": {
+        "a": "traveller",
+        "item": "marsh_herb"
+      },
+      "outcome": "collected",
+      "present": [
+        "stock(\"marsh_herb\",\"carried\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "aid",
+      "arguments": {
+        "a": "traveller",
+        "person": "traveller",
+        "item": "marsh_herb"
+      },
+      "outcome": "relieved",
+      "present": [
+        "stock(\"marsh_herb\",\"spent\")",
+        "condition(\"traveller\",\"well\")"
+      ],
+      "absent": [
+        "quest(\"traveller\",\"herb\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "aid",
+      "arguments": {
+        "a": "traveller",
+        "person": "miller",
+        "item": "bread"
+      },
+      "outcome": "relieved",
+      "present": [
+        "stock(\"bread\",\"spent\")",
+        "condition(\"miller\",\"well\")"
+      ],
+      "absent": [
+        "quest(\"miller\",\"food\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "swim",
+      "arguments": {
+        "a": "traveller",
+        "to": "ford"
+      },
+      "outcome": "crossed",
+      "present": [
+        "condition(\"traveller\",\"well\")",
+        "location(\"ford\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "village"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"village\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "wood"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"wood\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "collect",
+      "arguments": {
+        "a": "traveller",
+        "item": "herbs"
+      },
+      "outcome": "collected",
+      "present": [
+        "stock(\"herbs\",\"carried\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "collect",
+      "arguments": {
+        "a": "traveller",
+        "item": "timber"
+      },
+      "outcome": "collected",
+      "present": [
+        "stock(\"timber\",\"carried\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "village"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"village\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "move",
+      "arguments": {
+        "a": "traveller",
+        "to": "ford"
+      },
+      "outcome": "arrived",
+      "present": [
+        "location(\"ford\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "aid",
+      "arguments": {
+        "a": "traveller",
+        "person": "ferryman",
+        "item": "herbs"
+      },
+      "outcome": "relieved",
+      "present": [
+        "stock(\"herbs\",\"spent\")",
+        "quest(\"ferryman\",\"timber\")"
+      ],
+      "absent": [
+        "quest(\"ferryman\",\"herb\")"
+      ]
+    },
+    {
+      "actor": "traveller",
+      "decision": "aid",
+      "arguments": {
+        "a": "traveller",
+        "person": "ferryman",
+        "item": "timber"
+      },
+      "outcome": "work_finished",
+      "present": [
+        "stock(\"timber\",\"spent\")",
+        "bridge_repaired(true)"
+      ],
+      "absent": [
+        "quest(\"ferryman\",\"timber\")"
+      ]
+    }
+  ]
+}

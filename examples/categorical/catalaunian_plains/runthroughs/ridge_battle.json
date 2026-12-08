@@ -1,0 +1,2619 @@
+{
+  "seed": 7,
+  "finished": true,
+  "steps": [
+    {
+      "actor": "aetius",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "aetius",
+        "u": "roman_reserve",
+        "to": "h04_03"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"roman_reserve\",\"h04_06\")",
+        "report_cohesion(\"aetius\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"aetius\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"aetius\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"aetius\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"aetius\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"aetius\",\"roman_reserve\",\"false\")",
+        "report_contact(\"aetius\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"gepid_reserve\",\"h04_00\")",
+        "report_cohesion(\"attila\",\"gepid_reserve\",\"steady\")",
+        "report_standing_order(\"attila\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"attila\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"attila\",\"gepid_reserve\",\"active\")",
+        "report_blocked(\"attila\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"attila\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"attila\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h03_04\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"active\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"steady\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"active\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_04\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"advance\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h05_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"false\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h02_02\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"steady\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_04\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"steady\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"active\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h07_02\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_05\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_01\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"steady\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"active\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h05_04\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_04\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"active\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_02\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"steady\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_02\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"active\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"0\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_05\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"active\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_01\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"steady\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"active\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "wait",
+      "arguments": {
+        "a": "aetius"
+      },
+      "outcome": "orders_unchanged",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"hun_bows\",\"h03_02\")",
+        "report_cohesion(\"attila\",\"hun_bows\",\"steady\")",
+        "report_standing_order(\"attila\",\"hun_bows\",\"advance\")",
+        "report_destination(\"attila\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"attila\",\"hun_bows\",\"active\")",
+        "report_blocked(\"attila\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"attila\",\"hun_bows\",\"false\")",
+        "report_contact(\"attila\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "repulsed",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"shaken\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"active\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)",
+        "report_position(\"gepid_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"gepid_foot\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_destination(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_mission(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_blocked(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_entrenched(\"gepid_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"advance\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h05_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"false\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h02_03\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"steady\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"steady\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"completed\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"steady\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"active\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h05_04\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_04\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"active\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"1\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_03\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"steady\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"active\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"1\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"steady\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"completed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "defend_here",
+      "arguments": {
+        "a": "aetius",
+        "u": "visigoth_horse"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"aetius\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"aetius\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"aetius\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"aetius\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"aetius\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"aetius\",\"visigoth_horse\",\"false\")",
+        "report_contact(\"aetius\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"attila\",\"hun_horse\",\"steady\")",
+        "report_standing_order(\"attila\",\"hun_horse\",\"advance\")",
+        "report_destination(\"attila\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"attila\",\"hun_horse\",\"active\")",
+        "report_blocked(\"attila\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"attila\",\"hun_horse\",\"false\")",
+        "report_contact(\"attila\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "repulsed",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)",
+        "report_position(\"gepid_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"gepid_foot\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_destination(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_mission(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_blocked(\"gepid_foot\",\"roman_foot\",\"unknown\")",
+        "report_entrenched(\"gepid_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "prepared",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h02_03\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"steady\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"1\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"steady\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"completed\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"1\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "repulsed",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"shaken\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"active\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)",
+        "report_position(\"gepid_reserve\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"gepid_reserve\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_destination(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_mission(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_blocked(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_entrenched(\"gepid_reserve\",\"roman_foot\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "mission_failed",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h05_04\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_04\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"failed\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_03\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"shaken\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"active\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)",
+        "report_position(\"hun_bows\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"hun_bows\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_destination(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_mission(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_blocked(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_entrenched(\"hun_bows\",\"roman_foot\",\"false\")",
+        "report_contact(\"hun_bows\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"2\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"shaken\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"active\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)",
+        "report_position(\"hun_horse\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"hun_horse\",\"alan_scouts\",\"shaken\")",
+        "report_standing_order(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_destination(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_mission(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_blocked(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_entrenched(\"hun_horse\",\"alan_scouts\",\"false\")",
+        "report_contact(\"hun_horse\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "wait",
+      "arguments": {
+        "a": "aetius"
+      },
+      "outcome": "orders_unchanged",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"hun_scouts\",\"h07_03\")",
+        "report_cohesion(\"attila\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"attila\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"attila\",\"hun_scouts\",\"h03_03\")",
+        "report_mission(\"attila\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"attila\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"attila\",\"hun_scouts\",\"false\")",
+        "report_contact(\"attila\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "mission_failed",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h02_03\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"steady\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"failed\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"shaken\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h07_02\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h03_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "mission_failed",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"failed\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "repulsed",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"routed\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"failed\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)",
+        "report_position(\"gepid_reserve\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"gepid_reserve\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_destination(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_mission(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_blocked(\"gepid_reserve\",\"roman_foot\",\"unknown\")",
+        "report_entrenched(\"gepid_reserve\",\"roman_foot\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h05_04\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_04\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"failed\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_04\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"shaken\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"active\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"3\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "mutual_loss",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"failed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)",
+        "report_position(\"hun_horse\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"hun_horse\",\"alan_scouts\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_destination(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_mission(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_blocked(\"hun_horse\",\"alan_scouts\",\"unknown\")",
+        "report_entrenched(\"hun_horse\",\"alan_scouts\",\"false\")",
+        "report_contact(\"hun_horse\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "aetius",
+        "u": "roman_reserve",
+        "to": "h04_03"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"aetius\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"aetius\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"aetius\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"aetius\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"aetius\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"aetius\",\"roman_reserve\",\"false\")",
+        "report_contact(\"aetius\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"ostrogoth_horse\",\"h02_03\")",
+        "report_cohesion(\"attila\",\"ostrogoth_horse\",\"steady\")",
+        "report_standing_order(\"attila\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"attila\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"attila\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"attila\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"attila\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"attila\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"steady\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"completed\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"routed\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h06_02\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h03_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"1\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"routed\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"failed\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h05_04\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_04\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"failed\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "repulsed",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_04\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"routed\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"failed\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)",
+        "report_position(\"hun_bows\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"hun_bows\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_destination(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_mission(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_blocked(\"hun_bows\",\"roman_foot\",\"unknown\")",
+        "report_entrenched(\"hun_bows\",\"roman_foot\",\"false\")",
+        "report_contact(\"hun_bows\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"4\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"failed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "aetius",
+        "u": "frankish_bows",
+        "to": "h03_03"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"frankish_bows\",\"h05_04\")",
+        "report_cohesion(\"aetius\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"aetius\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"aetius\",\"frankish_bows\",\"h03_03\")",
+        "report_mission(\"aetius\",\"frankish_bows\",\"active\")",
+        "report_blocked(\"aetius\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"aetius\",\"frankish_bows\",\"false\")",
+        "report_contact(\"aetius\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_cohesion(\"attila\",\"ostrogoth_horse\",\"steady\")",
+        "report_standing_order(\"attila\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"attila\",\"ostrogoth_horse\",\"h04_03\")",
+        "report_mission(\"attila\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"attila\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"attila\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"attila\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "repulsed",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"shaken\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_03\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)",
+        "report_position(\"ostrogoth_horse\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"ostrogoth_horse\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"ostrogoth_horse\",\"roman_foot\",\"unknown\")",
+        "report_destination(\"ostrogoth_horse\",\"roman_foot\",\"unknown\")",
+        "report_mission(\"ostrogoth_horse\",\"roman_foot\",\"unknown\")",
+        "report_blocked(\"ostrogoth_horse\",\"roman_foot\",\"unknown\")",
+        "report_entrenched(\"ostrogoth_horse\",\"roman_foot\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"routed\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h06_01\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h03_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "mission_failed",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"failed\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"routed\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"failed\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h05_03\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_03\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"active\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_04\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"routed\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"failed\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"5\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"failed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "aetius",
+        "u": "roman_reserve",
+        "to": "h04_03"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"aetius\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"aetius\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"aetius\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"aetius\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"aetius\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"aetius\",\"roman_reserve\",\"false\")",
+        "report_contact(\"aetius\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_cohesion(\"attila\",\"ostrogoth_horse\",\"shaken\")",
+        "report_standing_order(\"attila\",\"ostrogoth_horse\",\"withdraw\")",
+        "report_destination(\"attila\",\"ostrogoth_horse\",\"h04_00\")",
+        "report_mission(\"attila\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"attila\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"attila\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"attila\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_02\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"shaken\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"withdraw\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_00\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"routed\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h05_01\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h03_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"1\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"routed\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"failed\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h05_02\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_03\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"active\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_04\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"routed\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"failed\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"6\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_04\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"failed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "aetius",
+        "u": "alan_horse",
+        "to": "h07_03"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"alan_horse\",\"h07_04\")",
+        "report_cohesion(\"aetius\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"aetius\",\"alan_horse\",\"advance\")",
+        "report_destination(\"aetius\",\"alan_horse\",\"h07_03\")",
+        "report_mission(\"aetius\",\"alan_horse\",\"active\")",
+        "report_blocked(\"aetius\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"aetius\",\"alan_horse\",\"false\")",
+        "report_contact(\"aetius\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"hun_scouts\",\"h05_01\")",
+        "report_cohesion(\"attila\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"attila\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"attila\",\"hun_scouts\",\"h07_03\")",
+        "report_mission(\"attila\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"attila\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"attila\",\"hun_scouts\",\"false\")",
+        "report_contact(\"attila\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"shaken\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_01\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"shaken\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"withdraw\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_00\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"routed\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h06_01\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "mission_failed",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"failed\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"routed\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"failed\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h04_02\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_03\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"active\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_04\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"routed\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"failed\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"7\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_03\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_03\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"failed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "aetius",
+        "u": "roman_reserve",
+        "to": "h04_03"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"aetius\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"aetius\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"aetius\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"aetius\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"aetius\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"aetius\",\"roman_reserve\",\"false\")",
+        "report_contact(\"aetius\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "orders_unchanged",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "recovered",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"completed\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_00\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"shaken\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"withdraw\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_00\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"completed\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"routed\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h07_01\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"active\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"1\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"routed\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"failed\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "arrived",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h03_03\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_03\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"completed\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_04\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"routed\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"failed\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"8\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_03\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_03\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"failed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    },
+    {
+      "actor": "aetius",
+      "decision": "advance_to",
+      "arguments": {
+        "a": "aetius",
+        "u": "roman_foot",
+        "to": "h03_03"
+      },
+      "outcome": "ordered",
+      "present": [
+        "turn(\"attila\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"aetius\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"aetius\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"aetius\",\"roman_foot\",\"advance\")",
+        "report_destination(\"aetius\",\"roman_foot\",\"h03_03\")",
+        "report_mission(\"aetius\",\"roman_foot\",\"active\")",
+        "report_blocked(\"aetius\",\"roman_foot\",\"0\")",
+        "report_entrenched(\"aetius\",\"roman_foot\",\"false\")",
+        "report_contact(\"aetius\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "attila",
+      "auto": true,
+      "outcome": "ordered",
+      "present": [
+        "turn(\"roman_foot\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"attila\",\"ostrogoth_horse\",\"h04_00\")",
+        "report_cohesion(\"attila\",\"ostrogoth_horse\",\"shaken\")",
+        "report_standing_order(\"attila\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"attila\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"attila\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"attila\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"attila\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"attila\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "roman_foot",
+      "auto": true,
+      "outcome": "waiting",
+      "present": [
+        "turn(\"gepid_foot\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_foot\",\"roman_foot\",\"h04_03\")",
+        "report_cohesion(\"roman_foot\",\"roman_foot\",\"steady\")",
+        "report_standing_order(\"roman_foot\",\"roman_foot\",\"advance\")",
+        "report_destination(\"roman_foot\",\"roman_foot\",\"h03_03\")",
+        "report_mission(\"roman_foot\",\"roman_foot\",\"active\")",
+        "report_blocked(\"roman_foot\",\"roman_foot\",\"1\")",
+        "report_entrenched(\"roman_foot\",\"roman_foot\",\"false\")",
+        "report_contact(\"roman_foot\",\"roman_foot\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_foot",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"visigoth_horse\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_foot\",\"gepid_foot\",\"h05_02\")",
+        "report_cohesion(\"gepid_foot\",\"gepid_foot\",\"routed\")",
+        "report_standing_order(\"gepid_foot\",\"gepid_foot\",\"advance\")",
+        "report_destination(\"gepid_foot\",\"gepid_foot\",\"h04_03\")",
+        "report_mission(\"gepid_foot\",\"gepid_foot\",\"failed\")",
+        "report_blocked(\"gepid_foot\",\"gepid_foot\",\"0\")",
+        "report_entrenched(\"gepid_foot\",\"gepid_foot\",\"false\")",
+        "report_contact(\"gepid_foot\",\"gepid_foot\",true)"
+      ]
+    },
+    {
+      "actor": "visigoth_horse",
+      "auto": true,
+      "outcome": "holding",
+      "present": [
+        "turn(\"ostrogoth_horse\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_cohesion(\"visigoth_horse\",\"visigoth_horse\",\"steady\")",
+        "report_standing_order(\"visigoth_horse\",\"visigoth_horse\",\"defend\")",
+        "report_destination(\"visigoth_horse\",\"visigoth_horse\",\"h06_03\")",
+        "report_mission(\"visigoth_horse\",\"visigoth_horse\",\"active\")",
+        "report_blocked(\"visigoth_horse\",\"visigoth_horse\",\"0\")",
+        "report_entrenched(\"visigoth_horse\",\"visigoth_horse\",\"true\")",
+        "report_contact(\"visigoth_horse\",\"visigoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "ostrogoth_horse",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"alan_scouts\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h04_01\")",
+        "report_cohesion(\"ostrogoth_horse\",\"ostrogoth_horse\",\"shaken\")",
+        "report_standing_order(\"ostrogoth_horse\",\"ostrogoth_horse\",\"advance\")",
+        "report_destination(\"ostrogoth_horse\",\"ostrogoth_horse\",\"h03_03\")",
+        "report_mission(\"ostrogoth_horse\",\"ostrogoth_horse\",\"active\")",
+        "report_blocked(\"ostrogoth_horse\",\"ostrogoth_horse\",\"0\")",
+        "report_entrenched(\"ostrogoth_horse\",\"ostrogoth_horse\",\"false\")",
+        "report_contact(\"ostrogoth_horse\",\"ostrogoth_horse\",true)"
+      ]
+    },
+    {
+      "actor": "alan_scouts",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_scouts\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_cohesion(\"alan_scouts\",\"alan_scouts\",\"routed\")",
+        "report_standing_order(\"alan_scouts\",\"alan_scouts\",\"advance\")",
+        "report_destination(\"alan_scouts\",\"alan_scouts\",\"h01_03\")",
+        "report_mission(\"alan_scouts\",\"alan_scouts\",\"completed\")",
+        "report_blocked(\"alan_scouts\",\"alan_scouts\",\"0\")",
+        "report_entrenched(\"alan_scouts\",\"alan_scouts\",\"false\")",
+        "report_contact(\"alan_scouts\",\"alan_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "hun_scouts",
+      "auto": true,
+      "outcome": "progressed",
+      "present": [
+        "turn(\"roman_reserve\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_scouts\",\"hun_scouts\",\"h07_02\")",
+        "report_cohesion(\"hun_scouts\",\"hun_scouts\",\"steady\")",
+        "report_standing_order(\"hun_scouts\",\"hun_scouts\",\"advance\")",
+        "report_destination(\"hun_scouts\",\"hun_scouts\",\"h07_03\")",
+        "report_mission(\"hun_scouts\",\"hun_scouts\",\"active\")",
+        "report_blocked(\"hun_scouts\",\"hun_scouts\",\"0\")",
+        "report_entrenched(\"hun_scouts\",\"hun_scouts\",\"false\")",
+        "report_contact(\"hun_scouts\",\"hun_scouts\",true)"
+      ]
+    },
+    {
+      "actor": "roman_reserve",
+      "auto": true,
+      "outcome": "mission_failed",
+      "present": [
+        "turn(\"gepid_reserve\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"roman_reserve\",\"roman_reserve\",\"h04_04\")",
+        "report_cohesion(\"roman_reserve\",\"roman_reserve\",\"steady\")",
+        "report_standing_order(\"roman_reserve\",\"roman_reserve\",\"advance\")",
+        "report_destination(\"roman_reserve\",\"roman_reserve\",\"h04_03\")",
+        "report_mission(\"roman_reserve\",\"roman_reserve\",\"failed\")",
+        "report_blocked(\"roman_reserve\",\"roman_reserve\",\"0\")",
+        "report_entrenched(\"roman_reserve\",\"roman_reserve\",\"false\")",
+        "report_contact(\"roman_reserve\",\"roman_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "gepid_reserve",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"frankish_bows\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"gepid_reserve\",\"gepid_reserve\",\"h04_02\")",
+        "report_cohesion(\"gepid_reserve\",\"gepid_reserve\",\"routed\")",
+        "report_standing_order(\"gepid_reserve\",\"gepid_reserve\",\"advance\")",
+        "report_destination(\"gepid_reserve\",\"gepid_reserve\",\"h04_03\")",
+        "report_mission(\"gepid_reserve\",\"gepid_reserve\",\"failed\")",
+        "report_blocked(\"gepid_reserve\",\"gepid_reserve\",\"0\")",
+        "report_entrenched(\"gepid_reserve\",\"gepid_reserve\",\"false\")",
+        "report_contact(\"gepid_reserve\",\"gepid_reserve\",true)"
+      ]
+    },
+    {
+      "actor": "frankish_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_bows\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"frankish_bows\",\"frankish_bows\",\"h03_03\")",
+        "report_cohesion(\"frankish_bows\",\"frankish_bows\",\"steady\")",
+        "report_standing_order(\"frankish_bows\",\"frankish_bows\",\"advance\")",
+        "report_destination(\"frankish_bows\",\"frankish_bows\",\"h03_03\")",
+        "report_mission(\"frankish_bows\",\"frankish_bows\",\"completed\")",
+        "report_blocked(\"frankish_bows\",\"frankish_bows\",\"0\")",
+        "report_entrenched(\"frankish_bows\",\"frankish_bows\",\"false\")",
+        "report_contact(\"frankish_bows\",\"frankish_bows\",true)"
+      ]
+    },
+    {
+      "actor": "hun_bows",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"alan_horse\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"hun_bows\",\"hun_bows\",\"h03_04\")",
+        "report_cohesion(\"hun_bows\",\"hun_bows\",\"routed\")",
+        "report_standing_order(\"hun_bows\",\"hun_bows\",\"advance\")",
+        "report_destination(\"hun_bows\",\"hun_bows\",\"h05_03\")",
+        "report_mission(\"hun_bows\",\"hun_bows\",\"failed\")",
+        "report_blocked(\"hun_bows\",\"hun_bows\",\"0\")",
+        "report_entrenched(\"hun_bows\",\"hun_bows\",\"false\")",
+        "report_contact(\"hun_bows\",\"hun_bows\",true)"
+      ]
+    },
+    {
+      "actor": "alan_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"hun_horse\")",
+        "cycle(\"9\")",
+        "battle_result(\"ongoing\")",
+        "report_position(\"alan_horse\",\"alan_horse\",\"h07_03\")",
+        "report_cohesion(\"alan_horse\",\"alan_horse\",\"steady\")",
+        "report_standing_order(\"alan_horse\",\"alan_horse\",\"advance\")",
+        "report_destination(\"alan_horse\",\"alan_horse\",\"h07_03\")",
+        "report_mission(\"alan_horse\",\"alan_horse\",\"completed\")",
+        "report_blocked(\"alan_horse\",\"alan_horse\",\"0\")",
+        "report_entrenched(\"alan_horse\",\"alan_horse\",\"false\")",
+        "report_contact(\"alan_horse\",\"alan_horse\",true)"
+      ]
+    },
+    {
+      "actor": "hun_horse",
+      "auto": true,
+      "outcome": "inactive",
+      "present": [
+        "turn(\"aetius\")",
+        "cycle(\"10\")",
+        "battle_result(\"aetius\")",
+        "report_position(\"hun_horse\",\"hun_horse\",\"h01_02\")",
+        "report_cohesion(\"hun_horse\",\"hun_horse\",\"routed\")",
+        "report_standing_order(\"hun_horse\",\"hun_horse\",\"advance\")",
+        "report_destination(\"hun_horse\",\"hun_horse\",\"h01_03\")",
+        "report_mission(\"hun_horse\",\"hun_horse\",\"failed\")",
+        "report_blocked(\"hun_horse\",\"hun_horse\",\"0\")",
+        "report_entrenched(\"hun_horse\",\"hun_horse\",\"false\")",
+        "report_contact(\"hun_horse\",\"hun_horse\",true)"
+      ]
+    }
+  ]
+}

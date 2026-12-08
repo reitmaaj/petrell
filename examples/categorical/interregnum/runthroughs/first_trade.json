@@ -1,0 +1,249 @@
+{
+  "seed": 7,
+  "steps": [
+    {
+      "actor": "town_highcourt",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_highcourt",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day"
+    },
+    {
+      "actor": "town_greyhaven",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_greyhaven",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day"
+    },
+    {
+      "actor": "alden",
+      "decision": "rest",
+      "arguments": {
+        "a": "alden"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "mara",
+      "decision": "rest",
+      "arguments": {
+        "a": "mara"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "company_001",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_001"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "company_002",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_002"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "calendar",
+      "decision": "advance_day",
+      "arguments": {
+        "a": "calendar"
+      },
+      "outcome": "day_ended",
+      "present": [
+        "day(\"1\")"
+      ]
+    },
+    {
+      "actor": "town_highcourt",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_highcourt",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day"
+    },
+    {
+      "actor": "town_greyhaven",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_greyhaven",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day",
+      "present": [
+        "stock(\"town_greyhaven\",\"grain\",\"6\")"
+      ]
+    },
+    {
+      "actor": "alden",
+      "decision": "purchase_cargo",
+      "arguments": {
+        "a": "alden",
+        "s": "greyhaven"
+      },
+      "outcome": "purchased",
+      "present": [
+        "cargo(\"alden\",\"2\")",
+        "money(\"alden\",\"12\")",
+        "money(\"town_highcourt\",\"52\")",
+        "mission(\"alden\",\"delivering\")",
+        "stock(\"town_highcourt\",\"grain\",\"12\")"
+      ]
+    },
+    {
+      "actor": "mara",
+      "decision": "rest",
+      "arguments": {
+        "a": "mara"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "company_001",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_001"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "company_002",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_002"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "calendar",
+      "decision": "advance_day",
+      "arguments": {
+        "a": "calendar"
+      },
+      "outcome": "day_ended",
+      "present": [
+        "day(\"2\")"
+      ]
+    },
+    {
+      "actor": "town_highcourt",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_highcourt",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day"
+    },
+    {
+      "actor": "town_greyhaven",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_greyhaven",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day"
+    },
+    {
+      "actor": "alden",
+      "decision": "follow_route",
+      "arguments": {
+        "a": "alden",
+        "d": "southeast"
+      },
+      "outcome": "route_step",
+      "present": [
+        "location(\"alden\",\"r01_01\")",
+        "cargo(\"alden\",\"2\")"
+      ]
+    },
+    {
+      "actor": "mara",
+      "decision": "rest",
+      "arguments": {
+        "a": "mara"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "company_001",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_001"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "company_002",
+      "decision": "rest",
+      "arguments": {
+        "a": "company_002"
+      },
+      "outcome": "rested"
+    },
+    {
+      "actor": "calendar",
+      "decision": "advance_day",
+      "arguments": {
+        "a": "calendar"
+      },
+      "outcome": "day_ended",
+      "present": [
+        "day(\"3\")"
+      ]
+    },
+    {
+      "actor": "town_highcourt",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_highcourt",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day"
+    },
+    {
+      "actor": "town_greyhaven",
+      "decision": "settle_day",
+      "arguments": {
+        "a": "town_greyhaven",
+        "allocation": "farm",
+        "ration": "normal"
+      },
+      "outcome": "settlement_day",
+      "present": [
+        "stock(\"town_greyhaven\",\"grain\",\"0\")"
+      ]
+    },
+    {
+      "actor": "alden",
+      "decision": "sell_cargo",
+      "arguments": {
+        "a": "alden"
+      },
+      "outcome": "sold",
+      "present": [
+        "cargo(\"alden\",\"0\")",
+        "money(\"alden\",\"19\")",
+        "money(\"town_greyhaven\",\"41\")",
+        "stock(\"town_greyhaven\",\"grain\",\"2\")",
+        "mission(\"alden\",\"idle\")"
+      ]
+    }
+  ],
+  "finished": false
+}
