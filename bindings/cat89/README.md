@@ -46,3 +46,8 @@ SAT assignments. The existing game evaluator still uses its join plan;
 this binding adds no new runtime selection policy.
 The finite transition binding applies simultaneous point assignments to an
 immutable family of native maps, including conflict rejection.
+
+The expression binding accepts topologically ordered, nominally typed
+DAGs of constants, input columns, total lookups, equality, Boolean
+operators and conditionals. libcat89 validates and executes them without
+Python callbacks. Boolean fibre reduction implements exists and forall.
