@@ -6,6 +6,8 @@ mod PETRELL-TREASURE is
   op nil : -> Choices [ctor] .
   op cons : Action Choices -> Choices [ctor] .
   op treasureAvailable : -> View [ctor] .
+  op winner : Actor -> View [ctor] .
+  op noWinner : -> View [ctor] .
   op initial : -> World [ctor] .
   op waiting : Action -> World [ctor] .
   op won : Actor -> World [ctor] .
@@ -27,6 +29,8 @@ mod PETRELL-TREASURE is
 
   eq observe(initial, alice) = treasureAvailable .
   eq observe(waiting(I), bob) = treasureAvailable .
+  eq observe(won(A), finished) = winner(A) .
+  eq observe(unclaimed, finished) = noWinner .
   eq options(treasureAvailable) = cons(take, cons(pass, nil)) .
 
   rl [submit-a] : request(initial, alice, I) => waiting(I) .
