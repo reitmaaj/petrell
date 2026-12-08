@@ -19,7 +19,7 @@ class Compiler:
     OPS = {"const": 0, "get": 2, "eq": 3, "not": 4,
            "and": 5, "or": 6, "if": 7}
 
-    def __init__(self, spec, *, max_nodes=1000000, max_actions=100000):
+    def __init__(self, spec, *, max_nodes=2000000, max_actions=100000):
         self.spec = spec
         self.types = {t: i for i, t in enumerate(spec.types)}
         self.fields = {f.name: (i, f) for i, f in enumerate(spec.fields)}
@@ -45,6 +45,7 @@ class Compiler:
     def expression(self, expression, row=None):
         nodes, operands = [], []
         constants = {}
+        interned = {}
         row = {} if row is None else row
         key = expression, tuple((v, row[v]) for v in sorted(self.free_variables(expression)))
         if key in self.cache:
@@ -74,6 +75,9 @@ class Compiler:
                         return args[0]
             elif op == "if" and args[0] in constants:
                 return args[1] if constants[args[0]] else args[2]
+            signature = op, typ, args, argument
+            if signature in interned:
+                return interned[signature]
             self.count += 1
             if self.count > self.max_nodes:
                 raise UnsupportedNativeGame("native game expression budget exceeded")
@@ -81,6 +85,7 @@ class Compiler:
             nodes.append((self.OPS[op], self.types[typ], len(operands),
                           len(args), argument))
             operands.extend(args)
+            interned[signature] = index
             if op == "const":
                 constants[index] = argument
             return index

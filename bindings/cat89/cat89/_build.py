@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "a3052c2ccb29cf2747171a37e5001862d0d0c0c2"
+REVISION = "750ce374d56d0ab1af4dcb3fe99094c35f9bc59d"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -407,6 +407,8 @@ cat89_status cat89_game_program_state_copy(const cat89_game_program *program,
 cat89_status cat89_game_program_evaluate(void *program,
     const cat89_game_state *state, double *values, size_t count);
 
+cat89_status cat89_game_program_perft(cat89_game_program *,
+    const cat89_game_state *, size_t, size_t, size_t *, size_t *);
 """)
 ffibuilder.set_source("cat89._native", """
 #include <cat89.h>

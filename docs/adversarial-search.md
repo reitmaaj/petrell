@@ -44,3 +44,9 @@ lookups and Boolean constants, and accepts immutable table lookup indices
 as fixed write targets. Immutable data tables are shared across native
 successors. The optional search.terminal_no_actions treats exhaustion of
 legal moves as terminal; explicit winner predicates determine the outcome.
+
+The chess authoring example emits a declarative board, static geometry,
+guards, simultaneous effects and self-check postconditions. The C
+program's perft traversal counts legal action sequences independently of
+evaluation and search. See examples/categorical/chess/README.md for scope
+and known rules omissions.

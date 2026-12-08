@@ -152,3 +152,13 @@ class GameProgram:
                                 int(result.simulations) if result.has_simulations else None)
         finally:
             self._release(root)
+
+    def perft(self, values, revision, depth, *, expanded_limit=0):
+        root = self._state(values, revision)
+        try:
+            leaves, expanded = ffi.new("size_t *"), ffi.new("size_t *")
+            check(lib.cat89_game_program_perft(self._ptr, root, depth,
+                                               expanded_limit, leaves, expanded))
+            return int(leaves[0]), int(expanded[0])
+        finally:
+            self._release(root)
