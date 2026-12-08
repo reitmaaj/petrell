@@ -9,11 +9,22 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "7cec3c11d268711b583faa460b495b0ae62da90a"
+REVISION = "820a0d745745f7fbc3df19bc8099a3702ce6d29f"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
     raise ValueError("CAT89_OPT must be -O0, -O1, -O2 or -O3")
+
+
+with_z3 = os.environ.get("CAT89_WITH_Z3", "0")
+if with_z3 not in ("0", "1"):
+    raise ValueError("CAT89_WITH_Z3 must be 0 or 1")
+with_z3 = with_z3 == "1"
+extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native"]
+if with_z3:
+    extensions.append("solver_z3")
+z3_cflags = shlex.split(os.environ.get("Z3_CFLAGS", ""))
+z3_libs = shlex.split(os.environ.get("Z3_LIBS", "-lz3")) if with_z3 else []
 
 
 def native_archive():
@@ -31,12 +42,20 @@ def native_archive():
     cc = shlex.split(os.environ.get("CC", "cc"))
     ar = shlex.split(os.environ.get("AR", "ar"))
     objects = []
-    for source in sorted((root / "src").glob("*.c")):
-        target = build / (source.stem + ".o")
+    # Let libcat89 determine the dependency closure; never guess its layout.
+    sources = subprocess.check_output(
+        ["sh", "scripts/source-files", "selected", *extensions],
+        cwd=root, text=True).splitlines()
+    if not sources or len(set(sources)) != len(sources):
+        raise RuntimeError("invalid libcat89 source list")
+    for index, name in enumerate(sources):
+        source = root / name
+        target = build / (str(index) + "-" + source.stem + ".o")
+        extra = z3_cflags if name.startswith("extensions/solver_z3/") else []
         subprocess.run(cc + ["-std=c89", "-pedantic-errors", "-Wall", "-Wextra",
                              "-Werror", optimization, "-fPIC", "-I" + str(root / "include"),
-                             "-I" + str(root / "src"), "-c", str(source),
-                             "-o", str(target)], check=True)
+                             "-I" + str(root / "src")] + extra +
+                       ["-c", str(source), "-o", str(target)], check=True)
         objects.append(str(target))
     archive = build / "libcat89.a"
     subprocess.run(ar + ["rcs", str(archive)] + objects, check=True)
@@ -129,6 +148,29 @@ cat89_status cat89_span_multiplicity(const cat89_category *, const cat89_mor *, 
 
 typedef cat89_status (*cat89_fixpoint_step)(void *, cat89_mor *, cat89_mor **);
 cat89_status cat89_fixpoint_iterate(cat89_category *, const cat89_eq *, cat89_mor *, cat89_fixpoint_step, void *, size_t, cat89_mor **, size_t *);
+typedef struct cat89_constraint_problem cat89_constraint_problem;
+typedef enum cat89_constraint_result {
+    CAT89_CONSTRAINT_UNKNOWN = 0,
+    CAT89_CONSTRAINT_SAT = 1,
+    CAT89_CONSTRAINT_UNSAT = 2
+} cat89_constraint_result;
+typedef struct cat89_constraint_options {
+    size_t work_limit;
+    unsigned timeout_ms;
+} cat89_constraint_options;
+cat89_status cat89_constraint_new(const cat89_allocator *, cat89_constraint_problem **);
+void cat89_constraint_release(cat89_constraint_problem *);
+cat89_status cat89_constraint_variable(cat89_constraint_problem *, size_t, size_t *);
+cat89_status cat89_constraint_equal(cat89_constraint_problem *, size_t, size_t);
+cat89_status cat89_constraint_unequal(cat89_constraint_problem *, size_t, size_t);
+cat89_status cat89_constraint_table(cat89_constraint_problem *, size_t, const size_t *,
+                                    size_t, const size_t *);
+size_t cat89_constraint_variable_count(const cat89_constraint_problem *);
+cat89_status cat89_constraint_validate(const cat89_constraint_problem *,
+                                      const size_t *, size_t, int *);
+int petrell_cat89_has_z3(void);
+cat89_status petrell_cat89_solve(const cat89_constraint_problem *, int,
+    const cat89_constraint_options *, size_t *, size_t, cat89_constraint_result *);
 """)
 ffibuilder.set_source("cat89._native", """
 #include <cat89.h>
@@ -137,5 +179,39 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/free.h>
 #include <cat89/fixpoint.h>
 #include <cat89/span.h>
+#include <cat89/constraint.h>
+#include <cat89/solver_native.h>
+#ifdef PETRELL_CAT89_WITH_Z3
+#include <cat89/solver_z3.h>
+#endif
+
+static int petrell_cat89_has_z3(void)
+{
+#ifdef PETRELL_CAT89_WITH_Z3
+    return 1;
+#else
+    return 0;
+#endif
+}
+
+static cat89_status petrell_cat89_solve(const cat89_constraint_problem *problem,
+    int use_z3, const cat89_constraint_options *options, size_t *assignment,
+    size_t count, cat89_constraint_result *out)
+{
+    cat89_constraint_solver solver = cat89_solver_native_run;
+    if (use_z3)
+    {
+#ifdef PETRELL_CAT89_WITH_Z3
+        solver = cat89_solver_z3_run;
+#else
+        *out = CAT89_CONSTRAINT_UNKNOWN;
+        return CAT89_NOT_SUPPORTED;
+#endif
+    }
+    return cat89_constraint_solve(problem, solver, NULL, options, assignment,
+                                  count, out);
+}
 """, include_dirs=[str(root / "include")], extra_objects=[str(native_archive())],
-     extra_compile_args=[optimization])
+     extra_compile_args=[optimization],
+     define_macros=[("PETRELL_CAT89_WITH_Z3", "1")] if with_z3 else [],
+     extra_link_args=z3_libs)
