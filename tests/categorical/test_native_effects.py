@@ -1,4 +1,4 @@
-"""Differential native-effect acceptance against the pre-migration interpreter."""
+"""Differential native expression and effect acceptance against Python."""
 import unittest
 
 from examples.categorical.interregnum.generate import configuration, specification
@@ -7,6 +7,12 @@ from petrell.categorical.simulation import simulate
 
 
 class ReferenceEffectsGame(Game):
+    def _new_evaluator(self, values, previous=None):
+        # Disable the native fragment interpreter before constructing any
+        # evaluator, including the initial managed-memory refresh.
+        self._plan.native_expressions = None
+        return super()._new_evaluator(values, previous)
+
     def _apply(self, state, evaluator, outcome, row, *, evaluated=False):
         return self._apply_reference(state, evaluator, outcome, row, evaluated=evaluated)
 
@@ -22,7 +28,7 @@ def run(cls, raw, seed):
     return state.values, report, trace
 
 
-class NativeEffectsTests(unittest.TestCase):
+class NativeMechanicsTests(unittest.TestCase):
     def test_interregnum_trajectories(self):
         for phase in (1, 5, 6):
             with self.subTest(phase=phase):
