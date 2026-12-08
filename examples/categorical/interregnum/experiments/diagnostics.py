@@ -39,6 +39,13 @@ class Diagnostics(World):
         a, action = event.command.actor, event.command.name
         day = int(get(before, "day"))
         role = get(before, "role", a)
+        # Reset the reversal sequence on actual cargo purchase/sale, not on
+        # arrival at a supplier. Count only redirections of the same cargo.
+        if event.outcome in ("purchased", "sold"):
+            self.previous.pop(("cargo_redirection", a), None)
+        if action == "redirect_cargo":
+            self.change("cargo_redirection", a, get(before, "market_goal", a),
+                        get(after, "market_goal", a), day)
         self.actions[role][action] += 1
         idle = action in ("rest", "camp")
         self.idle[a] = self.idle[a] + 1 if idle else 0
@@ -71,7 +78,7 @@ class Diagnostics(World):
         self.change("sovereignty", "crown", old, new, day)
 
     def sample(self, row):
-        population = row["civilians"] + row["military"]
+        population = row["civilians"] + row["military"] + row.get("displaced", 0)
         if self.initial_population is None:
             self.initial_population = population
             self.min_population = population
@@ -89,7 +96,7 @@ class Diagnostics(World):
                                   "money_received", "money_spent", "target_changes")})
 
     def summary(self):
-        population = self.last["civilians"] + self.last["military"]
+        population = self.last["civilians"] + self.last["military"] + self.last.get("displaced", 0)
         lifecycle = {}
         for (kind, status), durations in sorted(self.lifecycle_durations.items()):
             ordered = sorted(durations)
@@ -100,6 +107,8 @@ class Diagnostics(World):
                 **self.lifecycle_charges[kind, status])
         return dict(initial_population=self.initial_population,
                     final_population=population, minimum_population=self.min_population,
+                    final_civilians=self.last["civilians"], final_military=self.last["military"],
+                    final_displaced=self.last.get("displaced", 0),
                     max_hungry_towns=self.max_hungry, max_money_gini=self.max_gini,
                     reversal_window_days=self.window,
                     changes=dict(self.changes), reversals=dict(self.reversals),

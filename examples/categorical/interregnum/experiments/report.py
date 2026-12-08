@@ -14,6 +14,15 @@ def metrics(row):
     return {
         "population_remaining_fraction": d["final_population"] / max(1, d["initial_population"]),
         "civilian_deaths": f.get("civilian_deaths", 0),
+        "displaced_deaths": f.get("displaced_deaths", 0),
+        "displaced_remaining": d.get("final_displaced", 0),
+        "military_rations": f.get("military_consumed", 0),
+        "resettled": f.get("resettled", 0),
+        "demobilizations": f.get("demobilizations", 0),
+        "mobilizations": f.get("mobilizations", 0),
+        "released_to_catchment": f.get("released_to_catchment", 0),
+        "cargo_redirections": s["commands"].get("redirect_cargo", 0),
+        "same_cargo_reversals": d["reversals"].get("cargo_redirection", 0),
         "desertions": f.get("desertions", 0),
         "battle_losses": f.get("battle_losses", 0),
         "tax_coins": f.get("tax_paid", 0),
@@ -51,20 +60,20 @@ def summarize(rows):
         if not row["simulation"]["finished"]:
             incomplete.append(row["metadata"]["case_id"])
             continue
-        key = (c["size"], c["days"], c["world_seed"], c["seed"], c["variant"])
+        key = (c["size"], c["days"], c["world_seed"], c["seed"], c["geography"] if "geography" in c else "legacy", c["variant"])
         if key in by_key:
             raise ValueError("duplicate size/horizon/seed/variant: " + repr(key))
         by_key[key] = row
         # Audit and journal settings materially affect CPU timing.
-        group = (c["size"], c["days"], c["variant"],
+        group = (c["size"], c["days"], c.get("geography", "legacy"), c["variant"], row["metadata"]["phase"],
                  row["metadata"]["audit"], row["metadata"]["events"])
         groups[group].append(metrics(row))
     unmatched = []
     for key, row in by_key.items():
-        size, days, ws, seed, variant = key
+        size, days, ws, seed, geography, variant = key
         if variant == "baseline":
             continue
-        baseline = by_key.get((size, days, ws, seed, "baseline"))
+        baseline = by_key.get((size, days, ws, seed, geography, "baseline"))
         if baseline is None:
             unmatched.append(row["metadata"]["case_id"])
             continue
@@ -76,18 +85,19 @@ def summarize(rows):
         # Never compare instrumented times across unlike modes.
         if any(row["metadata"][k] != baseline["metadata"][k] for k in ("audit", "events")):
             del delta["cpu_ms_per_activation"]
-        pairs[(size, days, variant, row["metadata"]["audit"], row["metadata"]["events"],
+        pairs[(size, days, geography, variant, row["metadata"]["phase"], baseline["metadata"]["phase"], row["metadata"]["audit"], row["metadata"]["events"],
                baseline["metadata"]["audit"], baseline["metadata"]["events"])].append(delta)
     return {
-        "groups": [{"size": size, "days": days, "variant": variant,
+        "groups": [{"size": size, "days": days, "variant": variant, "geography": geography, "phase": phase,
                     "audit": audit, "events": events, "n": len(values),
                     "metrics": describe(values)}
-                   for (size, days, variant, audit, events), values in sorted(groups.items())],
-        "paired_deltas": [{"size": size, "days": days, "variant": variant,
+                   for (size, days, geography, variant, phase, audit, events), values in sorted(groups.items())],
+        "paired_deltas": [{"size": size, "days": days, "variant": variant, "geography": geography,
+                          "phase": phase, "baseline_phase": bp,
                           "audit": audit, "events": events,
                           "baseline_audit": ba, "baseline_events": be,
                           "n": len(values), "delta": describe(values)}
-                         for (size, days, variant, audit, events, ba, be), values in sorted(pairs.items())],
+                         for (size, days, geography, variant, phase, bp, audit, events, ba, be), values in sorted(pairs.items())],
         "incomplete_cases": incomplete, "unmatched_interventions": unmatched,
     }
 

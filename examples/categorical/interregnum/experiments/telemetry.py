@@ -23,11 +23,21 @@ class Telemetry(World):
             for field in ("grain_produced", "grain_consumed", "grain_curtailed",
                           "craft_produced", "craft_curtailed", "tax_paid"):
                 self.flows[field] += int(get(after, field, s))
-            self.flows["civilian_deaths"] += max(0, int(get(before, "population", s)) -
-                                                   int(get(after, "population", s)))
+            if "displaced" in self.fields:
+                for field in ("civilian_deaths", "displaced_deaths", "displaced_consumed", "resettled"):
+                    self.flows[field] += int(get(after, field, s))
+            else:
+                self.flows["civilian_deaths"] += max(0, int(get(before, "population", s)) -
+                                                       int(get(after, "population", s)))
         if get(before, "role", a) == "formation":
             self.flows["military_consumed"] += int(get(after, "military_consumed", a))
             self.flows["desertions"] += int(get(after, "deserted", a))
+        if action == "release_to_catchment":
+            self.flows["released_to_catchment"] += 1
+        if action == "demobilize":
+            self.flows["demobilizations"] += 1
+        if action in ("recruit", "reconstitute_company"):
+            self.flows["mobilizations"] += 1
         if action == "attack_company":
             self.flows["battle_losses"] += 1
         if action == "forage":
@@ -56,6 +66,9 @@ class Telemetry(World):
             towns[s] = {k: get(state, k, s) for k in (
                 "population", "hunger", "grievance", "control", "recognition",
                 "fortification", "market_restricted")}
+            if "displaced" in self.fields:
+                towns[s].update(displaced=int(get(state, "displaced", s)),
+                                displaced_hunger=int(get(state, "displaced_hunger", s)))
             towns[s].update(money=int(get(state, "money", a)),
                             grain=int(get(state, "stock", a, "grain")),
                             allegiance=get(state, "allegiance", a))
@@ -119,6 +132,7 @@ class Telemetry(World):
         record = dict(day=day, revision=state.revision, partial=partial,
                       civilians=sum(int(t["population"]) for t in towns.values()),
                       military=sum(int(c["strength"]) for c in companies.values()),
+                      displaced=sum(t.get("displaced", 0) for t in towns.values()),
                       active_companies=sum(int(c["strength"]) > 0 for c in companies.values()),
                       unfed_companies=sum(int(c["strength"]) > 0 and c["grain"] == 0
                                           for c in companies.values()),

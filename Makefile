@@ -32,12 +32,13 @@ WORLD_SEED ?= 7
 SEED ?= 7
 ROUNDS ?= 1000000
 PHASE ?= 5
+GEOGRAPHY ?= legacy
 WORLD ?= build/interregnum/$(SIZE)-$(DAYS)-p$(PHASE).json
 CLOSED_ROAD ?=
 FAILED_HARVEST ?=
 
 interregnum:
-	$(PYTHON) -m examples.categorical.interregnum.generate --size $(SIZE) --days $(DAYS) --phase $(PHASE) --seed $(WORLD_SEED) $(if $(FAILED_HARVEST),--failed-harvest $(FAILED_HARVEST)) $(foreach road,$(CLOSED_ROAD),--closed-road $(road)) --output "$(WORLD)"
+	$(PYTHON) -m examples.categorical.interregnum.generate --size $(SIZE) --days $(DAYS) --phase $(PHASE) --geography $(GEOGRAPHY) --seed $(WORLD_SEED) $(if $(FAILED_HARVEST),--failed-harvest $(FAILED_HARVEST)) $(foreach road,$(CLOSED_ROAD),--closed-road $(road)) --output "$(WORLD)"
 
 bench-interregnum: interregnum
 	/usr/bin/time -v $(PYTHON) -m petrell.categorical "$(WORLD)" --simulate --rounds $(ROUNDS) --seed $(SEED)

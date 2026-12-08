@@ -171,8 +171,13 @@ def set_field(raw, name, args, value):
 
 
 class MilitaryAccounting(Accounting):
+    def displaced_counts(self, state):
+        if "displaced" not in self.fields:
+            return {}
+        return {s: int(self.get(state, "displaced", s)) for s in self.spec.types["Settlement"]}
+
     def population_total(self, state):
-        return sum(int(self.get(state, "population", s))
+        return sum(self.displaced_counts(state).values()) + sum(int(self.get(state, "population", s))
                    for s in self.spec.types["Settlement"]) + sum(
                        int(self.get(state, "strength", a))
                        for a in self.spec.types["Agent"])
@@ -193,6 +198,7 @@ class MilitaryAccounting(Accounting):
         coins = self.money(before)
         expected = self.total(before)
         population = self.population_total(before)
+        displaced = self.displaced_counts(before)
         strength = {x: int(get(before, "strength", x)) for x in self.spec.types["Agent"]}
         civilians = {s: int(get(before, "population", s)) for s in self.spec.types["Settlement"]}
         if action == "settle_day":
@@ -289,16 +295,22 @@ class MilitaryAccounting(Accounting):
             stocks[a, "grain"] -= eaten
             expected["grain"] -= eaten
             strength[a] -= deserted
-            population -= deserted
+            if displaced:
+                catchment = get(before, "catchment", get(after, "location", a))
+                displaced[catchment] += deserted
+            else:
+                population -= deserted
         else:
             self.audit_commerce(event)
             assert self.population_total(after) == population
+            assert self.displaced_counts(after) == displaced
             assert all(int(get(after, "strength", x)) == n for x, n in strength.items())
             return
         assert self.stock(after) == stocks, action
         assert self.money(after) == coins, action
         assert self.total(after) == expected, action
         assert self.population_total(after) == population, action
+        assert self.displaced_counts(after) == displaced, action
         assert all(int(get(after, "strength", x)) == n for x, n in strength.items()), action
         assert all(int(get(after, "population", s)) == n for s, n in civilians.items()), action
         assert all(0 <= n <= 63 for n in stocks.values())
@@ -335,6 +347,7 @@ class PoliticalAccounting(MilitaryAccounting):
         stocks, coins = self.stock(before), self.money(before)
         expected = self.total(before)
         people = self.population_total(before)
+        displaced = self.displaced_counts(before)
         strength = {x: int(get(before, "strength", x)) for x in self.spec.types["Agent"]}
         civilians = {s: int(get(before, "population", s)) for s in self.spec.types["Settlement"]}
         side = get(before, "allegiance", a)
@@ -381,6 +394,29 @@ class PoliticalAccounting(MilitaryAccounting):
             if not fed and h == 3 and p:
                 civilians[s] -= 1
                 people -= 1
+            if displaced:
+                deaths = int(not fed and h == 3 and p > 0)
+                assert int(get(after, "civilian_deaths", s)) == deaths
+                count = displaced[s]
+                need = (count + 1) // 2
+                consumed = min(need, stocks[a, "grain"])
+                stocks[a, "grain"] -= consumed
+                expected["grain"] -= consumed
+                fed_displaced = consumed == need
+                old_hunger = int(get(before, "displaced_hunger", s))
+                dead = int(count > 0 and not fed_displaced and old_hunger == 3)
+                resettled = int(count > 0 and fed_displaced and new_hunger == 0 and
+                                civilians[s] < 8 and not siege and stocks[a, "grain"] >= 2)
+                displaced[s] -= dead + resettled
+                civilians[s] += resettled
+                people -= dead
+                new = (max(0, old_hunger-1) if fed_displaced else min(3, old_hunger+1))
+                if not displaced[s]:
+                    new = 0
+                assert int(get(after, "displaced_consumed", s)) == consumed
+                assert int(get(after, "displaced_deaths", s)) == dead
+                assert int(get(after, "resettled", s)) == resettled
+                assert int(get(after, "displaced_hunger", s)) == new
             controller = get(before, "control", s)
             recipient = get(before, "council_of", controller)
             grievance = int(get(before, "grievance", s))
@@ -412,7 +448,8 @@ class PoliticalAccounting(MilitaryAccounting):
                 transfer(a, get(before, "council_of", args["g"]), 4)
         elif action in {"accept_commission", "fulfil_commission", "default_commission",
                         "release_commission", "stand_down", "reconstitute_company",
-                        "scout_defences", "accept_recon", "send_dispatch", "abandon_recon"} or (
+                        "scout_defences", "accept_recon", "send_dispatch", "abandon_recon",
+                        "release_to_catchment"} or (
                 action == "besiege" and event.outcome == "defences_already_open") or (
                 action == "occupy" and event.outcome == "occupation_blocked"):
             if action == "accept_commission":
@@ -425,13 +462,19 @@ class PoliticalAccounting(MilitaryAccounting):
                 strength[a] += 1
             need = (int(get(before, "strength", a)) + 1) // 2
             eaten = min(need, stocks[a, "grain"])
-            deserted = int(eaten < need and get(before, "cohesion", a) == "0")
+            released = int(action == "release_to_catchment")
+            deserted = int(not released and eaten < need and get(before, "cohesion", a) == "0")
             assert int(get(after, "military_consumed", a)) == eaten
             assert int(get(after, "deserted", a)) == deserted
             stocks[a, "grain"] -= eaten
             expected["grain"] -= eaten
             strength[a] -= deserted
-            people -= deserted
+            strength[a] -= released
+            if displaced:
+                catchment = get(before, "catchment", get(after, "location", a))
+                displaced[catchment] += deserted + released
+            else:
+                people -= deserted
         elif action == "inspect_market" or event.outcome in {"purchase_refused", "sale_refused"}:
             assert all(get(before, field, x) == get(after, field, x)
                        for field in ("cargo", "cargo_cost", "mission", "market_goal")
@@ -446,6 +489,7 @@ class PoliticalAccounting(MilitaryAccounting):
         assert self.money(after) == coins, action
         assert self.total(after) == expected, action
         assert self.population_total(after) == people, action
+        assert self.displaced_counts(after) == displaced, action
         assert all(int(get(after, "strength", x)) == n for x, n in strength.items())
         assert all(int(get(after, "population", s)) == n for s, n in civilians.items())
         self.audit_ballots(after)

@@ -86,8 +86,12 @@ class Journal(World):
 def validate_case(case):
     keys = {"size", "days", "world_seed", "seed", "variant",
             "failed_harvests", "closed_roads", "initial_overrides"}
-    if set(case) != keys:
+    if not keys <= set(case) or set(case) - keys - {"phase", "geography"}:
         raise ValueError("invalid experiment case keys")
+    if type(case.get("phase", 5)) is not int or case.get("phase", 5) not in (5, 6):
+        raise ValueError("experiment phase must be 5 or 6")
+    if case.get("geography", "legacy") not in ("legacy", "shuffled"):
+        raise ValueError("invalid geography")
     if case["size"] not in SIZES or type(case["days"]) is not int or not 1 <= case["days"] <= 360:
         raise ValueError("invalid size or horizon (current world maximum 360 days)")
     if any(type(case[k]) is not int for k in ("world_seed", "seed")):
@@ -128,13 +132,14 @@ def expand_suite(raw):
                 group["sizes"], group["days"], group["world_seeds"],
                 group["seeds"], group["variants"]):
             if type(variant) is not dict or set(variant) - {
-                    "name", "failed_harvests", "closed_roads", "initial_overrides"} or "name" not in variant:
+                    "name", "failed_harvests", "closed_roads", "initial_overrides", "phase", "geography"} or "name" not in variant:
                 raise ValueError("invalid intervention variant")
             cases.append(validate_case(dict(
                 size=size, days=days, world_seed=world_seed, seed=seed,
                 variant=variant["name"], failed_harvests=variant.get("failed_harvests", []),
                 closed_roads=variant.get("closed_roads", []),
-                initial_overrides=variant.get("initial_overrides", []))))
+                initial_overrides=variant.get("initial_overrides", []),
+                **{k: variant[k] for k in ("phase", "geography") if k in variant})))
     if not cases or len({case_id(c) for c in cases}) != len(cases):
         raise ValueError("empty suite or duplicate cases")
     return cases
@@ -143,8 +148,8 @@ def expand_suite(raw):
 def build_world(case):
     config = configuration(case["size"], days=case["days"], seed=case["world_seed"],
                            failed_harvests=case["failed_harvests"],
-                           closed_roads=case["closed_roads"])
-    raw = specification(config, modular=False, phase=5)
+                           closed_roads=case["closed_roads"], geography=case.get("geography", "legacy"))
+    raw = specification(config, modular=False, phase=case.get("phase", 5))
     seen = set()
     for patch in case["initial_overrides"]:
         field, args, value = patch["field"], patch["args"], patch["value"]
@@ -157,6 +162,11 @@ def build_world(case):
             raise ValueError("duplicate initial override")
         seen.add(key)
         set_field(raw, field, args, value)
+    if case.get("phase", 5) == 6:
+        total = sum(int(v) for f in ("population", "strength", "displaced")
+                    for v in raw["fields"][f]["initial"])
+        if total > len(raw["types"]["Displaced"])-1:
+            raise ValueError("initial population exceeds displaced domain bound")
     return raw
 
 
@@ -238,7 +248,7 @@ def run_case(case, output, *, audit=True, events=True, rounds=1000000, provenanc
             if diagnostics.last["revision"] != state.revision:
                 sample(telemetry.sample(state, partial=True))
             life.finish(state, reason="horizon" if report["finished"] else "activation_budget")
-        metadata = dict(format=FORMAT, case=case, case_id=name, phase=5,
+        metadata = dict(format=FORMAT, case=case, case_id=name, phase=case.get("phase", 5),
                         specification_sha256=sha256(world_bytes).hexdigest(),
                         initial_digest=initial_digest, python=sys.version,
                         platform=platform.platform(), provenance=provenance or revision(),
@@ -266,6 +276,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", help="bundled suite name or JSON path")
     parser.add_argument("--size", choices=SIZES, default="miniature")
+    parser.add_argument("--phase", choices=(5, 6), type=int, default=5)
+    parser.add_argument("--geography", choices=("legacy", "shuffled"), default="legacy")
     parser.add_argument("--days", type=int, default=90)
     parser.add_argument("--world-seed", type=int, default=7)
     parser.add_argument("--seed", type=int, default=7)
@@ -290,7 +302,8 @@ def main(argv=None):
             cases = [validate_case(dict(size=args.size, days=args.days,
                      world_seed=args.world_seed, seed=args.seed, variant="baseline",
                      failed_harvests=args.failed_harvest, closed_roads=args.closed_road,
-                     initial_overrides=[]))]
+                     initial_overrides=[], **({"phase": args.phase} if args.phase != 5 else {}),
+                     **({"geography": args.geography} if args.geography != "legacy" else {})))]
         if args.dry_run:
             print(canonical([dict(case=c, case_id=case_id(c)) for c in cases]))
             return 0
