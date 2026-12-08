@@ -86,10 +86,13 @@ class Journal(World):
 def validate_case(case):
     keys = {"size", "days", "world_seed", "seed", "variant",
             "failed_harvests", "closed_roads", "initial_overrides"}
-    if not keys <= set(case) or set(case) - keys - {"phase", "geography"}:
+    if not keys <= set(case) or set(case) - keys - {"phase", "geography", "compare_to"}:
         raise ValueError("invalid experiment case keys")
     if type(case.get("phase", 5)) is not int or case.get("phase", 5) not in (5, 6):
         raise ValueError("experiment phase must be 5 or 6")
+    if "compare_to" in case and (not isinstance(case["compare_to"], str) or
+                                 not case["compare_to"] or case["compare_to"] == case["variant"]):
+        raise ValueError("invalid comparison target")
     if case.get("geography", "legacy") not in ("legacy", "shuffled"):
         raise ValueError("invalid geography")
     if case["size"] not in SIZES or type(case["days"]) is not int or not 1 <= case["days"] <= 360:
@@ -132,14 +135,14 @@ def expand_suite(raw):
                 group["sizes"], group["days"], group["world_seeds"],
                 group["seeds"], group["variants"]):
             if type(variant) is not dict or set(variant) - {
-                    "name", "failed_harvests", "closed_roads", "initial_overrides", "phase", "geography"} or "name" not in variant:
+                    "name", "failed_harvests", "closed_roads", "initial_overrides", "phase", "geography", "compare_to"} or "name" not in variant:
                 raise ValueError("invalid intervention variant")
             cases.append(validate_case(dict(
                 size=size, days=days, world_seed=world_seed, seed=seed,
                 variant=variant["name"], failed_harvests=variant.get("failed_harvests", []),
                 closed_roads=variant.get("closed_roads", []),
                 initial_overrides=variant.get("initial_overrides", []),
-                **{k: variant[k] for k in ("phase", "geography") if k in variant})))
+                **{k: variant[k] for k in ("phase", "geography", "compare_to") if k in variant})))
     if not cases or len({case_id(c) for c in cases}) != len(cases):
         raise ValueError("empty suite or duplicate cases")
     return cases

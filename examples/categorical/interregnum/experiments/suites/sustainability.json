@@ -45,14 +45,16 @@
               ],
               "value": true
             }
-          ]
+          ],
+          "compare_to": "sustainable"
         },
         {
           "name": "sustainable_famine",
           "phase": 6,
           "failed_harvests": [
             "greyhaven"
-          ]
+          ],
+          "compare_to": "sustainable"
         }
       ]
     },

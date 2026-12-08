@@ -50,6 +50,7 @@ def describe(rows):
 
 def summarize(rows):
     groups, pairs = defaultdict(list), defaultdict(list)
+    specifications, initial_states, final_states, trials = (defaultdict(set) for _ in range(4))
     by_key = {}
     incomplete = []
     revisions = {row["metadata"].get("provenance", {}).get("git_head") for row in rows}
@@ -68,12 +69,18 @@ def summarize(rows):
         group = (c["size"], c["days"], c.get("geography", "legacy"), c["variant"], row["metadata"]["phase"],
                  row["metadata"]["audit"], row["metadata"]["events"])
         groups[group].append(metrics(row))
+        spec = row["metadata"]["specification_sha256"]
+        specifications[group].add(spec)
+        initial_states[group].add(row["metadata"]["initial_digest"])
+        final_states[group].add(row["simulation"]["final_digest"])
+        trials[group].add((spec, c["seed"]))
     unmatched = []
     for key, row in by_key.items():
         size, days, ws, seed, geography, variant = key
         if variant == "baseline":
             continue
-        baseline = by_key.get((size, days, ws, seed, geography, "baseline"))
+        baseline_variant = row["metadata"]["case"].get("compare_to", "baseline")
+        baseline = by_key.get((size, days, ws, seed, geography, baseline_variant))
         if baseline is None:
             unmatched.append(row["metadata"]["case_id"])
             continue
@@ -85,19 +92,23 @@ def summarize(rows):
         # Never compare instrumented times across unlike modes.
         if any(row["metadata"][k] != baseline["metadata"][k] for k in ("audit", "events")):
             del delta["cpu_ms_per_activation"]
-        pairs[(size, days, geography, variant, row["metadata"]["phase"], baseline["metadata"]["phase"], row["metadata"]["audit"], row["metadata"]["events"],
+        pairs[(size, days, geography, variant, baseline_variant, row["metadata"]["phase"], baseline["metadata"]["phase"], row["metadata"]["audit"], row["metadata"]["events"],
                baseline["metadata"]["audit"], baseline["metadata"]["events"])].append(delta)
     return {
         "groups": [{"size": size, "days": days, "variant": variant, "geography": geography, "phase": phase,
                     "audit": audit, "events": events, "n": len(values),
-                    "metrics": describe(values)}
+                    "metrics": describe(values),
+                    "distinct_specifications": len(specifications[(size, days, geography, variant, phase, audit, events)]),
+                    "distinct_initial_states": len(initial_states[(size, days, geography, variant, phase, audit, events)]),
+                    "distinct_final_states": len(final_states[(size, days, geography, variant, phase, audit, events)]),
+                    "distinct_specification_seed_pairs": len(trials[(size, days, geography, variant, phase, audit, events)])}
                    for (size, days, geography, variant, phase, audit, events), values in sorted(groups.items())],
         "paired_deltas": [{"size": size, "days": days, "variant": variant, "geography": geography,
-                          "phase": phase, "baseline_phase": bp,
+                          "phase": phase, "baseline_phase": bp, "baseline_variant": baseline_variant,
                           "audit": audit, "events": events,
                           "baseline_audit": ba, "baseline_events": be,
                           "n": len(values), "delta": describe(values)}
-                         for (size, days, geography, variant, phase, bp, audit, events, ba, be), values in sorted(pairs.items())],
+                         for (size, days, geography, variant, baseline_variant, phase, bp, audit, events, ba, be), values in sorted(pairs.items())],
         "incomplete_cases": incomplete, "unmatched_interventions": unmatched,
     }
 
