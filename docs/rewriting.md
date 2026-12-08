@@ -26,6 +26,8 @@ protocol sorts and operations, with exact result sorts (no subsorts in V1):
     cons : Action Choices -> Choices
     request : World Actor Action -> World
 
+Terminal worlds must supply observe(W, finished) as a public terminal summary.
+
 The resolution strategy transforms the request term into a complete next
 World. It must return finite solutions; the engine samples uniformly from
 enumerated strategy results, not necessarily distinct states or derivations.
