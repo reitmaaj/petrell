@@ -1,12 +1,13 @@
 # Petrell
 
-Declarative simulation and multiplayer adventure framework with three independent engines.
+Declarative simulation and multiplayer adventure framework with four independent engines.
 
 | Engine | Entry point | Mechanics |
 | --- | --- | --- |
 | PMR+Datalog | `python -m petrell` | Communicating multisets, positive Horn closure and simultaneous rewriting |
 | Categorical | `python -m petrell.categorical` | Structured state and native libcat89 computations |
 | LLM-declarative | `python -m petrell.declarative` | Model-proposed transitions with structural validation and a SQLite journal |
+| Rewriting logic (experimental) | `python -m petrell.rewriting` | Native Maude conditional rewriting and strategies |
 
 The PMR+Datalog engine remains dependency-free (Python 3.9+). The categorical
 engine requires the native binding; the LLM-declarative engine requires the optional
@@ -385,6 +386,16 @@ residual guards and orchestrates predicate closure.
 The independent PMR-free runtime uses model-proposed actions and state patches,
 structural validation and a durable journal. See [the declarative guide](docs/declarative.md).
 The PMR Iliad scenario remains independent: see [its guide](examples/iliad/README.md).
+
+## Rewriting logic engine
+
+The independent experimental runtime executes native Maude theories and strategies.
+See [rewriting authoring](docs/rewriting.md).
+
+    python -m pip install -r requirements-rewriting.txt
+    python -m petrell.rewriting examples/rewriting/treasure/game.json
+    python -m petrell.rewriting examples/rewriting/economy/game.json --verify conserved
+    make test-rewriting
 
 ## Regression tests
 
