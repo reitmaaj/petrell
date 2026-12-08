@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "d76324e77c0fe4744e293b394eed2b52e2e5df7a"
+REVISION = "5bf2d77551616f78f2089a08f067c8de7b22b9b6"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -20,7 +20,7 @@ with_z3 = os.environ.get("CAT89_WITH_Z3", "0")
 if with_z3 not in ("0", "1"):
     raise ValueError("CAT89_WITH_Z3 must be 0 or 1")
 with_z3 = with_z3 == "1"
-extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr"]
+extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr", "ordinal_query"]
 if with_z3:
     extensions.append("solver_z3")
 z3_cflags = shlex.split(os.environ.get("Z3_CFLAGS", ""))
@@ -148,6 +148,20 @@ cat89_status cat89_span_multiplicity(const cat89_category *, const cat89_mor *, 
 
 typedef cat89_status (*cat89_fixpoint_step)(void *, cat89_mor *, cat89_mor **);
 cat89_status cat89_fixpoint_iterate(cat89_category *, const cat89_eq *, cat89_mor *, cat89_fixpoint_step, void *, size_t, cat89_mor **, size_t *);
+typedef struct cat89_query_index cat89_query_index;
+cat89_status cat89_query_rows(const size_t *, size_t, const size_t *,
+    const size_t *, size_t, size_t *, size_t, size_t *);
+cat89_status cat89_query_choose(const size_t *, size_t, const size_t *,
+    size_t, const size_t *, const size_t *, size_t *);
+cat89_status cat89_query_index_new(const size_t *, size_t, size_t,
+    const size_t *, const cat89_allocator *, cat89_query_index **);
+void cat89_query_index_release(cat89_query_index *);
+cat89_status cat89_query_probe(const cat89_query_index *, const size_t *,
+    size_t, const size_t *, size_t *);
+cat89_status cat89_query_distinct(const size_t *, size_t, size_t,
+    const cat89_allocator *, size_t *, size_t *, size_t *);
+cat89_status cat89_query_pairs(const cat89_query_index *, const size_t *,
+    size_t, size_t *, size_t *, size_t, size_t *, size_t *, size_t *);
 typedef struct cat89_expr_column {
     size_t type;
     const size_t *values;
@@ -216,6 +230,7 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/span.h>
 #include <cat89/finset_transition.h>
 #include <cat89/finset_expr.h>
+#include <cat89/ordinal_query.h>
 #include <cat89/constraint.h>
 #include <cat89/solver_native.h>
 #ifdef PETRELL_CAT89_WITH_Z3
