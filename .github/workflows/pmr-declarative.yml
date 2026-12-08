@@ -1,0 +1,23 @@
+name: PMR and declarative regression
+on:
+  push:
+    branches: [main, reconcile-engines]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PETRELL_PRESENTATION: symbolic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest -r requirements-llm.txt
+      - run: make test-pmr
+      - run: python -m examples.psyche --human none --turns 30 --seed 7
+      - run: python -m examples.psyche --human none --minds all --turns 30 --seed 7
