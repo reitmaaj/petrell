@@ -1,6 +1,6 @@
 # cat89 Python binding
 
-Out-of-line CFFI API-mode binding for the pinned libcat89 transition branch.
+Out-of-line CFFI API-mode binding for the pinned reconciled libcat89 main revision.
 Build against a clean checkout at the exact revision in cat89/_build.py:
 
 From the Petrell repository root, with the sibling libcat89 checkout at
@@ -9,6 +9,8 @@ the pinned revision:
     make binding
     make binding OPT=-O3
     make binding WITH_Z3=1
+    make binding WITH_HIGHS=1
+    make binding WITH_Z3=1 WITH_HIGHS=1
 
 Override PYTHON or CAT89_SOURCE as needed. The target forces a fresh
 installation without reinstalling dependencies; it assumes cffi is
@@ -69,3 +71,11 @@ The search_game binding accepts immutable states and synchronous callbacks;
 the provider owns search, while the callback model remains the host's
 responsibility. Exceptions from callbacks propagate to Python. The binding
 must not be used concurrently with mutation of a model or its states.
+
+## Network optimization
+
+The network flow wrapper and native interfaces are present in every binding build.
+Enable HiGHS with `make binding WITH_HIGHS=1`; development headers and the
+shared library are required. Override `HIGHS_CFLAGS` and `HIGHS_LIBS` for
+nonstandard installations. The default flags include a narrowly scoped
+workaround for an unused static declaration in HiGHS 1.14 headers.
