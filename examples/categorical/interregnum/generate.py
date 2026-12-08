@@ -73,6 +73,7 @@ def world_module(c, *, phase=1):
     coords = [(q, r) for r in range(h) for q in range(w)]
     regions = [region_id(q, r) for q, r in coords]
     n, ns = len(regions), c["settlements"]
+    civilian_capacity = 12 if phase >= 6 else PMAX
     settlements = list(NAMES[:ns]) + numbered("borough", max(0, ns - len(NAMES)))
     failures = set(c.get("failed_harvests", []))
     if not failures <= set(settlements):
@@ -142,7 +143,7 @@ def world_module(c, *, phase=1):
         "Terrain": ["field", "forest", "hill", "marsh"],
         "Settlement": settlements, "Faction": factions,
         "Commodity": list(COMMODITIES), "Quantity": numbered_values(QMAX),
-        "Population": numbered_values(PMAX), "Hunger": numbered_values(3),
+        "Population": numbered_values(civilian_capacity), "Hunger": numbered_values(3),
         "Allocation": ["farm", "workshop"], "Ration": ["normal", "reduced"],
         "Fertility": ["failed", "poor", "normal", "rich"], "Season": list(SEASONS),
         "Day": days, "Weekday": weekdays,
@@ -293,7 +294,7 @@ def world_module(c, *, phase=1):
         add("strength_loss", ("Strength",), "Strength", lambda n: str(max(0, int(n) - 1)))
         add("strength_gain", ("Strength",), "Strength", lambda n: str(min(PMAX, int(n) + 1)))
         add("strength_less", ("Strength", "Strength"), "Bool", lambda x, y: int(x) < int(y))
-        add("population_gain", ("Population",), "Population", lambda n: str(min(PMAX, int(n) + 1)))
+        add("population_gain", ("Population",), "Population", lambda n: str(min(civilian_capacity, int(n) + 1)))
         add("cohesion_loss", ("Cohesion",), "Cohesion", lambda n: str(max(0, int(n) - 1)))
         add("cohesion_gain", ("Cohesion",), "Cohesion", lambda n: str(min(3, int(n) + 1)))
         add("cohesion_less", ("Cohesion", "Cohesion"), "Bool", lambda x, y: int(x) < int(y))
@@ -365,7 +366,7 @@ def world_module(c, *, phase=1):
     if phase >= 6:
         # A catchment represents a town and its surrounding countryside.
         # Its displaced groups neither produce goods nor disappear on desertion.
-        cap = PMAX * (len(settlements) + len(formations))
+        cap = civilian_capacity * len(settlements) + PMAX * len(formations)
         extra = {"Displaced": numbered_values(cap)}
         types.update(extra)
         domains.update(extra)

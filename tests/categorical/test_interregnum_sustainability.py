@@ -42,9 +42,10 @@ class SustainabilityTests(unittest.TestCase):
         for size in ("miniature", "standard", "large", "stress"):
             spec = compile_specification(specification(configuration(size), phase=6))
             self.assertEqual(len(spec.rules), 64)
+            self.assertEqual(spec.size("Population"), 13)
             self.assertLessEqual(spec.size("Agent") * spec.size("Formation"), 100000)
             self.assertEqual(spec.size("Displaced"),
-                             8 * (spec.size("Settlement") + spec.size("Formation")) + 1)
+                             12 * spec.size("Settlement") + 8 * spec.size("Formation") + 1)
         old = specification(configuration("miniature", days=7), phase=5, modular=False)
         self.assertNotIn("displaced", old["fields"])
 

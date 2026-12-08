@@ -406,7 +406,7 @@ class PoliticalAccounting(MilitaryAccounting):
                 old_hunger = int(get(before, "displaced_hunger", s))
                 dead = int(count > 0 and not fed_displaced and old_hunger == 3)
                 resettled = int(count > 0 and fed_displaced and new_hunger == 0 and
-                                civilians[s] < 8 and not siege and stocks[a, "grain"] >= 2)
+                                civilians[s] < self.spec.size("Population") - 1 and not siege and stocks[a, "grain"] >= 2)
                 displaced[s] -= dead + resettled
                 civilians[s] += resettled
                 people -= dead
