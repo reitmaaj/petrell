@@ -7,6 +7,7 @@ parameters, not new game rules.
 """
 import argparse
 from dataclasses import dataclass
+from math import isfinite
 import json
 from time import perf_counter
 
@@ -69,15 +70,40 @@ def relief_model(spec, state, *, reserve_days=4, road_capacity=8, integral=False
     return ReliefModel(tuple(balances), tuple(arcs), tuple(shortage), demand)
 
 
+def audit_solution(model, solution, *, tolerance=1e-6):
+    """Independent numerical conservation and cost oracle."""
+    if solution.status != "optimal" or solution.flow is None or solution.objective is None:
+        raise RuntimeError("relief optimization did not establish optimum")
+    if len(solution.flow) != len(model.arcs) or not isfinite(solution.objective):
+        raise RuntimeError("invalid flow solution dimensions or objective")
+    net = [0.0] * len(model.balances)
+    cost = 0.0
+    for a, x in zip(model.arcs, solution.flow):
+        if (not isfinite(x) or x < a.lower-tolerance or x > a.capacity+tolerance or
+                (a.integral and abs(x-round(x)) > tolerance)):
+            raise RuntimeError("invalid arc flow")
+        net[a.tail] -= x
+        net[a.head] += x
+        cost += x*a.cost
+    if any(abs(actual-required) > tolerance for actual, required in zip(net, model.balances)):
+        raise RuntimeError("flow conservation failure")
+    if abs(cost-solution.objective) > tolerance * max(1.0, abs(cost)):
+        raise RuntimeError("flow objective mismatch")
+    shortage = sum(solution.flow[i] for i in model.shortage_arcs)
+    if shortage < -tolerance or shortage > model.demand+tolerance:
+        raise RuntimeError("shortage outside demand")
+    return shortage
+
+
 def benchmark(size, *, days, world_seed, seed, snapshot_rounds, reserve_days,
-              road_capacity, repeats, integral, closed_roads=(), failed_harvests=()):
+              road_capacity, repeats, integral, closed_roads=(), failed_harvests=(), phase=5):
     if not has_highs():
         raise RuntimeError("rebuild bindings with WITH_HIGHS=1")
     if repeats < 1 or snapshot_rounds < 0:
         raise ValueError("invalid repeat count or snapshot rounds")
     config = configuration(size, days=days, seed=world_seed,
                            closed_roads=closed_roads, failed_harvests=failed_harvests)
-    game = Game.compile(specification(config, modular=False, phase=5))
+    game = Game.compile(specification(config, modular=False, phase=phase))
     if snapshot_rounds:
         state, _ = simulate(game, rounds=snapshot_rounds, seed=seed)
     else:
@@ -90,25 +116,27 @@ def benchmark(size, *, days, world_seed, seed, snapshot_rounds, reserve_days,
     build_s = perf_counter() - begin
     begin = perf_counter()
     first = problem.solve()
+    first_s = perf_counter() - begin
+    shortage = audit_solution(model, first)
+    solve_s = first_s
     for _ in range(repeats - 1):
+        begin = perf_counter()
         next_solution = problem.solve()
-        if (next_solution.status != first.status or
-                next_solution.objective is None or first.objective is None or
-                abs(next_solution.objective - first.objective) > 1e-6):
+        solve_s += perf_counter() - begin
+        next_shortage = audit_solution(model, next_solution)
+        if (abs(next_solution.objective-first.objective) > 1e-6 or
+                abs(next_shortage-shortage) > 1e-6):
             raise RuntimeError("inconsistent repeated optimum")
-    solve_s = perf_counter() - begin
-    if first.status != "optimal":
-        raise RuntimeError("relief optimization did not establish optimum")
     if digest(state) != before:
         raise RuntimeError("benchmark changed committed state")
-    shortage = sum(first.flow[i] for i in model.shortage_arcs)
-    return dict(size=size, days=days, world_seed=world_seed, seed=seed,
+    return dict(size=size, phase=phase, days=days, world_seed=world_seed, seed=seed,
                 snapshot_rounds=snapshot_rounds, snapshot_digest=before,
                 reserve_days=reserve_days, road_capacity=road_capacity,
                 integral=integral, nodes=len(model.balances),
                 arcs=len(model.arcs), demand=model.demand, shortage=shortage,
                 delivered=model.demand-shortage, objective=first.objective,
-                build_s=build_s, solve_s=solve_s, repeats=repeats,
+                build_s=build_s, first_s=first_s, solve_s=solve_s, repeats=repeats,
+                subsequent_s_per_repeat=(solve_s-first_s)/(repeats-1) if repeats > 1 else None,
                 solve_s_per_repeat=solve_s/repeats)
 
 
@@ -117,6 +145,7 @@ def main():
     parser.add_argument("--size", choices=("miniature", "standard", "large", "stress"),
                         default="standard")
     parser.add_argument("--days", type=int, default=30)
+    parser.add_argument("--phase", type=int, choices=(5, 6), default=5)
     parser.add_argument("--world-seed", type=int, default=7)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--snapshot-rounds", type=int, default=0)

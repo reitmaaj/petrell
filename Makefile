@@ -67,4 +67,4 @@ SNAPSHOT_ROUNDS ?= 0
 OPTIMIZATION_FLAGS ?=
 
 bench-interregnum-optimization:
-	$(PYTHON) -m examples.categorical.interregnum.experiments.optimization --size $(SIZE) --days $(DAYS) --world-seed $(WORLD_SEED) --seed $(SEED) --snapshot-rounds $(SNAPSHOT_ROUNDS) --reserve-days $(RESERVE_DAYS) --road-capacity $(ROAD_CAPACITY) --repeats $(REPEATS) $(if $(FAILED_HARVEST),--failed-harvest $(FAILED_HARVEST)) $(foreach road,$(CLOSED_ROAD),--closed-road $(road)) $(OPTIMIZATION_FLAGS)
+	$(PYTHON) -m examples.categorical.interregnum.experiments.optimization --size $(SIZE) --days $(DAYS) --phase $(PHASE) --world-seed $(WORLD_SEED) --seed $(SEED) --snapshot-rounds $(SNAPSHOT_ROUNDS) --reserve-days $(RESERVE_DAYS) --road-capacity $(ROAD_CAPACITY) --repeats $(REPEATS) $(if $(FAILED_HARVEST),--failed-harvest $(FAILED_HARVEST)) $(foreach road,$(CLOSED_ROAD),--closed-road $(road)) $(OPTIMIZATION_FLAGS)
