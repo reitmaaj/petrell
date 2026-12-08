@@ -8,6 +8,7 @@ WITH_HIGHS ?= 0
 
 # Recompile both libcat89 and the CFFI extension, then reinstall.
 binding:
+	$(PYTHON) -c 'import shutil; shutil.rmtree("bindings/cat89/build", ignore_errors=True)'
 	CAT89_SOURCE="$(CAT89_SOURCE)" CAT89_OPT="$(OPT)" CAT89_WITH_Z3="$(WITH_Z3)" CAT89_WITH_HIGHS="$(WITH_HIGHS)" $(PYTHON) -m pip install --force-reinstall --no-deps --no-cache-dir ./bindings/cat89
 
 .PHONY: test-binding test-categorical bench-categorical
