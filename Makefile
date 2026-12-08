@@ -1,12 +1,13 @@
 PYTHON ?= python
 CAT89_SOURCE ?= $(abspath ../libcat89)
 OPT ?= -O2
+WITH_Z3 ?= 0
 
 .PHONY: binding
 
 # Recompile both libcat89 and the CFFI extension, then reinstall.
 binding:
-	CAT89_SOURCE="$(CAT89_SOURCE)" CAT89_OPT="$(OPT)" $(PYTHON) -m pip install --force-reinstall --no-deps --no-cache-dir ./bindings/cat89
+	CAT89_SOURCE="$(CAT89_SOURCE)" CAT89_OPT="$(OPT)" CAT89_WITH_Z3="$(WITH_Z3)" $(PYTHON) -m pip install --force-reinstall --no-deps --no-cache-dir ./bindings/cat89
 
 .PHONY: test-binding test-categorical bench-categorical
 
