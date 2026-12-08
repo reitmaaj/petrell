@@ -1,0 +1,84 @@
+name: Native mechanics migration
+on:
+  push:
+    branches: [interregnum]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        z3: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/libcat89
+          ref: bbae6c085d111fdec92146c02961d94a6d5f08f8
+          path: libcat89
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Z3 development headers
+        if: matrix.z3 == 1
+        run: sudo apt-get update && sudo apt-get install -y libz3-dev
+      - name: Verify native library
+        working-directory: libcat89
+        env:
+          WITH_Z3: ${{ matrix.z3 }}
+        run: sh scripts/verify-extension.sh
+      - name: Build candidate binding
+        working-directory: candidate
+        run: |
+          python -m pip install cffi
+          make binding WITH_Z3=${{ matrix.z3 }}
+          make test-binding
+      - name: Verify Petrell
+        working-directory: candidate
+        run: make test-categorical
+      - name: Run miniature acceptance benchmark
+        working-directory: candidate
+        run: make bench-interregnum SIZE=miniature DAYS=7 PHASE=5
+  differential:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 50faabc816827d254466f21d8a72e3113c904935
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/libcat89
+          ref: bbae6c085d111fdec92146c02961d94a6d5f08f8
+          path: libcat89
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/libcat89
+          ref: 7cec3c11d268711b583faa460b495b0ae62da90a
+          path: libcat89-baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build independent baseline and candidate environments
+        run: |
+          python -m venv "$RUNNER_TEMP/old-venv"
+          python -m venv "$RUNNER_TEMP/new-venv"
+          "$RUNNER_TEMP/old-venv/bin/python" -m pip install cffi
+          "$RUNNER_TEMP/new-venv/bin/python" -m pip install cffi
+          make -C baseline binding PYTHON="$RUNNER_TEMP/old-venv/bin/python" CAT89_SOURCE="$GITHUB_WORKSPACE/libcat89-baseline"
+          make -C candidate binding PYTHON="$RUNNER_TEMP/new-venv/bin/python" CAT89_SOURCE="$GITHUB_WORKSPACE/libcat89"
+      - name: Matched audited phase-5 and phase-6 runs
+        run: |
+          for phase in 5 6; do
+            (cd baseline && "$RUNNER_TEMP/old-venv/bin/python" -m examples.categorical.interregnum.experiments.runner --size miniature --days 7 --phase "$phase" --output "$RUNNER_TEMP/old")
+            (cd candidate && "$RUNNER_TEMP/new-venv/bin/python" -m examples.categorical.interregnum.experiments.runner --size miniature --days 7 --phase "$phase" --output "$RUNNER_TEMP/new")
+          done
+          (cd candidate && "$RUNNER_TEMP/new-venv/bin/python" -m examples.categorical.interregnum.experiments.compare "$RUNNER_TEMP/old" "$RUNNER_TEMP/new")
