@@ -37,6 +37,10 @@ class Telemetry(World):
             self.flows["trade_profit"] += (int(get(after, "money", a)) -
                                           int(get(before, "money", a)) -
                                           int(get(before, "cargo_cost", a)))
+        if action in ("remit_royal_due", "royal_subsidy", "grant_relief",
+                      "subsidize_company", "accept_commission"):
+            self.flows[action + "_coins"] += abs(int(get(after, "money", a)) -
+                                                int(get(before, "money", a)))
         if out in ("purchase_refused", "sale_refused"):
             self.flows[out] += 1
         if action == "advance_day":
@@ -116,6 +120,9 @@ class Telemetry(World):
                       civilians=sum(int(t["population"]) for t in towns.values()),
                       military=sum(int(c["strength"]) for c in companies.values()),
                       active_companies=sum(int(c["strength"]) > 0 for c in companies.values()),
+                      unfed_companies=sum(int(c["strength"]) > 0 and c["grain"] == 0
+                                          for c in companies.values()),
+                      laden_merchants=sum(int(m["cargo"]) > 0 for m in merchants.values()),
                       hungry_towns=sum(int(t["hunger"]) > 0 for t in towns.values()),
                       empty_towns=sum(t["population"] == "0" for t in towns.values()),
                       recognized_towns=sum(t["control"] == t["recognition"] for t in towns.values()),

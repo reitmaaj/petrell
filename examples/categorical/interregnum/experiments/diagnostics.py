@@ -22,7 +22,7 @@ class Diagnostics(World):
         self.initial_population = None
         self.lifecycle_durations = defaultdict(list)
         self.lifecycle_charges = defaultdict(Counter)
-        self.initial = initial
+        self.intelligence_opportunities = Counter()
 
     def change(self, kind, key, old, new, day):
         if old == new:
@@ -58,6 +58,14 @@ class Diagnostics(World):
             for key, x, y in zip(self.spec.types[typ], old, new):
                 self.change(field, key, self.spec.decode(decl.returns, x),
                             self.spec.decode(decl.returns, y), day)
+        if action == "offer_commission":
+            faction = get(before, "allegiance", a)
+            target = get(before, "council_goal", faction)
+            seen = int(get(before, "fort_report_day", a))
+            self.intelligence_opportunities["commission_offers"] += 1
+            if (get(before, "fort_report_target", a) == target and
+                    get(before, "fort_report", a) != "unknown" and day // 7 - seen // 7 <= 1):
+                self.intelligence_opportunities["offers_with_recent_target_report"] += 1
         old = None if get(before, "crown_vacant") else get(before, "sovereign")
         new = None if get(after, "crown_vacant") else get(after, "sovereign")
         self.change("sovereignty", "crown", old, new, day)
@@ -97,4 +105,6 @@ class Diagnostics(World):
                     changes=dict(self.changes), reversals=dict(self.reversals),
                     longest_idle_activations=dict(self.longest_idle.most_common(20)),
                     actions_by_role={r: dict(c) for r, c in self.actions.items()},
-                    cumulative_flows=dict(self.flows), lifecycles=lifecycle)
+                    cumulative_flows=dict(self.flows), lifecycles=lifecycle,
+                    final_reports=self.last["reports"],
+                    intelligence_opportunities=dict(self.intelligence_opportunities))

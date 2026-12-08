@@ -149,7 +149,8 @@ def build_world(case):
     for patch in case["initial_overrides"]:
         field, args, value = patch["field"], patch["args"], patch["value"]
         declaration = raw["fields"].get(field)
-        if declaration is None or len(args) != len(declaration["args"]):
+        if (declaration is None or not declaration.get("mutable", True) or
+                len(args) != len(declaration["args"])):
             raise ValueError("invalid initial override: " + field)
         key = (field, tuple(args))
         if key in seen:
@@ -179,7 +180,10 @@ def run_case(case, output, *, audit=True, events=True, rounds=1000000, provenanc
     stage = Path(tempfile.mkdtemp(prefix="." + name + "-", dir=output))
     try:
         raw = build_world(case)
-        write_json(stage / "world.json", raw)
+        # Declaration order is semantic (field ordinals and rule ordering).
+        # Do not sort the saved world or hash a reordered representation.
+        world_bytes = (json.dumps(raw, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+        (stage / "world.json").write_bytes(world_bytes)
         game = Game.compile(raw)
         state = game.initial_state()
         telemetry = Telemetry(game.spec)
@@ -233,15 +237,16 @@ def run_case(case, output, *, audit=True, events=True, rounds=1000000, provenanc
                 state, report = simulate(game, rounds=rounds, seed=case["seed"], on_step=on_step)
             if diagnostics.last["revision"] != state.revision:
                 sample(telemetry.sample(state, partial=True))
-            life.finish(state)
+            life.finish(state, reason="horizon" if report["finished"] else "activation_budget")
         metadata = dict(format=FORMAT, case=case, case_id=name, phase=5,
-                        specification_sha256=sha256(canonical(raw).encode("ascii")).hexdigest(),
+                        specification_sha256=sha256(world_bytes).hexdigest(),
                         initial_digest=initial_digest, python=sys.version,
                         platform=platform.platform(), provenance=provenance or revision(),
                         events=events, audit=audit, rounds=rounds)
         result = dict(metadata=metadata, simulation=report,
                       audited_activations=audited, callback_cpu_s=callback_cpu,
                       callback_elapsed_s=callback_elapsed,
+                      simulation_excluding_callback_cpu_s=max(0.0, report["cpu_s"] - callback_cpu),
                       diagnostics=diagnostics.summary())
         write_json(stage / "summary.json", result)
         # Unique run directories, never overwrite a previous experiment.

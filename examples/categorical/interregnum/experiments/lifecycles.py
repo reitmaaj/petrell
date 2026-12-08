@@ -189,9 +189,9 @@ class Lifecycles(World):
                 # New kinds (e.g. accepted mission) own their opening action.
                 charge(row)
 
-    def finish(self, state):
+    def finish(self, state, *, reason="horizon"):
         for key in list(self.open):
-            self.close(key, state, "unresolved", "horizon")
+            self.close(key, state, "unresolved", reason)
         summary = {}
         for (kind, status), count in sorted(self.counts.items()):
             summary.setdefault(kind, {})[status] = count
