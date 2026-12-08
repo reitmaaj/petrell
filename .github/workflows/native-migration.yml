@@ -35,7 +35,7 @@ jobs:
       - name: Build candidate binding
         working-directory: candidate
         run: |
-          python -m pip install cffi
+          python -m pip install cffi python-chess
           make binding WITH_Z3=${{ matrix.z3 }}
           make test-binding
       - name: Verify Petrell
@@ -125,7 +125,7 @@ jobs:
         working-directory: candidate
         run: |
           export OPENSPIEL_LIBS="-L$RUNNER_TEMP/provider -Wl,-rpath,$RUNNER_TEMP/provider -lcat89_game_openspiel"
-          python -m pip install cffi
+          python -m pip install cffi python-chess
           make binding WITH_OPENSPIEL=1
           make test-binding
           make test-categorical

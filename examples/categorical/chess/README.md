@@ -23,3 +23,12 @@ A fixed maximum game length guards search. The symbolic CLI displays
 numbered declared decisions rather than a dedicated chess UI. The
 evaluation uses material, modest piece placement bonuses and check;
 playing strength and search throughput require measurement.
+
+The optional python-chess dependency serves only as a testing oracle:
+
+    python -m pip install python-chess
+    python -m unittest discover -s tests/categorical -p test_chess_native.py -v
+
+The oracle checks legal actions and all successor fields on positions
+covering both castling sides, promotion, en passant, pinned en passant,
+checkmate and stalemate. It is not imported by the game engine.
