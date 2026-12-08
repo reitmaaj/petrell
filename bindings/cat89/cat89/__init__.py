@@ -6,3 +6,7 @@ from .core import (Category, Object, Morphism, FinSet, FreeCategory,
 __all__ = ["Category", "Object", "Morphism", "FinSet", "FreeCategory",
            "SpanCategory", "PredicateDoctrine", "NativeError", "DomainError",
            "NotSupported", "BudgetExhausted"]
+
+from .constraint import ConstraintProblem, Solution, has_z3
+
+__all__ += ["ConstraintProblem", "Solution", "has_z3"]
