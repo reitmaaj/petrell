@@ -1,0 +1,28 @@
+{
+  "groups": [
+    {
+      "sizes": [
+        "miniature",
+        "standard"
+      ],
+      "days": [
+        360
+      ],
+      "world_seeds": [
+        29,
+        31
+      ],
+      "seeds": [
+        37,
+        41,
+        43,
+        47
+      ],
+      "variants": [
+        {
+          "name": "baseline"
+        }
+      ]
+    }
+  ]
+}

@@ -32,7 +32,7 @@ class Lifecycles(World):
     def start(self, key, state, target, stage, *, event=None):
         self.serial += 1
         self.open[key] = dict(id=self.serial, kind=key[0], actor=key[1],
-                              target=target, stage=stage,
+                              target=target, stage=stage, initial_target=target, initial_stage=stage,
                               started_day=int(self.get(state, "day")),
                               started_revision=state.revision,
                               origin="initial" if event is None else event.command.name,
@@ -119,12 +119,12 @@ class Lifecycles(World):
 
     def sync_town(self, state, s, event):
         controller, recognized = (self.get(state, k, s) for k in ("control", "recognition"))
-        self.update(("recognition", s), state, controller, "disputed", event,
+        self.update(("recognition", self.get(state, "settlement_agent", s)), state, controller, "disputed", event,
                     active=controller != recognized, end="resolved")
 
     def sync_offer(self, state, f, g, event):
         get = self.get
-        key = ("peace_offer", f, g)
+        key = ("peace_offer", get(state, "council_of", f), g)
         self.update(key, state, g, "offered", event,
                     active=get(state, "peace_offer", f, g),
                     end="fulfilled" if get(state, "pact", f, g) else "withdrawn")

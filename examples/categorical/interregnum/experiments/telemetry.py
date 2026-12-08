@@ -72,14 +72,22 @@ class Telemetry(World):
                               endorsement=get(state, "endorsement", f),
                               votes=int(get(state, "votes", f)))
         reports = Counter()
+        report_details = {}
+        merchants = {}
         for a in self.agents:
+            if get(state, "merchant", a):
+                merchants[a] = {k: get(state, k, a) for k in (
+                    "location", "mission", "market_goal", "cargo", "cargo_cost", "trade_good", "money")}
             report = get(state, "fort_report", a)
             if report != "unknown":
                 target = get(state, "fort_report_target", a)
                 seen = int(get(state, "fort_report_day", a))
                 reports["known_fort"] += 1
                 reports["recent_fort"] += int(day // 7 - seen // 7 <= 1)
-                reports["accurate_fort"] += int(report == get(state, "fortification", target))
+                accurate = report == get(state, "fortification", target)
+                reports["accurate_fort"] += int(accurate)
+                report_details.setdefault(a, {})["fort"] = dict(target=target, observed_day=seen,
+                                                                 value=report, accurate=accurate)
             access = get(state, "access_report", a)
             if access != "unknown":
                 target = get(state, "access_report_target", a)
@@ -89,7 +97,10 @@ class Telemetry(World):
                                    get(state, "control", target)))
                 reports["known_access"] += 1
                 reports["recent_access"] += int(day // 7 - seen // 7 <= 1)
-                reports["accurate_access"] += int(access == ("refused" if blocked else "permitted"))
+                accurate = access == ("refused" if blocked else "permitted")
+                reports["accurate_access"] += int(accurate)
+                report_details.setdefault(a, {})["access"] = dict(target=target, observed_day=seen,
+                                                                   value=access, accurate=accurate)
         stock = Counter()
         for (a, g), value in self.stock(state).items():
             stock[g] += value
@@ -116,6 +127,7 @@ class Telemetry(World):
                                        for r in self.spec.types["Road"] if r != "no_road"),
                       money=total, money_gini=gini, inventories=dict(stock),
                       flows=dict(self.flows), reports=dict(reports),
-                      towns=towns, companies=companies, councils=councils)
+                      towns=towns, companies=companies, councils=councils,
+                      merchants=merchants, report_details=report_details)
         self.flows.clear()
         return record
