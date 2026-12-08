@@ -18,3 +18,7 @@ __all__ += ["DuplicateWrite", "apply_transition"]
 from .game import SearchResult, search_game, has_openspiel
 
 __all__ += ["SearchResult", "search_game", "has_openspiel"]
+
+from .game_program import GameProgram
+
+__all__ += ["GameProgram"]

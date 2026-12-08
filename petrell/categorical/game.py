@@ -158,7 +158,21 @@ class Game:
         for ri, rule in enumerate(self.spec.rules):
             fixed = {} if actor is None else {rule.by: actor}
             for row in evaluator.admissible_rows(rule, fixed):
-                yield ri, rule, row
+                if self._postconditions(evaluator, rule, row):
+                    yield ri, rule, row
+
+    def _postconditions(self, evaluator, rule, row):
+        if rule.ensures is None:
+            return True
+        source = Snapshot(0, evaluator.values)
+        outcomes = self._outcomes(evaluator, rule, row)
+        if not outcomes:
+            raise InvalidTransition("admitted decision has no enabled outcome")
+        for _, outcome in outcomes:
+            after = self._apply(source, evaluator, outcome, row, evaluated=True)
+            if not after.scalar(rule.ensures, row):
+                return False
+        return True
 
     def _command(self, rule, row):
         return Decision(self.spec.decode("Agent", row[rule.by]), rule.name,
@@ -315,7 +329,8 @@ class Game:
         controller = self._controller(evaluator)
         if (self._terminal(evaluator) or
                 (controller is not None and row[rule.by] != controller) or
-                not evaluator.scalar(rule.guard, row, rule.by)):
+                not evaluator.scalar(rule.guard, row, rule.by) or
+                not self._postconditions(evaluator, rule, row)):
             if not deny:
                 raise InvalidTransition("decision no longer admissible")
             return self._record(state, state.values, ri, row, -1,

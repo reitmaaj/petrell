@@ -10,7 +10,8 @@ from .game import InvalidTransition
 
 
 class Adversarial:
-    def __init__(self, game, *, provider="native", depth=4, simulations=256, seed=0):
+    def __init__(self, game, *, provider="native", depth=4, simulations=256, seed=0,
+                 backend="native"):
         if game.spec.search is None:
             raise ValueError("game does not declare search semantics")
         self.game = game
@@ -28,6 +29,12 @@ class Adversarial:
         if not 0 < total <= 2147483647:
             raise ValueError("search action-space bound exceeds provider range")
         self.action_count = total
+        if backend not in ("native", "callback"):
+            raise ValueError("unknown search-model backend")
+        self.program = None
+        if backend == "native":
+            from .native_game import Compiler
+            self.program = Compiler(game.spec).compile()
 
     def action_id(self, ri, row):
         value = 0
@@ -92,6 +99,19 @@ class Adversarial:
             handles[self.action_id(ri, row)] = command
         if set(handles) != set(self.actions(state)):
             raise InvalidTransition("search requires the complete controller menu")
+        if self.program is not None:
+            if set(handles) != set(self.program.actions(state.values, state.revision)):
+                raise InvalidTransition("native/reference root menu mismatch")
+            result = self.program.search(state.values, state.revision,
+                                         provider=self.provider, depth=self.depth,
+                                         simulations=self.simulations, seed=self.seed)
+            # Verify the selected successor against the existing authoritative
+            # interpreter before returning the original issued command.
+            expected = self.child(state, result.action)
+            actual = self.program.child(state.values, state.revision, result.action)
+            if actual != (expected.values, expected.revision):
+                raise InvalidTransition("native/reference successor mismatch")
+            return handles[result.action], result
         old_state, old_evaluator = g._cached_state, g._cached_evaluator
         try:
             result = search_game(

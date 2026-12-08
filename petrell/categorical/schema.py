@@ -86,6 +86,7 @@ class Rule:
     guard: Expr
     outcomes: tuple
     preferences: tuple
+    ensures: object = None
 
 
 @dataclass(frozen=True)
@@ -325,7 +326,7 @@ class Compiler:
 
     def build_rule(self, key, decl, public):
         name(key)
-        keys(decl, ("params", "by", "outcomes"), ("requires", "preferences"))
+        keys(decl, ("params", "by", "outcomes"), ("requires", "preferences", "ensures"))
         params = self.params(decl["params"])
         env = dict(params)
         by = decl["by"]
@@ -348,7 +349,13 @@ class Compiler:
             require(type(weight) is int and -1000000 <= weight <= 1000000,
                     "preference weight must be a bounded integer")
             preferences.append((condition, weight))
-        return Rule(key, params, by, guard, outcomes, tuple(preferences))
+        ensures = None
+        if "ensures" in decl:
+            ensures = self.bool_expr(decl["ensures"], env)
+            require(all(f.visibility == "public" for f in self.state_fields) and
+                    visible(ensures, None, self.fields, public),
+                    "postcondition requires a public successor state")
+        return Rule(key, params, by, guard, outcomes, tuple(preferences), ensures)
 
     def build_outcome(self, key, decl, env):
         name(key)

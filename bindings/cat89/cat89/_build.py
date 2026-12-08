@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "f8f60bb98992a86ee376b9ab0cd4529971af0962"
+REVISION = "35034d9c3fe04eb850944b3717013209d09f9a74"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -20,7 +20,7 @@ with_z3 = os.environ.get("CAT89_WITH_Z3", "0")
 if with_z3 not in ("0", "1"):
     raise ValueError("CAT89_WITH_Z3 must be 0 or 1")
 with_z3 = with_z3 == "1"
-extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr", "ordinal_query", "game_search_native"]
+extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr", "ordinal_query", "game_search_native", "game_program"]
 if with_z3:
     extensions.append("solver_z3")
 z3_cflags = shlex.split(os.environ.get("Z3_CFLAGS", ""))
@@ -331,6 +331,80 @@ cat89_status cat89_game_search_prior(const cat89_game_search_problem *problem,
 int petrell_cat89_has_openspiel(void);
 cat89_status petrell_cat89_game_search(const cat89_game_search_problem *,
     int, const cat89_game_search_options *, cat89_game_search_result *);
+
+
+
+typedef struct cat89_game_program_expr
+{
+    const cat89_expr_node *nodes;
+    size_t node_count;
+    const size_t *operands;
+    size_t operand_count;
+} cat89_game_program_expr;
+
+typedef struct cat89_game_program_write
+{
+    size_t field;
+    size_t cell;
+    const cat89_game_program_expr *value;
+} cat89_game_program_write;
+
+typedef struct cat89_game_program_action
+{
+    size_t player;
+    const cat89_game_program_expr *guard;
+    const cat89_game_program_write *writes;
+    size_t write_count;
+    const cat89_game_program_expr *ensures;
+} cat89_game_program_action;
+
+typedef struct cat89_game_program_feature
+{
+    const cat89_game_program_expr *when;
+    double weight;
+} cat89_game_program_feature;
+
+typedef struct cat89_game_program_desc
+{
+    const size_t *domains;
+    size_t type_count;
+    size_t bool_type;
+    size_t player_type;
+    const cat89_expr_table *fields;
+    size_t field_count;
+    const cat89_game_program_action *actions;
+    size_t action_count;
+    size_t max_length;
+    const cat89_game_program_expr *controller;
+    const cat89_game_program_expr *terminal;
+    const cat89_game_program_expr *invariant;
+    const cat89_game_program_expr *win[2];
+    const cat89_game_program_feature *features;
+    size_t feature_count;
+} cat89_game_program_desc;
+
+typedef struct cat89_game_program cat89_game_program;
+
+cat89_status cat89_game_program_new(const cat89_game_program_desc *,
+    cat89_game_program **out);
+void cat89_game_program_release(cat89_game_program *program);
+
+
+const cat89_game *cat89_game_program_game(const cat89_game_program *program);
+size_t cat89_game_program_cells(const cat89_game_program *program);
+
+
+cat89_status cat89_game_program_state_new(cat89_game_program *program,
+    const size_t *values, size_t count, size_t revision,
+    cat89_game_state **out);
+cat89_status cat89_game_program_state_copy(const cat89_game_program *program,
+    const cat89_game_state *state, size_t *values, size_t count,
+    size_t *revision);
+
+
+cat89_status cat89_game_program_evaluate(void *program,
+    const cat89_game_state *state, double *values, size_t count);
+
 """)
 ffibuilder.set_source("cat89._native", """
 #include <cat89.h>
@@ -345,6 +419,7 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/constraint.h>
 #include <cat89/solver_native.h>
 #include <cat89/game_search_native.h>
+#include <cat89/game_program.h>
 #ifdef PETRELL_CAT89_WITH_OPENSPIEL
 #include <cat89/game_search_openspiel.h>
 #endif

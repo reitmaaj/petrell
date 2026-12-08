@@ -116,6 +116,8 @@ def main():
     parser.add_argument("--human", default="all", help="all, none, or one agent name")
     parser.add_argument("--ai", choices=("default", "native", "openspiel", "mcts"),
                         default="default", help="opt-in adversarial search provider")
+    parser.add_argument("--search-model", choices=("native", "callback"), default="native",
+                        help="native compiled game or reference callback model")
     parser.add_argument("--depth", type=int, default=4)
     parser.add_argument("--simulations", type=int, default=256)
     parser.add_argument("--rounds", type=int, default=30)
@@ -155,7 +157,8 @@ def main():
             if args.ai != "native" and not has_openspiel():
                 parser.error("rebuild binding with WITH_OPENSPIEL=1")
             adversarial = Adversarial(game, provider=args.ai, depth=args.depth,
-                                      simulations=args.simulations, seed=args.seed)
+                                      simulations=args.simulations, seed=args.seed,
+                                      backend=args.search_model)
         if args.simulate:
             from .simulation import simulate
             _, report = simulate(game, rounds=args.rounds, seed=args.seed)

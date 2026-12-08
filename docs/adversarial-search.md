@@ -20,3 +20,21 @@ This increment deliberately retains Python callbacks for the existing
 interpreter. Search itself runs in libcat89. Native program compilation,
 history-aware draw semantics, reversible updates, and chess remain
 subsequent work. Interregnum keeps its default policy and unchanged rules.
+
+## Native grounded game execution
+
+For supported specifications the default adversarial model now compiles
+ground actions and acyclic predicates into libcat89's game_program
+extension. Guards, effect values, simultaneous writes, postconditions,
+terminal values and heuristic evaluation all execute in C during search.
+The existing interpreter remains the authority for committed play and an
+independent reference: each selected root action's successor and root
+menu must agree. --search-model callback explicitly selects the migration
+oracle. No silent fallback occurs for unsupported compilation.
+
+The subset currently excludes recursive predicates, refresh/path fields,
+dynamic write targets and conditional/multiple outcomes. It uses a
+bounded grounded action space and validates nominal expression types.
+A rule may declare an "ensures" expression evaluated in the successor
+with the same parameter bindings. A false postcondition filters a move.
+The reference interpreter checks it both during admission and commitment.
