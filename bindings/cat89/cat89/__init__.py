@@ -14,3 +14,7 @@ __all__ += ["ConstraintProblem", "Solution", "has_z3"]
 from .transition import DuplicateWrite, apply_transition
 
 __all__ += ["DuplicateWrite", "apply_transition"]
+
+from .optimization import FlowArc, FlowSolution, NetworkFlow, has_highs
+
+__all__ += ["FlowArc", "FlowSolution", "NetworkFlow", "has_highs"]
