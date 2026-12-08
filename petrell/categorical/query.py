@@ -568,6 +568,7 @@ class InferencePlan:
                       for _, variables in self.guards[rule.name]))
             for rule in spec.rules
         } if expression_backend == "native" else {}
+        self._guard_schedules = {}
         definitions = {p.name: p for p in spec.predicates}
         refs = {p.name: dependencies(p.body) for p in spec.predicates}
         graph = {name: tuple(sorted(prefs)) for name, (_, prefs) in refs.items()}
@@ -579,6 +580,30 @@ class InferencePlan:
             recursive = len(names) > 1 or names[0] in graph[names[0]]
             self.groups.append((members, fields, external, recursive))
         self.groups = tuple(self.groups)
+
+    def guard_schedule(self, rule, fixed):
+        # The cost model depends only on nominal domains and bound names,
+        # not on the state or the number of surviving candidate rows.
+        key = rule.name, frozenset(fixed)
+        if key not in self._guard_schedules:
+            names = tuple(k for k, _ in rule.params)
+            terms = self.guards[rule.name]
+            order = self.guard_orders[rule.name]
+            bound = set(fixed)
+            remaining = [True] * len(terms)
+            schedule = []
+            while len(schedule) < len(terms):
+                i = order.choose(remaining, tuple(k in bound for k in names))
+                if i is None:
+                    raise RuntimeError("incomplete native guard schedule")
+                schedule.append(i)
+                remaining[i] = False
+                bound.update(terms[i][1])
+            # Bound even if a trusted caller supplies unusual fixed sets.
+            if len(self._guard_schedules) >= 1024:
+                self._guard_schedules.clear()
+            self._guard_schedules[key] = tuple(schedule)
+        return self._guard_schedules[key]
 
     def count(self, key, amount=1):
         if self.metrics is not None:
@@ -763,14 +788,10 @@ class Evaluator(ReferenceEvaluator):
         rows = (dict(fixed),)
         bound = set(fixed)
         terms = self.plan.guards[rule.name]
-        order = self.plan.guard_orders[rule.name]
-        remaining = [True] * len(terms)
         names = tuple(k for k, _ in params)
-        while rows:
-            i = order.choose(remaining, tuple(k in bound for k in names))
-            if i is None:
+        for i in self.plan.guard_schedule(rule, fixed):
+            if not rows:
                 break
-            remaining[i] = False
             term, variables = terms[i]
             projected = tuple(k for k in names if k in variables)
             additions = tuple((k, t) for k, t in params
@@ -779,11 +800,22 @@ class Evaluator(ReferenceEvaluator):
             if not rows:
                 return ()
             keys = tuple(tuple(row[k] for k in projected) for row in rows)
-            reps, owners = distinct(keys, len(projected))
-            projections = tuple(dict(zip(projected, keys[j])) for j in reps)
-            self.plan.count("guard_bindings", len(projections))
-            flags = self.batched_values(term, projections, rule.by)
-            rows = tuple(row for row, owner in zip(rows, owners) if flags[owner])
+            # Full projections preserve uniqueness by construction: all
+            # rows start unique, extension is a disjoint product, filters
+            # only remove rows. A singleton also needs no index.
+            if len(rows) == 1 or (bound.union(k for k, _ in additions)
+                                  <= set(projected)):
+                projections = tuple(dict(zip(projected, key)) for key in keys)
+                self.plan.count("guard_bindings", len(projections))
+                flags = self.batched_values(term, projections, rule.by)
+                rows = tuple(row for row, flag in zip(rows, flags) if flag)
+            else:
+                reps, owners = distinct(keys, len(projected))
+                projections = tuple(dict(zip(projected, keys[j])) for j in reps)
+                self.plan.count("guard_bindings", len(projections))
+                self.plan.count("native_distinct_calls")
+                flags = self.batched_values(term, projections, rule.by)
+                rows = tuple(row for row, owner in zip(rows, owners) if flags[owner])
             bound.update(variables)
         if not rows:
             return ()
