@@ -365,3 +365,8 @@ still use the existing evaluator.
 Typed finite expression DAGs and dense Boolean quantifier reductions now
 execute in libcat89 as well. Python retains observation scoping, sparse
 quantifier planning, recursive closure orchestration and game scheduling.
+
+Finite parameter enumeration, guard ordering, stable projected binding
+deduplication and sparse equality-index probes now execute in libcat89.
+Python still binds lexical scopes, extends row dictionaries, evaluates
+residual guards and orchestrates predicate closure.
