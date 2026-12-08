@@ -70,10 +70,14 @@ OPTIMIZATION_FLAGS ?=
 bench-interregnum-optimization:
 	$(PYTHON) -m examples.categorical.interregnum.experiments.optimization --size $(SIZE) --days $(DAYS) --phase $(PHASE) --world-seed $(WORLD_SEED) --seed $(SEED) --snapshot-rounds $(SNAPSHOT_ROUNDS) --reserve-days $(RESERVE_DAYS) --road-capacity $(ROAD_CAPACITY) --repeats $(REPEATS) $(if $(FAILED_HARVEST),--failed-harvest $(FAILED_HARVEST)) $(foreach road,$(CLOSED_ROAD),--closed-road $(road)) $(OPTIMIZATION_FLAGS)
 
-.PHONY: test-pmr test-all
+.PHONY: test-pmr test-all test-rewriting
+
+test-rewriting:
+	$(PYTHON) -c 'import maude'
+	$(PYTHON) -m unittest discover -s tests/rewriting -v
 
 test-pmr:
-	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= tests --ignore=tests/categorical
+	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= tests --ignore=tests/categorical --ignore=tests/rewriting
 
 test-all: test-pmr
 	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= tests/categorical
