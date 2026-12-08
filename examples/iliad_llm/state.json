@@ -1,0 +1,114 @@
+{
+  "time": 0,
+  "records": {
+    "hector": {
+      "nature": "person",
+      "location": "troy",
+      "condition": "unhurt",
+      "knowledge": [
+        "Greek attack threatens Troy",
+        "Andromache fears for her family"
+      ],
+      "commitments": [
+        "defend Troy",
+        "protect Andromache and Astyanax",
+        "honour his obligations to his comrades"
+      ],
+      "equipment": [
+        "helmet",
+        "spear",
+        "shield"
+      ]
+    },
+    "andromache": {
+      "nature": "person",
+      "location": "troy",
+      "relationships": {
+        "hector": "husband",
+        "astyanax": "son"
+      },
+      "commitments": [
+        "keep her family alive"
+      ],
+      "knowledge": [
+        "Hector intends to return to battle"
+      ]
+    },
+    "astyanax": {
+      "nature": "infant",
+      "location": "troy",
+      "parents": [
+        "hector",
+        "andromache"
+      ]
+    },
+    "troy": {
+      "nature": "city",
+      "condition": "under siege",
+      "places": [
+        "household",
+        "Scaean gates",
+        "walls"
+      ]
+    },
+    "greek_army": {
+      "nature": "army",
+      "location": "plain outside Troy",
+      "strength": 12000,
+      "commitments": [
+        "break Trojan resistance"
+      ]
+    },
+    "trojan_army": {
+      "nature": "army",
+      "location": "plain and gates",
+      "strength": 8000,
+      "commitments": [
+        "defend Troy"
+      ]
+    },
+    "ajax": {
+      "nature": "person",
+      "location": "plain outside Troy",
+      "condition": "unhurt",
+      "commitments": [
+        "protect Greek comrades",
+        "win honour"
+      ]
+    },
+    "achilles": {
+      "nature": "person",
+      "location": "Greek camp",
+      "condition": "unhurt",
+      "commitments": [
+        "preserve honour"
+      ],
+      "attitude": "withdrawn from fighting after dispute with Agamemnon"
+    },
+    "offensive": {
+      "nature": "ongoing process",
+      "participants": [
+        "greek_army",
+        "trojan_army"
+      ],
+      "intention": "Greeks press toward the Trojan gates",
+      "status": "underway"
+    }
+  },
+  "focus": {
+    "scope": [
+      "hector",
+      "andromache",
+      "astyanax"
+    ],
+    "detail": "intimate family encounter amid military danger",
+    "horizon": 10
+  },
+  "checkpoints": {
+    "offensive": {
+      "at": 30,
+      "context": "Resolve military developments and consequences for Troy; respect established individual locations and commitments."
+    }
+  },
+  "finished": false
+}
