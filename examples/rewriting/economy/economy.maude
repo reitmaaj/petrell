@@ -15,6 +15,7 @@ mod PETRELL-ECONOMY is
   op initial : -> World .
   op request : World Actor Action -> World [ctor] .
   op view : Nat -> View [ctor] .
+  op finalInventory : Inventory -> View [ctor] .
   op turn : World -> Actor .
   op observe : World Actor -> View .
   op options : View -> Choices .
@@ -29,6 +30,7 @@ mod PETRELL-ECONOMY is
   eq turn(market(X)) = buyer .
   eq turn(closed(X)) = finished .
   eq observe(market(money(buyer, M) X), buyer) = view(M) .
+  eq observe(closed(X), finished) = finalInventory(X) .
   eq options(view(0)) = cons(pass, nil) .
   ceq options(view(M)) = cons(buy, cons(pass, nil)) if M > 0 .
 
