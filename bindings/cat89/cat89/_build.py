@@ -9,7 +9,7 @@ import tempfile
 
 from cffi import FFI
 
-REVISION = "bbae6c085d111fdec92146c02961d94a6d5f08f8"
+REVISION = "d76324e77c0fe4744e293b394eed2b52e2e5df7a"
 root = Path(os.environ.get("CAT89_SOURCE", "../libcat89")).expanduser().resolve()
 optimization = os.environ.get("CAT89_OPT", "-O2")
 if optimization not in ("-O0", "-O1", "-O2", "-O3"):
@@ -20,7 +20,7 @@ with_z3 = os.environ.get("CAT89_WITH_Z3", "0")
 if with_z3 not in ("0", "1"):
     raise ValueError("CAT89_WITH_Z3 must be 0 or 1")
 with_z3 = with_z3 == "1"
-extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition"]
+extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr"]
 if with_z3:
     extensions.append("solver_z3")
 z3_cflags = shlex.split(os.environ.get("Z3_CFLAGS", ""))
@@ -148,6 +148,34 @@ cat89_status cat89_span_multiplicity(const cat89_category *, const cat89_mor *, 
 
 typedef cat89_status (*cat89_fixpoint_step)(void *, cat89_mor *, cat89_mor **);
 cat89_status cat89_fixpoint_iterate(cat89_category *, const cat89_eq *, cat89_mor *, cat89_fixpoint_step, void *, size_t, cat89_mor **, size_t *);
+typedef struct cat89_expr_column {
+    size_t type;
+    const size_t *values;
+    size_t length;
+} cat89_expr_column;
+typedef struct cat89_expr_table {
+    size_t type;
+    const size_t *args;
+    size_t arity;
+    const size_t *values;
+    size_t length;
+} cat89_expr_table;
+typedef enum cat89_expr_op {
+    CAT89_EXPR_CONST = 0, CAT89_EXPR_INPUT, CAT89_EXPR_LOOKUP,
+    CAT89_EXPR_EQ, CAT89_EXPR_NOT, CAT89_EXPR_AND, CAT89_EXPR_OR, CAT89_EXPR_IF
+} cat89_expr_op;
+typedef struct cat89_expr_node {
+    cat89_expr_op op;
+    size_t type;
+    size_t first;
+    size_t count;
+    size_t argument;
+} cat89_expr_node;
+cat89_status cat89_finset_expr_eval(
+    const size_t *, size_t, size_t, const cat89_expr_node *, size_t,
+    const size_t *, size_t, const cat89_expr_column *, size_t,
+    const cat89_expr_table *, size_t, size_t, size_t *, const cat89_allocator *);
+cat89_status cat89_finset_expr_reduce(const size_t *, size_t, size_t, size_t, int, size_t *);
 typedef struct cat89_finset_write {
     size_t field;
     size_t cell;
@@ -187,6 +215,7 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/fixpoint.h>
 #include <cat89/span.h>
 #include <cat89/finset_transition.h>
+#include <cat89/finset_expr.h>
 #include <cat89/constraint.h>
 #include <cat89/solver_native.h>
 #ifdef PETRELL_CAT89_WITH_Z3
