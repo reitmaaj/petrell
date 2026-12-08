@@ -1,14 +1,23 @@
 # Petrell
 
-Proof-of-concept multiplayer adventure engine using communicating parameterized
-multiset rewriting (PMR) instances. Python 3.9+, with no mandatory third-party
-dependencies.
+Declarative simulation and multiplayer adventure framework with three independent engines.
+
+| Engine | Entry point | Mechanics |
+| --- | --- | --- |
+| PMR+Datalog | `python -m petrell` | Communicating multisets, positive Horn closure and simultaneous rewriting |
+| Categorical | `python -m petrell.categorical` | Structured state and native libcat89 computations |
+| LLM-declarative | `python -m petrell.declarative` | Model-proposed transitions with structural validation and a SQLite journal |
+
+The PMR+Datalog engine remains dependency-free (Python 3.9+). The categorical
+engine requires the native binding; the LLM-declarative engine requires the optional
+HTTP dependencies and a configured model. LLM presentation is separate from mechanics.
+See [categorical authoring](docs/categorical.md) and [LLM-declarative authoring](docs/declarative.md).
 
 ## Run
 
     python -m petrell
     python -m petrell --format examples/world.pmr
-    python -m unittest discover -s tests -v
+    make test-pmr
 
 The default game is a two-player hot-seat treasure race. Both players receive
 private observations, then independently choose whether to request the same
@@ -305,7 +314,7 @@ recompute from scratch; full cross-snapshot incremental maintenance and a
 cost-based join optimizer remain future work. Parallelism is semantic, not
 multithreaded. See [optimization results](benchmarks/OPTIMIZATION.md).
 
-## Experimental categorical backend
+## Categorical engine
 
 The separate categorical backend uses libcat89 via an independent compiled
 CFFI package. The legacy PMR engine does not import it. See
@@ -319,9 +328,9 @@ game format, inference and proof obligations.
     python -m petrell.categorical examples/categorical/wumpus/game.json
     python -m petrell.categorical examples/categorical/psyche/game.json --human none --order random --seed 7
 
-The native binding pins libcat89's experimental finite-transition revision (based on v2-extensible).
-This is an initial implementation, not a claim that the native build or
-test gates have passed.
+The native binding pins an exact reconciled libcat89 main revision; see
+[the binding instructions](bindings/cat89/README.md). Optional Z3, HiGHS and
+OpenSpiel providers can be enabled independently.
 
 ### Ashford: emergent quests
 
@@ -370,3 +379,19 @@ Finite parameter enumeration, guard ordering, stable projected binding
 deduplication and sparse equality-index probes now execute in libcat89.
 Python still binds lexical scopes, extends row dictionaries, evaluates
 residual guards and orchestrates predicate closure.
+
+## LLM-declarative engine
+
+The independent PMR-free runtime uses model-proposed actions and state patches,
+structural validation and a durable journal. See [the declarative guide](docs/declarative.md).
+The PMR Iliad scenario remains independent: see [its guide](examples/iliad/README.md).
+
+## Regression tests
+
+    python -m pip install pytest -r requirements-llm.txt
+    make test-pmr
+    # After make binding (install cffi and python-chess for native/chess tests):
+    make test-all
+
+Test suites run in separate processes to preserve existing test-module imports.
+Symbolic presentation is forced for deterministic regression tests.
