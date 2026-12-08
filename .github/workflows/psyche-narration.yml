@@ -1,0 +1,11 @@
+name: Psyche narration regression
+on: [push]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -r requirements-llm.txt
+      - run: python3 -m unittest discover -s tests -v
