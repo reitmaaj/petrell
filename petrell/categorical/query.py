@@ -6,6 +6,8 @@ from operator import and_, eq, or_
 from types import MappingProxyType
 
 from cat89.expression import quantify as native_quantify
+from cat89.core import BudgetExhausted
+from cat89.query import EqualityIndex, GuardOrder, distinct, parameter_rows
 
 from .native_expression import NativeExpressions
 from .schema import Expr
@@ -420,6 +422,58 @@ class VectorEvaluation:
                     self.residual_values(expr, rows[mid:], actor))
 
     def indexed_exists(self, expr, rows, actor, join):
+        if self.plan.native_expressions is not None:
+            return self.indexed_exists_native(expr, rows, actor, join)
+        return self.indexed_exists_python(expr, rows, actor, join)
+
+    def indexed_exists_native(self, expr, rows, actor, join):
+        keys, outer, inner, residual = join
+        var, typ, _ = expr.args
+        cache_key = (self.plan.expressions.node(expr), actor)
+        entry = self.e._fibres.get(cache_key)
+        if entry is None:
+            witnesses = self.e.rows(((var, typ),))
+            accepted = tuple(all(flags) for flags in zip(
+                *(self.residual_values(t, witnesses, actor) for t in inner))) if inner else (
+                    True,) * len(witnesses)
+            columns = tuple(self.residual_values(k, witnesses, actor) for _, k in keys)
+            index = EqualityIndex(zip(*columns), len(keys), accepted)
+            # Charge all indexed key and witness cells, including disabled rows.
+            cells = len(witnesses) * (len(keys) + 1)
+            while self.e._fibres and (len(self.e._fibres) >= 32 or
+                    self.e._fibre_cells + cells > 2 * self.e.spec.max_cells):
+                _, (_, old_cells) = self.e._fibres.popitem(last=False)
+                self.e._fibre_cells -= old_cells
+            if cells <= 2 * self.e.spec.max_cells:
+                self.e._fibres[cache_key] = index, cells
+                self.e._fibre_cells += cells
+            self.plan.count("join_index_rows", len(witnesses))
+        else:
+            index, _ = entry
+            self.e._fibres.move_to_end(cache_key)
+            self.plan.count("join_index_reuses")
+        accepted = tuple(all(flags) for flags in zip(
+            *(self.residual_values(t, rows, actor) for t in outer))) if outer else (
+                True,) * len(rows)
+        columns = tuple(self.residual_values(k, rows, actor) for k, _ in keys)
+        probe = index.probe(zip(*columns), accepted)
+        self.plan.count("indexed_quantifiers")
+        self.plan.count("native_join_probes", len(rows))
+        if not residual:
+            return probe.exists()
+        result = [0] * len(rows)
+        for owners, witnesses in probe.batches(self.e.spec.max_cells):
+            batch = tuple(dict(rows[i], **{var: witness})
+                          for i, witness in zip(owners, witnesses))
+            flags = tuple(all(bits) for bits in zip(
+                *(self.residual_values(t, batch, actor) for t in residual)))
+            for i, flag in zip(owners, flags):
+                if flag:
+                    result[i] = 1
+            self.plan.count("join_residual_rows", len(batch))
+        return tuple(result)
+
+    def indexed_exists_python(self, expr, rows, actor, join):
         keys, outer, inner, residual = join
         var, typ, _ = expr.args
         cache_key = (self.plan.expressions.node(expr), actor)
@@ -507,6 +561,13 @@ class InferencePlan:
         self.guards = {rule.name: tuple((term, free_variables(term, rule.by))
                                        for term in conjuncts(rule.guard))
                        for rule in spec.rules}
+        self.guard_orders = {
+            rule.name: GuardOrder(
+                tuple(spec.size(t) for _, t in rule.params),
+                tuple(tuple(k in variables for k, _ in rule.params)
+                      for _, variables in self.guards[rule.name]))
+            for rule in spec.rules
+        } if expression_backend == "native" else {}
         definitions = {p.name: p for p in spec.predicates}
         refs = {p.name: dependencies(p.body) for p in spec.predicates}
         graph = {name: tuple(sorted(prefs)) for name, (_, prefs) in refs.items()}
@@ -554,14 +615,24 @@ class InferencePlan:
         if key in self._domains:
             self._domains.move_to_end(key)
             return self._domains[key]
-        domains = [range(self.spec.size(t)) if k not in fixed else (fixed[k],)
-                   for k, t in params]
-        count = prod(len(d) for d in domains)
-        if count > self.spec.max_cells:
-            raise EvaluationLimit("parameter space exceeds cell budget")
         names = tuple(k for k, _ in params)
-        rows = tuple(MappingProxyType(dict(zip(names, row)))
-                     for row in product(*domains))
+        if self.native_expressions is not None:
+            try:
+                ordinal_rows = parameter_rows(
+                    tuple(self.spec.size(t) for _, t in params),
+                    tuple(fixed.get(k) for k in names), self.spec.max_cells)
+            except BudgetExhausted as exc:
+                raise EvaluationLimit("parameter space exceeds cell budget") from exc
+            count = len(ordinal_rows)
+            rows = tuple(MappingProxyType(dict(zip(names, row))) for row in ordinal_rows)
+        else:
+            domains = [range(self.spec.size(t)) if k not in fixed else (fixed[k],)
+                       for k, t in params]
+            count = prod(len(d) for d in domains)
+            if count > self.spec.max_cells:
+                raise EvaluationLimit("parameter space exceeds cell budget")
+            rows = tuple(MappingProxyType(dict(zip(names, row)))
+                         for row in product(*domains))
         while self._domains and (len(self._domains) >= 128 or
                                  self._row_count + count > 2 * self.spec.max_cells):
             _, old = self._domains.popitem(last=False)
@@ -681,6 +752,46 @@ class Evaluator(ReferenceEvaluator):
                     self.batched_values(expr, rows[mid:], actor))
 
     def admissible_rows(self, rule, fixed):
+        if self.plan.native_expressions is not None:
+            return self.admissible_rows_native(rule, fixed)
+        return self.admissible_rows_python(rule, fixed)
+
+    def admissible_rows_native(self, rule, fixed):
+        params = rule.params
+        if any(self.spec.size(t) == 0 for _, t in params):
+            return ()
+        rows = (dict(fixed),)
+        bound = set(fixed)
+        terms = self.plan.guards[rule.name]
+        order = self.plan.guard_orders[rule.name]
+        remaining = [True] * len(terms)
+        names = tuple(k for k, _ in params)
+        while rows:
+            i = order.choose(remaining, tuple(k in bound for k in names))
+            if i is None:
+                break
+            remaining[i] = False
+            term, variables = terms[i]
+            projected = tuple(k for k in names if k in variables)
+            additions = tuple((k, t) for k, t in params
+                              if k in variables and k not in bound)
+            rows = self._extend(rows, additions)
+            if not rows:
+                return ()
+            keys = tuple(tuple(row[k] for k in projected) for row in rows)
+            reps, owners = distinct(keys, len(projected))
+            projections = tuple(dict(zip(projected, keys[j])) for j in reps)
+            self.plan.count("guard_bindings", len(projections))
+            flags = self.batched_values(term, projections, rule.by)
+            rows = tuple(row for row, owner in zip(rows, owners) if flags[owner])
+            bound.update(variables)
+        if not rows:
+            return ()
+        rows = self._extend(rows, tuple((k, t) for k, t in params if k not in bound))
+        keys = sorted(tuple(row[k] for k in names) for row in rows)
+        return tuple(dict(zip(names, key)) for key in keys)
+
+    def admissible_rows_python(self, rule, fixed):
         """Evaluate conjunctions as finite joins on partial parameter bindings.
 
         Each conjunct introduces only its unbound free variables. Evaluate
