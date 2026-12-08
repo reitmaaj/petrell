@@ -12,7 +12,6 @@ class Telemetry(World):
         self.companies = spec.types["Formation"]
         self.factions = spec.types["Faction"]
         self.flows = Counter()
-        self.samples = []
 
     def step(self, event):
         before, after = event.before, event.after
@@ -118,6 +117,5 @@ class Telemetry(World):
                       money=total, money_gini=gini, inventories=dict(stock),
                       flows=dict(self.flows), reports=dict(reports),
                       towns=towns, companies=companies, councils=councils)
-        self.samples.append(record)
         self.flows.clear()
         return record
