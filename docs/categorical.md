@@ -2,8 +2,8 @@
 
 ## Build
 
-Check out libcat89 at 820a0d745745f7fbc3df19bc8099a3702ce6d29f
-(on v2-extensible) and run its own verification gates first.
+Check out libcat89 at bbae6c085d111fdec92146c02961d94a6d5f08f8
+(on v2-transition, based on v2-extensible) and run its own verification gates first.
 
     CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
     python -m unittest discover -s bindings/cat89/tests -v
@@ -414,7 +414,10 @@ No binding rebuild or scenario modification is needed.
 
 The native binding now exposes finite CSPs using the libcat89 reference
 solver and optional Z3 backend. This is infrastructure, not an SMT
-lowering of the Petrell game language. Existing admission, transition,
-visibility, scheduling and verification semantics are unchanged.
+lowering of the Petrell game language. Ordinary outcome point assignments now use the native finite-transition
+extension. All indices and values still evaluate in the existing Python
+pre-state evaluator. Duplicate writes are rejected in C and the existing
+Python implementation remains a differential oracle. Refreshes, admission,
+visibility, scheduling and verification still use the existing evaluator.
 See [native mechanics migration](native-mechanics.md) for the architecture
 and acceptance gates.
