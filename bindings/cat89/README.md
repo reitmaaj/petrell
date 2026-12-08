@@ -1,6 +1,6 @@
 # cat89 Python binding
 
-Out-of-line CFFI API-mode binding for the pinned libcat89 performance branch.
+Out-of-line CFFI API-mode binding for the pinned libcat89 extensibility branch.
 Build against a clean checkout at the exact revision in cat89/_build.py:
 
 From the Petrell repository root, with the sibling libcat89 checkout at
@@ -8,6 +8,7 @@ the pinned revision:
 
     make binding
     make binding OPT=-O3
+    make binding WITH_Z3=1
 
 Override PYTHON or CAT89_SOURCE as needed. The target forces a fresh
 installation without reinstalling dependencies; it assumes cffi is
@@ -33,3 +34,13 @@ Borrowed objects live as long as their category. Equality is explicit.
 The binding covers the operations required for the initial Petrell backend,
 not the full libcat89 API. Do not pass raw pointers across FFI wrappers or
 share a mutable category backend between concurrent threads.
+
+The archive uses libcat89's dependency resolver to select its sources.
+The default build includes the native finite-domain constraint solver.
+WITH_Z3=1 (or CAT89_WITH_Z3=1 for direct pip builds) additionally selects
+the Z3 adapter; Z3 development headers and library are required only then.
+Z3_CFLAGS and Z3_LIBS override compiler/linker arguments. The Python
+ConstraintProblem wrapper exposes equality, disequality and allowed
+tuple tables, with explicit sat/unsat/unknown and independently validated
+SAT assignments. The existing game evaluator still uses its join plan;
+this binding adds no new runtime selection policy.
