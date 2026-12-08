@@ -1,7 +1,9 @@
 name: Native mechanics migration
 on:
   push:
-    branches: [interregnum]
+    branches: [main, reconcile-engines]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 750ce374d56d0ab1af4dcb3fe99094c35f9bc59d
+          ref: 35bc94d3522aad2c691be43c5407dcc54de4a90c
           path: libcat89
       - uses: actions/setup-python@v5
         with:
@@ -57,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 750ce374d56d0ab1af4dcb3fe99094c35f9bc59d
+          ref: 35bc94d3522aad2c691be43c5407dcc54de4a90c
           path: libcat89
       - uses: actions/checkout@v4
         with:
@@ -103,7 +105,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: reitmaaj/libcat89
-          ref: 750ce374d56d0ab1af4dcb3fe99094c35f9bc59d
+          ref: 35bc94d3522aad2c691be43c5407dcc54de4a90c
           path: libcat89
       - uses: actions/setup-python@v5
         with:
