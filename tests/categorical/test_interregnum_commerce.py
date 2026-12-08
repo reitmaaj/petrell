@@ -13,67 +13,7 @@ from petrell.categorical.simulation import simulate
 from test_interregnum import World
 
 
-class Accounting(World):
-    def total(self, state):
-        get = self.get
-        goods = self.spec.types["Commodity"]
-        totals = Counter()
-        for (a, g), quantity in self.stock(state).items():
-            totals[g] += quantity
-        for a in self.spec.types["Agent"]:
-            totals[get(state, "trade_good", a)] += int(get(state, "cargo", a))
-        return {g: totals[g] for g in goods}
-
-    def money(self, state):
-        return {a: int(self.get(state, "money", a)) for a in self.spec.types["Agent"]}
-
-    def audit_commerce(self, event):
-        before, after = event.before, event.after
-        a, action = event.command.actor, event.command.name
-        get = self.get
-        stocks = self.stock(before)
-        coins = self.money(before)
-        cargo = {x: int(get(before, "cargo", x)) for x in self.spec.types["Agent"]}
-        g = get(before, "trade_good", a)
-        expected = self.total(before)
-        if action in ("settle_day", "forage", "donate_grain", "travel", "rest", "advance_day"):
-            self.audit(event)
-            if action == "settle_day":
-                s = get(before, "agent_settlement", a)
-                expected["grain"] += int(get(after, "grain_produced", s)) - int(get(after, "grain_consumed", s))
-                expected[get(before, "specialty", s)] += int(get(after, "craft_produced", s))
-            elif action == "forage":
-                expected["grain"] += int(get(after, "foraged", a))
-        elif action in ("purchase_cargo", "sell_cargo"):
-            z = get(before, "location", a)
-            s = next(s for s in self.spec.types["Settlement"]
-                     if get(before, "settlement_region", s) == z)
-            town = get(before, "settlement_agent", s)
-            stock = stocks[town, g]
-            ask = 8 if stock < 4 else 6 if stock < 8 else 4 if stock < 16 else 2
-            if action == "purchase_cargo":
-                assert cargo[a] == 0 and stock >= 2
-                stocks[town, g] -= 2
-                coins[town] += ask
-                coins[a] -= ask
-                cargo[a] = 2
-                assert int(get(after, "cargo_cost", a)) == ask
-            else:
-                assert cargo[a] == 2 and stock <= 61
-                stocks[town, g] += 2
-                coins[town] -= ask - 1
-                coins[a] += ask - 1
-                cargo[a] = 0
-                assert get(after, "cargo_cost", a) == "0"
-            assert self.stock(after) == stocks
-        else:
-            assert action in ("seek_supply", "follow_route", "redirect_cargo",
-                              "abandon_supply", "open_road", "close_road"), action
-            assert self.stock(after) == stocks
-        assert self.total(after) == expected
-        assert self.money(after) == coins
-        assert all(0 <= v <= 127 for v in coins.values())
-        assert {x: int(get(after, "cargo", x)) for x in cargo} == cargo
+from examples.categorical.interregnum.experiments.accounting import Accounting
 
 
 class CommerceTests(unittest.TestCase):
