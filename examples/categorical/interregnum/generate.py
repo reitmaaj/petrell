@@ -3,6 +3,7 @@ import argparse
 from itertools import product
 import json
 from pathlib import Path
+from random import Random
 
 from petrell.categorical import compile_specification
 from petrell.categorical.modules import compose_modules
@@ -25,7 +26,7 @@ def numbered(prefix, count):
     return [f"{prefix}_{i:03d}" for i in range(1, count + 1)]
 
 
-def configuration(preset, *, days=None, seed=None, failed_harvests=None, closed_roads=None):
+def configuration(preset, *, days=None, seed=None, failed_harvests=None, closed_roads=None, geography=None):
     if preset not in ("miniature", "standard", "large", "stress"):
         raise ValueError("unknown configuration")
     raw = json.loads((ROOT / "configurations" / (preset + ".json")).read_text())
@@ -37,15 +38,19 @@ def configuration(preset, *, days=None, seed=None, failed_harvests=None, closed_
         raw["failed_harvests"] = list(failed_harvests)
     if closed_roads is not None:
         raw['closed_roads'] = list(closed_roads)
+    if geography is not None:
+        raw["geography"] = geography
     return raw
 
 
 def validate_config(c):
     required = ("width", "height", "settlements", "people", "formations",
                 "institutions", "factions", "days", "seed")
-    if set(c) - (set(required) | {"failed_harvests", "closed_roads"}) or any(
+    if set(c) - (set(required) | {"failed_harvests", "closed_roads", "geography"}) or any(
             type(c.get(k)) is not int for k in required):
         raise ValueError("invalid configuration keys or integer values")
+    if c.get("geography", "legacy") not in ("legacy", "shuffled"):
+        raise ValueError("unknown geography")
     n = c["width"] * c["height"]
     if not (1 <= c["width"] <= 48 and 1 <= c["height"] <= 48 and
             2 <= n <= 432 and 1 <= c["settlements"] <= n and
@@ -86,6 +91,9 @@ def world_module(c, *, phase=1):
     agents = towns + people + formations + weekly + ["calendar"]
     settlement_region = {s: regions[(c["seed"] + i * n // ns) % n]
                          for i, s in enumerate(settlements)}
+    rng = Random(c["seed"])
+    if c.get("geography", "legacy") == "shuffled":
+        settlement_region = dict(zip(settlements, rng.sample(regions, ns)))
     region_settlement = {v: k for k, v in settlement_region.items()}
     town_settlement = dict(zip(towns, settlements))
     settlement_town = dict(zip(settlements, towns))
@@ -119,6 +127,9 @@ def world_module(c, *, phase=1):
     terrain = {z: ("field" if z in region_settlement else
                    ("field", "forest", "hill", "marsh")[(i + c["seed"]) % 4])
                for i, z in enumerate(regions)}
+    if c.get("geography", "legacy") == "shuffled":
+        terrain = {z: "field" if z in region_settlement else
+                   rng.choice(("field", "forest", "hill", "marsh")) for z in regions}
     weekdays = [str(i) for i in range(7)]
     schedules = {k: towns + people + formations +
                  (weekly if k == "6" else []) + ["calendar"] for k in weekdays}
@@ -351,6 +362,38 @@ def world_module(c, *, phase=1):
         add("previous_epoch", ("Epoch",), "Epoch", lambda e: str(max(0, int(e) - 1)))
         add("epoch_less", ("Epoch", "Epoch"), "Bool", lambda x, y: int(x) < int(y))
         add("weekday_less", ("Weekday", "Weekday"), "Bool", lambda x, y: int(x) < int(y))
+    if phase >= 6:
+        # A catchment represents a town and its surrounding countryside.
+        # Its displaced groups neither produce goods nor disappear on desertion.
+        cap = PMAX * (len(settlements) + len(formations))
+        extra = {"Displaced": numbered_values(cap)}
+        types.update(extra)
+        domains.update(extra)
+        positions = dict(zip(regions, coords))
+        def distance(z, s):
+            x, y = positions[z]
+            u, v = positions[settlement_region[s]]
+            return max(abs(x-u), abs(y-v), abs(x-u+y-v))
+        add("catchment", ("Region",), "Settlement",
+            lambda z: min(settlements, key=lambda s: distance(z, s)), observe=True)
+        add("displaced", ("Settlement",), "Displaced", lambda s: "0", mutable=True)
+        add("displaced_hunger", ("Settlement",), "Hunger", lambda s: "0", mutable=True)
+        add("displaced_consumed", ("Settlement",), "Quantity", lambda s: "0", mutable=True)
+        add("displaced_deaths", ("Settlement",), "Population", lambda s: "0", mutable=True)
+        add("resettled", ("Settlement",), "Population", lambda s: "0", mutable=True)
+        add("civilian_deaths", ("Settlement",), "Population", lambda s: "0", mutable=True)
+        add("displaced_gain", ("Displaced",), "Displaced", lambda p: str(min(cap, int(p)+1)))
+        add("displaced_loss", ("Displaced",), "Displaced", lambda p: str(max(0, int(p)-1)))
+        add("displaced_need", ("Displaced",), "Quantity", lambda p: str(min(QMAX, (int(p)+1)//2)))
+        add("displaced_feedable", ("Displaced",), "Bool", lambda p: int(p) <= 2*QMAX)
+        add("leg_cost", ("Strength", "RouteDistance"), "Quantity",
+            lambda p, r: str(QMAX if r == "unreachable" else min(QMAX, ((int(p)+1)//2)*int(r))))
+        add("leg_feasible", ("Strength", "RouteDistance"), "Bool",
+            lambda p, r: r != "unreachable" and ((int(p)+1)//2)*int(r) <= QMAX)
+        add("operation_reserve", ("Strength",), "Quantity",
+            lambda p: str(4*((int(p)+1)//2)))
+        add("return_reserve", ("Strength",), "Quantity",
+            lambda p: str(2*((int(p)+1)//2)))
     return {"name": "world", "declarations": declarations}
 
 def ask_quote(stock):
@@ -378,7 +421,7 @@ def grain_yield(fertility, season, population, allocation):
 
 
 def specification(c, *, modular=True, phase=5):
-    if phase not in (1, 2, 3, 4, 5):
+    if phase not in (1, 2, 3, 4, 5, 6):
         raise ValueError("unsupported Interregnum phase")
     names = json.loads((ROOT / "world.json").read_text())["modules"]
     if phase >= 2:
@@ -392,6 +435,12 @@ def specification(c, *, modular=True, phase=5):
     if phase >= 5:
         names = [{"economy_political": "economy_intentional", "military_political": "military_intentional",
                   "politics": "politics_intentional", "commerce": "commerce_intentional"}.get(name, name)
+                 for name in names]
+    if phase >= 6:
+        names = [{"economy_intentional": "economy_sustainable",
+                  "military_intentional": "military_sustainable",
+                  "politics_intentional": "politics_sustainable",
+                  "commerce_intentional": "commerce_sustainable"}.get(name, name)
                  for name in names]
     parts = [world_module(c, phase=phase)] + [
         json.loads((ROOT / "modules" / (name + ".json")).read_text())
@@ -410,13 +459,14 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--failed-harvest", action="append", default=None)
     parser.add_argument("--closed-road", action="append", default=None)
-    parser.add_argument("--phase", choices=(1, 2, 3, 4, 5), type=int, default=5)
+    parser.add_argument("--phase", choices=(1, 2, 3, 4, 5, 6), type=int, default=5)
+    parser.add_argument("--geography", choices=("legacy", "shuffled"), default="legacy")
     parser.add_argument("--monolithic", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         c = configuration(args.size, days=args.days, seed=args.seed,
-                          failed_harvests=args.failed_harvest, closed_roads=args.closed_road)
+                          failed_harvests=args.failed_harvest, closed_roads=args.closed_road, geography=args.geography)
         raw = specification(c, modular=not args.monolithic, phase=args.phase)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(raw, separators=(",", ":"), ensure_ascii=True) + "\n")
