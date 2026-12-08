@@ -2,7 +2,7 @@
 
 ## Build
 
-Check out libcat89 at bbae6c085d111fdec92146c02961d94a6d5f08f8
+Check out libcat89 at d76324e77c0fe4744e293b394eed2b52e2e5df7a
 (on v2-transition, based on v2-extensible) and run its own verification gates first.
 
     CAT89_SOURCE=/absolute/path/to/libcat89 python -m pip install ./bindings/cat89
@@ -421,3 +421,12 @@ Python implementation remains a differential oracle. Refreshes, admission,
 visibility, scheduling and verification still use the existing evaluator.
 See [native mechanics migration](native-mechanics.md) for the architecture
 and acceptance gates.
+
+The native expression migration compiles maximal quantifier-free typed
+fragments to finite DAGs. The C interpreter validates nominal types,
+operand topology, arities and table shapes, and executes the fragments
+without callbacks. Dense quantifiers reduce in C, including empty fibres;
+Python still binds variables and observation scope, plans sparse joins,
+and orchestrates fixed-point closure. The old physical interpreter can
+be selected for differential tests via InferencePlan(expression_backend=
+"python"). The independent dense reference evaluator is unchanged.
