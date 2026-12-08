@@ -17,7 +17,7 @@ denial semantics, and explicit unknown/resource exhaustion.
 
 ## First increment
 
-The CFFI build pins v2-transition (d76324e77c0fe4744e293b394eed2b52e2e5df7a),
+The CFFI build pins v2-transition (5bf2d77551616f78f2089a08f067c8de7b22b9b6),
 branched from v2-extensible at 820a0d745745f7fbc3df19bc8099a3702ce6d29f, and uses libcat89's
 dependency resolver rather than enumerating src/*.c. The constraint binding
 calls the native solver (or opt-in Z3) without Python callbacks. The common
@@ -121,3 +121,30 @@ native migration steps, not completed features. C table buffers are cached
 on immutable map wrappers and contain copied ordinal data; native fragment
 fusion changes subexpression cache granularity. Performance and memory
 must be compared before further optimization or deletion of the oracle.
+
+## Third increment: native ordinal query primitives
+
+libcat89's ordinal_query extension owns Cartesian enumeration with fixed
+coordinates, cardinality-based conjunction selection, stable projection
+representatives, equality indexes and bounded streaming of matching row
+pairs. Petrell uses these by default, caching state-independent guard
+schedules and bypassing distinct indexing where uniqueness is guaranteed.
+State-local native indexes are discarded with the evaluator or recursive
+approximant. Residual evaluation and dictionary binding remain in Python.
+This is not yet a full native relational interpreter: expression scope,
+join recognition, predicate dependency scheduling, SCC orchestration and
+refresh/decision resolution remain host responsibilities. Do not duplicate
+SCC analysis already exposed by libcat89's separate graph extension; assess
+its provider requirements when converging the branches.
+
+Acceptance run 48126665837 (Petrell 0c6898c857d65957deb2a2d97f1bc7f772a07a62):
+strict C89 native suites, 24 binding tests and 110 categorical tests in
+both native-only and Z3 builds passed. Seven-day miniature phase-5 and
+phase-6 audited runs matched the original baseline's event journals and
+final digests exactly. CPU seconds (single same-job matched runs):
+phase 5 baseline 0.285286, candidate 0.279639; phase 6 baseline 0.302660,
+candidate 0.298006. These small differences do not establish a speedup.
+Longitudinal and large-world performance remain unmeasured; memory and
+worst-case hash behavior need profiling. The query row budget is not a
+hard byte budget. The original Python physical interpreter remains the
+migration oracle, including its original binding and equality-join code.
