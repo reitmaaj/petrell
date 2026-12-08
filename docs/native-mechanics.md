@@ -17,7 +17,7 @@ denial semantics, and explicit unknown/resource exhaustion.
 
 ## First increment
 
-The CFFI build pins v2-transition (bbae6c085d111fdec92146c02961d94a6d5f08f8),
+The CFFI build pins v2-transition (d76324e77c0fe4744e293b394eed2b52e2e5df7a),
 branched from v2-extensible at 820a0d745745f7fbc3df19bc8099a3702ce6d29f, and uses libcat89's
 dependency resolver rather than enumerating src/*.c. The constraint binding
 calls the native solver (or opt-in Z3) without Python callbacks. The common
@@ -102,3 +102,22 @@ scenario files unchanged while migrating mechanics.
 The initial binding and effect migration have not yet been verified with a native
 build or measured on Interregnum. Do not infer success from the existence
 of these commands or tests.
+
+## Second increment: finite expression execution
+
+The native finset_expr extension evaluates typed topological DAGs over
+finite ordinal columns and row-major total function tables. It also
+implements Boolean fibre quantification. Native execution is the default
+for the main evaluator; the original Python physical interpreter remains
+available through InferencePlan(expression_backend="python"). The same
+Interregnum phase 5/6 trajectory tests compare both expression and effect
+execution. Nominal typing, checked shape arithmetic, eager semantics,
+output atomicity, and independent reference checks remain explicit.
+
+The host still compiles source specifications and binds quantifier variables,
+plans indexed existential joins, handles observation scopes, orchestrates
+SCC closure, manages refreshes, and resolves decisions. Those are subsequent
+native migration steps, not completed features. C table buffers are cached
+on immutable map wrappers and contain copied ordinal data; native fragment
+fusion changes subexpression cache granularity. Performance and memory
+must be compared before further optimization or deletion of the oracle.
