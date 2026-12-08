@@ -1,0 +1,54 @@
+mod PETRELL-TREASURE is
+  protecting BOOL .
+  sorts Actor Action Choices View World .
+  ops alice bob finished : -> Actor [ctor] .
+  ops take pass : -> Action [ctor] .
+  op nil : -> Choices [ctor] .
+  op cons : Action Choices -> Choices [ctor] .
+  op treasureAvailable : -> View [ctor] .
+  op initial : -> World [ctor] .
+  op waiting : Action -> World [ctor] .
+  op won : Actor -> World [ctor] .
+  op unclaimed : -> World [ctor] .
+  op request : World Actor Action -> World [ctor] .
+  op turn : World -> Actor .
+  op observe : World Actor -> View .
+  op options : View -> Choices .
+  op exclusive : World -> Bool .
+  op nobodyWins : World -> Bool .
+  var A : Actor .
+  var I : Action .
+  var W : World .
+
+  eq turn(initial) = alice .
+  eq turn(waiting(I)) = bob .
+  eq turn(won(A)) = finished .
+  eq turn(unclaimed) = finished .
+
+  eq observe(initial, alice) = treasureAvailable .
+  eq observe(waiting(I), bob) = treasureAvailable .
+  eq options(treasureAvailable) = cons(take, cons(pass, nil)) .
+
+  rl [submit-a] : request(initial, alice, I) => waiting(I) .
+  rl [both-a] : request(waiting(take), bob, take) => won(alice) .
+  rl [both-b] : request(waiting(take), bob, take) => won(bob) .
+  rl [only-a] : request(waiting(take), bob, pass) => won(alice) .
+  rl [only-b] : request(waiting(pass), bob, take) => won(bob) .
+  rl [neither] : request(waiting(pass), bob, pass) => unclaimed .
+
+  eq exclusive(initial) = true .
+  eq exclusive(waiting(I)) = true .
+  eq exclusive(won(alice)) = true .
+  eq exclusive(won(bob)) = true .
+  eq exclusive(unclaimed) = true .
+  eq exclusive(W) = false [owise] .
+  eq nobodyWins(won(A)) = false .
+  eq nobodyWins(W) = true [owise] .
+endm
+
+smod PETRELL-TREASURE-STRATEGY is
+  protecting PETRELL-TREASURE .
+  strat resolve @ World .
+  sd resolve := top(submit-a) | top(both-a) | top(both-b)
+              | top(only-a) | top(only-b) | top(neither) .
+endsm
