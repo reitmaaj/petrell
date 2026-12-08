@@ -319,7 +319,7 @@ game format, inference and proof obligations.
     python -m petrell.categorical examples/categorical/wumpus/game.json
     python -m petrell.categorical examples/categorical/psyche/game.json --human none --order random --seed 7
 
-The native binding pins libcat89's experimental extensibility revision.
+The native binding pins libcat89's experimental finite-transition revision (based on v2-extensible).
 This is an initial implementation, not a claim that the native build or
 test gates have passed.
 
@@ -357,3 +357,7 @@ and uncertain military and market outcomes.
 
 For the native-mechanics migration plan and matched Interregnum
 acceptance benchmark, see [native mechanics](docs/native-mechanics.md).
+
+Ordinary outcome point writes now execute in libcat89. The original Python
+implementation remains only as a differential-test oracle. Other mechanics
+still use the existing evaluator.
