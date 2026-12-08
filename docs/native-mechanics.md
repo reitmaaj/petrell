@@ -17,11 +17,18 @@ denial semantics, and explicit unknown/resource exhaustion.
 
 ## First increment
 
-The CFFI build pins the v2-extensible revision and uses libcat89's
+The CFFI build pins v2-transition (bbae6c085d111fdec92146c02961d94a6d5f08f8),
+branched from v2-extensible at 820a0d745745f7fbc3df19bc8099a3702ce6d29f, and uses libcat89's
 dependency resolver rather than enumerating src/*.c. The constraint binding
 calls the native solver (or opt-in Z3) without Python callbacks. The common
 libcat89 wrapper validates SAT witnesses. Operational errors and UNKNOWN
-never imply UNSAT. The game loop still uses the existing evaluator.
+never imply UNSAT. The first native mechanics operation is cat89_finset_transition_apply:
+a family of finite functions and precomputed point assignments produce a
+new immutable family, atomically rejecting duplicate writes. Petrell's
+Game._apply calls that operation; Game._apply_reference remains an
+independent migration oracle. Field expressions and refreshes still use
+the Python evaluator. The current binding reconstructs Python tuples and
+can copy changed maps twice, so performance must be measured, not assumed.
 No change to the Interregnum scenario or its policies is part of this
 increment.
 
@@ -92,6 +99,6 @@ Expand to perturbations, sustainability, longitudinal and held-out suites
 after smoke and miniature acceptance. Keep the existing phases and
 scenario files unchanged while migrating mechanics.
 
-The initial binding migration has not yet been verified with a native
+The initial binding and effect migration have not yet been verified with a native
 build or measured on Interregnum. Do not infer success from the existence
 of these commands or tests.
