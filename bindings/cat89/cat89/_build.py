@@ -20,7 +20,15 @@ with_z3 = os.environ.get("CAT89_WITH_Z3", "0")
 if with_z3 not in ("0", "1"):
     raise ValueError("CAT89_WITH_Z3 must be 0 or 1")
 with_z3 = with_z3 == "1"
-extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr", "ordinal_query", "game_search_native", "game_program"]
+with_highs = os.environ.get("CAT89_WITH_HIGHS", "0")
+if with_highs not in ("0", "1"):
+    raise ValueError("CAT89_WITH_HIGHS must be 0 or 1")
+with_highs = with_highs == "1"
+extensions = ["free", "finset", "span", "reachability", "fixpoint", "solver_native", "finset_transition", "finset_expr", "ordinal_query", "game_search_native", "game_program", "networkopt"]
+if with_highs:
+    extensions.append("solver_highs")
+highs_cflags = shlex.split(os.environ.get("HIGHS_CFLAGS", "-isystem /usr/include/highs -Wno-error=unused-function"))
+highs_libs = shlex.split(os.environ.get("HIGHS_LIBS", "-lhighs")) if with_highs else []
 if with_z3:
     extensions.append("solver_z3")
 z3_cflags = shlex.split(os.environ.get("Z3_CFLAGS", ""))
@@ -59,7 +67,8 @@ def native_archive():
     for index, name in enumerate(sources):
         source = root / name
         target = build / (str(index) + "-" + source.stem + ".o")
-        extra = z3_cflags if name.startswith("extensions/solver_z3/") else []
+        extra = (z3_cflags if name.startswith("extensions/solver_z3/") else
+                 highs_cflags if name.startswith("extensions/solver_highs/") else [])
         subprocess.run(cc + ["-std=c89", "-pedantic-errors", "-Wall", "-Wextra",
                              "-Werror", optimization, "-fPIC", "-I" + str(root / "include"),
                              "-I" + str(root / "src")] + extra +
@@ -225,6 +234,38 @@ cat89_status cat89_constraint_table(cat89_constraint_problem *, size_t, const si
 size_t cat89_constraint_variable_count(const cat89_constraint_problem *);
 cat89_status cat89_constraint_validate(const cat89_constraint_problem *,
                                       const size_t *, size_t, int *);
+typedef struct cat89_opt_problem cat89_opt_problem;
+typedef struct cat89_opt_bounds {
+    int has_lower;
+    int has_upper;
+    double lower;
+    double upper;
+} cat89_opt_bounds;
+typedef struct cat89_opt_variable {
+    cat89_opt_bounds bounds;
+    double cost;
+    int integral;
+} cat89_opt_variable;
+typedef struct cat89_networkopt_arc {
+    size_t tail;
+    size_t head;
+    cat89_opt_variable flow;
+} cat89_networkopt_arc;
+typedef enum cat89_opt_result {
+    CAT89_OPT_UNKNOWN = 0, CAT89_OPT_OPTIMAL, CAT89_OPT_FEASIBLE,
+    CAT89_OPT_INFEASIBLE, CAT89_OPT_UNBOUNDED, CAT89_OPT_INFEASIBLE_OR_UNBOUNDED
+} cat89_opt_result;
+typedef struct cat89_opt_options {
+    double tolerance;
+    double relative_gap;
+    unsigned time_limit_ms;
+} cat89_opt_options;
+cat89_status cat89_networkopt_model(size_t, const double *, size_t,
+    const cat89_networkopt_arc *, const cat89_allocator *, cat89_opt_problem **);
+void cat89_opt_release(cat89_opt_problem *);
+int petrell_cat89_has_highs(void);
+cat89_status petrell_cat89_optimize(const cat89_opt_problem *,
+    const cat89_opt_options *, double *, size_t, cat89_opt_result *, double *);
 int petrell_cat89_has_z3(void);
 cat89_status petrell_cat89_solve(const cat89_constraint_problem *, int,
     const cat89_constraint_options *, size_t *, size_t, cat89_constraint_result *);
@@ -421,6 +462,10 @@ ffibuilder.set_source("cat89._native", """
 #include <cat89/finset_expr.h>
 #include <cat89/ordinal_query.h>
 #include <cat89/constraint.h>
+#include <cat89/networkopt.h>
+#ifdef PETRELL_CAT89_WITH_HIGHS
+#include <cat89/solver_highs.h>
+#endif
 #include <cat89/solver_native.h>
 #include <cat89/game_search_native.h>
 #include <cat89/game_program.h>
@@ -462,6 +507,33 @@ static cat89_status petrell_cat89_game_search(
 #include <cat89/solver_z3.h>
 #endif
 
+static int petrell_cat89_has_highs(void)
+{
+#ifdef PETRELL_CAT89_WITH_HIGHS
+    return 1;
+#else
+    return 0;
+#endif
+}
+
+static cat89_status petrell_cat89_optimize(const cat89_opt_problem *p,
+    const cat89_opt_options *options, double *x, size_t count,
+    cat89_opt_result *out, double *objective)
+{
+#ifdef PETRELL_CAT89_WITH_HIGHS
+    return cat89_opt_solve(p, cat89_solver_highs_run, NULL, options,
+                          x, count, out, objective);
+#else
+    (void)p;
+    (void)options;
+    (void)x;
+    (void)count;
+    (void)objective;
+    *out = CAT89_OPT_UNKNOWN;
+    return CAT89_NOT_SUPPORTED;
+#endif
+}
+
 static int petrell_cat89_has_z3(void)
 {
 #ifdef PETRELL_CAT89_WITH_Z3
@@ -491,5 +563,6 @@ static cat89_status petrell_cat89_solve(const cat89_constraint_problem *problem,
 """, include_dirs=[str(root / "include")], extra_objects=[str(native_archive())],
      extra_compile_args=[optimization],
      define_macros=([("PETRELL_CAT89_WITH_Z3", "1")] if with_z3 else []) +
-                   ([("PETRELL_CAT89_WITH_OPENSPIEL", "1")] if with_openspiel else []),
-     extra_link_args=z3_libs + openspiel_libs)
+                   ([("PETRELL_CAT89_WITH_OPENSPIEL", "1")] if with_openspiel else []) +
+                   ([("PETRELL_CAT89_WITH_HIGHS", "1")] if with_highs else []),
+     extra_link_args=z3_libs + highs_libs + openspiel_libs)

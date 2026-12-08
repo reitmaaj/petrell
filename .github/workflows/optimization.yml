@@ -1,0 +1,44 @@
+name: Interregnum optimization
+on:
+  push:
+    branches: [interregnum-optimization]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned libcat89
+        run: |
+          git clone https://github.com/reitmaaj/libcat89.git "$RUNNER_TEMP/libcat89"
+          git -C "$RUNNER_TEMP/libcat89" checkout 5c7fe82ea6e76f6cdbc5c12b3490fde6be930cf6
+      - name: Verify ordinary binding without HiGHS
+        run: |
+          python -m pip install cffi
+          make binding CAT89_SOURCE="$RUNNER_TEMP/libcat89"
+          python -c "from cat89 import has_highs; assert not has_highs()"
+          make test-binding
+          make test-categorical
+      - name: Build pinned HiGHS
+        run: |
+          git clone --depth 1 --branch v1.11.0 https://github.com/ERGO-Code/HiGHS.git "$RUNNER_TEMP/highs-src"
+          cmake -S "$RUNNER_TEMP/highs-src" -B "$RUNNER_TEMP/highs-build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/highs-install" -DCMAKE_INSTALL_LIBDIR=lib
+          cmake --build "$RUNNER_TEMP/highs-build" --parallel 2
+          cmake --install "$RUNNER_TEMP/highs-build"
+      - name: Test HiGHS and run snapshot benchmarks
+        run: |
+          export HIGHS_CFLAGS="-isystem $RUNNER_TEMP/highs-install/include/highs"
+          export HIGHS_LIBS="-L$RUNNER_TEMP/highs-install/lib -Wl,-rpath,$RUNNER_TEMP/highs-install/lib -lhighs"
+          make binding WITH_HIGHS=1 CAT89_SOURCE="$RUNNER_TEMP/libcat89"
+          python -c "from cat89 import has_highs; assert has_highs()"
+          make test-binding
+          make bench-interregnum-optimization SIZE=miniature REPEATS=30
+          make bench-interregnum-optimization SIZE=standard REPEATS=30
+          make bench-interregnum-optimization SIZE=miniature REPEATS=30 OPTIMIZATION_FLAGS=--integral
+          make bench-interregnum-optimization SIZE=standard REPEATS=30 SNAPSHOT_ROUNDS=100 FAILED_HARVEST=greyhaven
+          make bench-interregnum-optimization SIZE=miniature PHASE=6 REPEATS=30 SNAPSHOT_ROUNDS=100

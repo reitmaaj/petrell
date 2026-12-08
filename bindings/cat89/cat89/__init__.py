@@ -22,3 +22,7 @@ __all__ += ["SearchResult", "search_game", "has_openspiel"]
 from .game_program import GameProgram
 
 __all__ += ["GameProgram"]
+
+from .optimization import FlowArc, FlowSolution, NetworkFlow, has_highs
+
+__all__ += ["FlowArc", "FlowSolution", "NetworkFlow", "has_highs"]

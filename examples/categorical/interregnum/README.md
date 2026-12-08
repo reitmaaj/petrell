@@ -414,3 +414,32 @@ refugee agents), finite settlement capacity, resident-first food
 allocation, heuristic military policy and the absence of natural
 population growth. Phase 6 is an experimental candidate, not an
 established calibration.
+
+## Read-only numerical optimization benchmark
+
+The interregnum-optimization branch pins the combined libcat89 transition
+and optimization revision 5c7fe82ea6e76f6cdbc5c12b3490fde6be930cf6. Build with an installed HiGHS:
+
+    make binding WITH_HIGHS=1 CAT89_SOURCE=/path/to/libcat89
+    make test-binding
+    make bench-interregnum-optimization SIZE=standard REPEATS=10
+    make bench-interregnum-optimization SIZE=miniature SNAPSHOT_ROUNDS=100
+    make bench-interregnum-optimization SIZE=standard OPTIMIZATION_FLAGS=--integral
+
+The benchmark reads a committed world snapshot, constructs a directed
+minimum-cost grain-relief network from real road availability, settlement
+stocks, and population, and calls the libcat89 network builder and HiGHS.
+The objective minimizes unmet reserve demand before road cost. Artificial
+shortage arcs report unfulfilled demand without creating grain. Reserve
+days and per-road capacities are experimental assumptions, not game
+rules. The benchmark reports model size, build and solve time, delivery,
+shortage, and the unchanged state digest. It does not execute transfers,
+replace agent decision policies, or grant in-game actors privileged
+information. The existing categorical benchmarks remain unchanged.
+
+The benchmark also supports PHASE=6 and snapshots after committed
+activations. CI uses thirty repeats, compares each result against an
+independent capacity/conservation/objective audit, and includes an
+evolving world with a harvest failure. The reported objective and
+shortage are verified for every solve. Timings distinguish construction,
+first solve and subsequent solves; fresh contexts are used throughout.
