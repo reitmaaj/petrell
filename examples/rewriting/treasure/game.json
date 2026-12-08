@@ -1,0 +1,8 @@
+{
+  "module": "PETRELL-TREASURE-STRATEGY",
+  "sources": [
+    "treasure.maude"
+  ],
+  "initial": "initial",
+  "strategy": "resolve"
+}
