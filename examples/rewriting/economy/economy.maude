@@ -37,8 +37,8 @@ mod PETRELL-ECONOMY is
   crl [trade] :
     request(market(money(buyer, M) money(seller, N)
                    grain(buyer, G) grain(seller, H)), buyer, buy)
-    => market(money(buyer, M - 1) money(seller, N + 1)
-              grain(buyer, G + 1) grain(seller, H - 1))
+    => market(money(buyer, sd(M, 1)) money(seller, N + 1)
+              grain(buyer, G + 1) grain(seller, sd(H, 1)))
     if M > 0 /\ H > 0 .
   rl [close] : request(market(X), buyer, pass) => closed(X) .
 
