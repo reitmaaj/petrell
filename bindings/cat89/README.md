@@ -51,3 +51,8 @@ The expression binding accepts topologically ordered, nominally typed
 DAGs of constants, input columns, total lookups, equality, Boolean
 operators and conditionals. libcat89 validates and executes them without
 Python callbacks. Boolean fibre reduction implements exists and forall.
+
+The ordinal query binding exposes bounded Cartesian enumeration,
+conjunction ordering, stable distinct projections and reusable equality
+indexes. JoinProbe streams matching pairs in bounded batches; duplicate
+keys retain ascending witness order and no dense join matrix is allocated.
