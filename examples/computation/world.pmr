@@ -11,3 +11,7 @@ coefficient("demand", V, 1) :- lane(V, Cost, Cap).
 open(T) -> pending(T), send("solver", "compute", T, "transport").
 pending(T), recv("solver", "result", T, "completed", "optimal"), recv("solver", "allocation", T, "road", R), recv("solver", "allocation", T, "river", W), recv("solver", "cost", T, C) -> closed(T), shipped("road", R), shipped("river", W), transport_cost(C).
 pending(T), recv("solver", "result", T, "completed", "infeasible") -> failed(T, "infeasible").
+pending(T), recv("solver", "result", T, "error", O) -> failed(T, "error").
+pending(T), recv("solver", "result", T, "cancelled", O) -> failed(T, "cancelled").
+pending(T), recv("solver", "result", T, "timeout", O) -> failed(T, "timeout").
+pending(T), recv("solver", "result", T, "completed", "unknown") -> failed(T, "unknown").

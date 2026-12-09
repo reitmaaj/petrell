@@ -237,6 +237,17 @@ def test_real_solvers(provider, module):
     assert net.state("world")[Atom("transport_cost", (11,))] == 1
 
 
+def test_failure_never_exports_assignment_rows():
+    class Bad(Reference):
+        def compute(self, req):
+            return Response(req.id, Status.ERROR, "feasible",
+                            Value.of({"assignments": [["road", 2]]}))
+    net, _ = setup_network(provider=Bad())
+    net.superstep()
+    net.superstep()
+    assert not any(a.name == "recv" and a.args[1] == "allocation" for a in net.state("world"))
+
+
 def test_smtlib():
     pytest.importorskip("z3")
     registry = standard_registry()

@@ -22,6 +22,10 @@ class Binding:
             raise ValueError("invalid binding identity")
         if type(self.inputs) is not tuple or type(self.outputs) is not tuple:
             raise ValueError("bindings require immutable tuples")
+        if any(type(row) is not tuple or len(row) != 3 for row in self.inputs):
+            raise ValueError("input bindings require triples")
+        if any(type(row) is not tuple or len(row) != 2 for row in self.outputs):
+            raise ValueError("output bindings require pairs")
         fields, topics = set(), set()
         for field, predicate, arity in self.inputs:
             if type(field) is not str or not field or field in fields:
@@ -105,7 +109,8 @@ class ComputationComponent:
             messages = []
             status, outcome = response.status.value, response.outcome or ""
             try:
-                data = response.payload.unpack()
+                data = ({} if response.status in (ExecutionStatus.ERROR, ExecutionStatus.CANCELLED)
+                        else response.payload.unpack())
                 if not isinstance(data, dict):
                     # An error/unknown result need not contain any rows.
                     if data is not None:

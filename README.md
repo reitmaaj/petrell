@@ -27,6 +27,20 @@ a corresponding world document. Use --world, --brain, --players, --rounds,
 --world-budget, --brain-budget and --seed to customize the demo. This is a local CLI, not a
 secure multiplayer UI.
 
+## Computation participants
+
+PMR/Datalog networks can delegate solver problems through declarative relation
+bindings. HiGHS, Z3 and CP-SAT implement a shared bounded integer-linear
+contract; Z3 also accepts SMT-LIB constraints. The computation API has no
+dependency on a world formalism and solver packages are optional.
+
+    python -m pip install -r requirements-computation.txt
+    python -m examples.computation --provider highs
+    python -m examples.computation --provider cp_sat
+    python -m examples.computation --provider z3
+
+See [computation API and authoring](docs/computation.md).
+
 ## Create your own game
 
 Start with the [game-authoring HOWTO](docs/game-howto.md): build a complete

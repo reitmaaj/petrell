@@ -76,6 +76,11 @@ required. Providers import optional dependencies only on invocation.
   responses, not physical computation already performed. Providers must
   be side-effect-free with respect to the world and retry-safe; no exactly-once
   external effects or durable replay claims. IDs are not globally deduplicated.
+* Values use canonical JSON rather than a binary value algebra. Operation and
+  representation identifiers refer to documented contract schemas; generic
+  schema discovery and validation are not implemented. The output cap applies
+  to encoded payload and evidence, not the fixed response envelope or error's
+  two null placeholders. Error/cancelled responses cannot publish output rows.
 * Only cooperative timeout and registry output-size limits are supported
   by built-in providers; no subprocess isolation, memory enforcement,
   hard wall-clock guarantee, streaming, or asynchronous job scheduling.
