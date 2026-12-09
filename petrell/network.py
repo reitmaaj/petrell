@@ -3,6 +3,7 @@ from collections import Counter, OrderedDict
 from dataclasses import dataclass
 from .pmr import Atom, Document, Transition
 from .evaluator import Evaluator
+from .computation.pmr import ComputationComponent
 
 
 def first(options):
@@ -87,10 +88,13 @@ class Network:
         except UnicodeError as exc:
             raise ValueError('invalid component name') from exc
         self.names = tuple(sorted(components))
-        self._components = {n: (c if isinstance(c, Component) else Component(c))
+        self._components = {n: (c if isinstance(c, (Component, ComputationComponent)) else Component(c))
                             for n, c in components.items()}
-        self._states = {n: Counter(c.document.facts) for n, c in self._components.items()}
+        self._states = {n: (Counter() if isinstance(c, ComputationComponent)
+                            else Counter(c.document.facts)) for n, c in self._components.items()}
         for c in self._components.values():
+            if isinstance(c, ComputationComponent):
+                continue
             if any(h.head.name in ('send', 'recv') for h in c.document.clauses):
                 raise ValueError('message predicates cannot be derived')
             if any(a.name == 'send' for a in c.document.facts):
@@ -100,7 +104,14 @@ class Network:
                for edge in self.channels):
             raise ValueError('invalid channel')
         self._evaluators = {n: Evaluator(c.document.rules, c.document.clauses)
-                            for n, c in self._components.items()}
+                            for n, c in self._components.items()
+                            if not isinstance(c, ComputationComponent)}
+        for name, component in self._components.items():
+            if isinstance(component, ComputationComponent):
+                for source, _ in component.bindings:
+                    if (source not in self._evaluators or (source, name) not in self.channels
+                            or (name, source) not in self.channels):
+                        raise ValueError('computation binding requires bidirectional PMR channel')
         self._phase = None
         self.epoch = 0
         self._trace_names = frozenset()
@@ -127,18 +138,28 @@ class Network:
 
     def derived_at(self, name, state):
         """Evaluate a caller-owned local snapshot, including staged selector state."""
-        return self._evaluators[name].evaluate(state).derived
+        return (self._evaluators[name].evaluate(state).derived if name in self._evaluators
+                else self._no_derived(name))
 
     def state(self, name):
         return self._states[name].copy()
 
+    def _no_derived(self, name):
+        if name not in self._components:
+            raise KeyError(name)
+        return frozenset()
+
     def _derived(self, name, state):
-        return self._evaluators[name].evaluate(state, trusted=True).derived
+        return (self._evaluators[name].evaluate(state, trusted=True).derived
+                if name in self._evaluators else self._no_derived(name))
 
     def derived(self, name):
         return self._derived(name, self._states[name])
 
     def _options(self, name, state):
+        if name not in self._evaluators:
+            self._no_derived(name)
+            return ()
         return self._evaluators[name].evaluate(state, trusted=True).options()
 
     def options(self, name):
@@ -155,7 +176,14 @@ class Network:
             if (not isinstance(dest, str) or not isinstance(topic, str)
                     or (name, dest) not in self.channels):
                 raise ValueError('invalid message route')
-            outgoing.setdefault(dest, Counter())[Atom('recv', (name, topic, *payload))] += count
+            target = self._components[dest]
+            if isinstance(target, ComputationComponent):
+                if topic != 'compute' or count != 1:
+                    raise ValueError('invalid computation message')
+                message = target.capture(name, payload, state, self._derived(name, state))
+            else:
+                message = Atom('recv', (name, topic, *payload))
+            outgoing.setdefault(dest, Counter())[message] += count
             del local[atom]
         return local, outgoing
 
@@ -213,8 +241,25 @@ class Phase:
     def advance(self, name, policy=None):
         """Run up to policy.budget local waves; None/empty selection stops early."""
         self._check()
+        component = self._network._components[name]
+        if isinstance(component, ComputationComponent):
+            if policy is not None:
+                raise ValueError('PMR policy cannot select computation results')
+            before = self._states[name]
+            self._busy = True
+            try:
+                after, outgoing = component.advance(name, before)
+                self._states[name] = after
+                for dest, inbox in outgoing.items():
+                    self._outbox.setdefault(dest, Counter()).update(inbox)
+                if before != after and name in self._network._trace_names:
+                    self._trace.append(WaveEvent(name, self._network.epoch + 1,
+                                                 tuple(before.items()), tuple(after.items()), ()))
+                return int(before != after)
+            finally:
+                self._busy = False
         if policy is None:
-            policy = self._network._components[name].policy
+            policy = component.policy
         state = self._states[name]
         completed = 0
         self._busy = True
