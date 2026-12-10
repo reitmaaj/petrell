@@ -1,0 +1,237 @@
+"""Run the shipped Nim rules in direct T, specialized T, or native M."""
+import argparse
+import json
+from pathlib import Path
+from random import Random
+
+from proteus_bootstrap import core as t, machine, relations as r
+from proteus_bootstrap.internal import S
+
+
+BACKENDS = ("direct-t", "specialized-t", "native-m")
+MOVES = ("1", "2")
+RULES = Path(__file__).with_name("game.json")
+
+
+def tokens(count):
+    return t.L(*(["token"] * count))
+
+
+def configuration(moves):
+    return t.L(*(t.L(move, tokens(int(move))) for move in moves))
+
+
+def rules_program():
+    # Input is (configuration, request). Requests are [operation, pile, move].
+    def empty(expr):
+        return t.E(expr, t.Q(None))
+
+    illegal = t.Q(t.L("illegal"))
+
+    # Remove [units] from [pile], returning a tagged result.
+    pile, units = t.at(0), t.at(1)
+    remove = t.I(
+        empty(units),
+        t.I(empty(pile), t.Q(t.L("win")), t.A(t.Q("continue"), pile)),
+        t.I(empty(pile), illegal, t.C("remove", t.A(t.T(pile), t.T(units)))),
+    )
+
+    # Apply one named move by looking it up in the configured move table.
+    pile, table, move = t.at(0), t.at(1), t.at(2)
+    entry = t.H(table)
+    apply_move = t.I(
+        empty(table), illegal,
+        t.I(t.E(t.at(0, entry), move),
+            t.C("remove", t.A(pile, t.at(1, entry))),
+            t.C("apply_move", t.A(pile, t.T(table), move))),
+    )
+
+    # Enumerate admitted moves using the same removal computation.
+    legal_tail = t.C("legal", t.A(pile, t.T(table)))
+    legal = t.I(
+        empty(table), t.Q(None),
+        t.I(t.E(t.C("remove", t.A(pile, t.at(1, entry))), illegal),
+            legal_tail, t.P(t.at(0, entry), legal_tail)),
+    )
+
+    config, request = t.H(t.X()), t.T(t.X())
+    operation, pile, move = (t.at(i, request) for i in range(3))
+    dispatch = t.I(
+        t.E(operation, t.Q("legal")),
+        t.I(empty(pile), t.Q(None), t.C("legal", t.A(pile, config))),
+        t.I(empty(pile), t.Q(t.L("terminal")),
+            t.C("apply_move", t.A(pile, config, move))),
+    )
+    return t.program(dispatch, remove=remove, apply_move=apply_move, legal=legal)
+
+
+def prepare(moves=MOVES, backends=BACKENDS, *, check_tampering=False):
+    program = rules_program()
+    config = configuration(moves)
+    engines = {}
+    if "direct-t" in backends:
+        engines["direct-t"] = lambda request: t.run(program, (config, request)).value
+    if "specialized-t" in backends or "native-m" in backends:
+        residual = t.run(S, (program, config)).value
+    if "specialized-t" in backends:
+        engines["specialized-t"] = lambda request: t.run(residual, request).value
+    if "native-m" in backends:
+        kernel = r.artifact("T", r.KERNEL)
+        source = r.artifact("T", residual)
+        chain = r.invoke(kernel, "construct", t.L(source, t.L("TM")))
+        _, witnesses, target = t.items(chain)
+        request = r.requested(source, ("TM",), target)
+        language, depth, compiled = r.parts(target)
+        if language != "M" or depth is not None or not r.accepts(kernel, request, chain):
+            raise ValueError("the TM chain failed verification")
+        if check_tampering:
+            replacement = r.artifact("M", (t.L(t.L("input")), None))
+            altered = t.L(source, witnesses, replacement)
+            forged_request = r.requested(source, ("TM",), replacement)
+            if (r.accepts(kernel, request, altered)
+                    or r.accepts(kernel, forged_request, altered)):
+                raise ValueError("the verifier accepted an altered TM target")
+        engines["native-m"] = lambda arg: machine.run(compiled, arg).value
+    return engines
+
+
+def legal_moves(engine, pile):
+    return tuple(t.items(engine(t.L("legal", tokens(pile), None))))
+
+
+def other(actor):
+    return {"white": "black", "black": "white"}[actor]
+
+
+def transition(engine, pile, actor, move):
+    result = tuple(t.items(engine(t.L("step", tokens(pile), move))))
+    match result:
+        case ("continue", rest):
+            return "continue", len(tuple(t.items(rest))), other(actor), None
+        case ("win",):
+            return "win", 0, other(actor), actor
+        case ("terminal",):
+            return "terminal", pile, actor, other(actor)
+        case ("illegal",):
+            return "illegal", pile, actor, None
+        case _:
+            raise ValueError(f"unexpected T result {result!r}")
+
+
+def reference_position(game, state):
+    pile_field = next(i for i, field in enumerate(game.spec.fields) if field.name == "pile")
+    pile = int(game.spec.decode("Pile", state.values[pile_field][0]))
+    actor = game.current_controller(state)
+    return pile, actor
+
+
+def reference_menu(game, state, actor):
+    return {dict(command.arguments)["n"]: command for command in game.decisions(state, actor)}
+
+
+def reference_step(game, state, menu, move):
+    pile, actor = reference_position(game, state)
+    if game.finished(state):
+        return ("terminal", pile, actor, reference_winner(game, state)), state
+    if move not in menu:
+        return ("illegal", pile, actor, None), state
+    after, _ = game.execute(state, menu[move], rng=Random(0))
+    next_pile, next_actor = reference_position(game, after)
+    winner = reference_winner(game, after)
+    return ("win" if game.finished(after) else "continue", next_pile, next_actor, winner), after
+
+
+def reference_winner(game, state):
+    # Evaluate the same declared win predicates used by Petrell's search.
+    evaluator = game._evaluator(state)
+    winners = [actor for actor, predicate in zip(game.players, game.spec.search[1])
+               if evaluator.scalar(predicate)]
+    if len(winners) > 1:
+        raise ValueError("Petrell declared multiple winners")
+    return next(iter(winners), None)
+
+
+def compare(backend, pile, actor, move, actual, expected):
+    if actual != expected:
+        raise ValueError(
+            f"{backend}: pile={pile}, actor={actor}, move={move}: "
+            f"expected {expected!r}, got {actual!r}"
+        )
+
+
+def verify():
+    from petrell.categorical.game import Game
+
+    engines = prepare(check_tampering=True)
+    spec = json.loads(RULES.read_text())
+    for pile in range(13):
+        for actor in ("white", "black"):
+            spec["fields"]["pile"]["initial"] = [str(pile)]
+            spec["fields"]["turn"]["initial"] = [actor]
+            game = Game.compile(spec)
+            state = game.initial_state()
+            menu = reference_menu(game, state, actor)
+            for backend, engine in engines.items():
+                compare(backend, pile, actor, "legal",
+                        tuple(sorted(legal_moves(engine, pile))), tuple(sorted(menu)))
+            for move in (*MOVES, "unknown"):
+                expected, _ = reference_step(game, state, menu, move)
+                for backend, engine in engines.items():
+                    compare(backend, pile, actor, move,
+                            transition(engine, pile, actor, move), expected)
+
+    one_only = prepare(("1",))
+    for backend, engine in one_only.items():
+        compare(backend, 2, "white", "legal", legal_moves(engine, 2), ("1",))
+        compare(backend, 2, "white", "2", transition(engine, 2, "white", "2"),
+                ("illegal", 2, "white", None))
+
+    game = Game.compile(json.loads(RULES.read_text()))
+    state = game.initial_state()
+    positions = dict.fromkeys(engines, reference_position(game, state))
+    for move in ("2", "1", "2", "1", "2", "1", "2", "1"):
+        pile, actor = reference_position(game, state)
+        expected, state = reference_step(game, state, reference_menu(game, state, actor), move)
+        if expected[0] not in ("continue", "win"):
+            raise ValueError(f"invalid replay move {move} at pile {pile}")
+        for backend, engine in engines.items():
+            actual = transition(engine, *positions[backend], move)
+            compare(backend, pile, actor, move, actual, expected)
+            positions[backend] = actual[1:3]
+    if not game.finished(state):
+        raise ValueError("the replay did not finish")
+    print("PASS: 26 positions, all three backends, eight-turn replay, "
+          "alternate configuration, and altered-chain rejection")
+
+
+def play(backend):
+    engine = prepare(backends=(backend,))[backend]
+    pile, actor = 12, "white"
+    while True:
+        moves = ", ".join(legal_moves(engine, pile))
+        try:
+            move = input(f"{actor}, {pile} tokens. Take {moves}> ").strip()
+        except EOFError:
+            print()
+            return
+        status, pile, actor, winner = transition(engine, pile, actor, move)
+        if status == "illegal":
+            print("Illegal move.")
+        if winner is not None:
+            print(f"{winner} wins.")
+            return
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true", help="compare all paths with Petrell")
+    parser.add_argument("--backend", choices=BACKENDS, default="native-m")
+    args = parser.parse_args()
+    if args.verify:
+        verify()
+    else:
+        play(args.backend)
+
+
+if __name__ == "__main__":
+    main()
