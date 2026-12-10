@@ -1,4 +1,6 @@
 """Transport and execution contracts; no dependency on a world formalism."""
+from __future__ import annotations
+
 from dataclasses import dataclass, fields
 from enum import Enum
 import json
@@ -162,15 +164,17 @@ class Registry:
     def compute(self, name, request):
         if not self.supports(name, request.operation, request.representation,
                              request.limits):
-            return failure(request, "unsupported provider, operation, representation or limit")
-        try:
-            response = self._providers[name][0].compute(request)
-            if not isinstance(response, Response) or response.request_id != request.id:
-                return failure(request, "invalid provider response")
-        except Exception as exc:
-            # Do not export arbitrary provider exception text into player views.
-            return failure(request, type(exc).__name__)
+            response = failure(request, "unsupported provider, operation, representation or limit")
+        else:
+            try:
+                response = self._providers[name][0].compute(request)
+                if not isinstance(response, Response) or response.request_id != request.id:
+                    response = failure(request, "invalid provider response")
+            except Exception as exc:
+                # Do not export arbitrary provider exception text into player views.
+                response = failure(request, type(exc).__name__)
         cap = request.limits.output_bytes
         if cap is not None and len(response.payload.data) + len(response.evidence.data) > cap:
+            # The fixed protocol envelope is exempt; two null values occupy 8 bytes.
             return Response(request.id, ExecutionStatus.ERROR)
         return response
