@@ -1,0 +1,27 @@
+{
+  "provider": "highs",
+  "operation": "linear.optimize/v1",
+  "representation": "integer-linear/v1",
+  "inputs": {
+    "variables": [
+      "variable",
+      4
+    ],
+    "constraints": [
+      "constraint",
+      3
+    ],
+    "coefficients": [
+      "coefficient",
+      3
+    ]
+  },
+  "outputs": {
+    "assignments": "allocation",
+    "objective": "cost"
+  },
+  "limits": {
+    "timeout_ms": 5000,
+    "output_bytes": 65536
+  }
+}
