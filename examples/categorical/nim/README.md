@@ -25,7 +25,7 @@ just test-proteus-nim
 just play-proteus-nim native-m
 ```
 
-Choose `direct-t`, `specialized-t`, or `native-m` for two-player play.
+Choose `direct-t`, `specialized-t`, `native-m`, or `native-lambda` for two-player play.
 The same T program supplies legal moves and transitions. Proteus's
 specializer binds the removal table once. The native M path checks the
 translation chain before running the compiled rules.
@@ -56,3 +56,19 @@ stop the turn. Use `PYTHON` to select a different interpreter.
 The solver test compares every backend and each pile size from zero to
 twelve with an independent backward-induction oracle, for both the take-one
 and take-one-or-two rules.
+
+## Swap the source formalism
+
+`native-lambda` runs independently authored Lambda rules through Proteus's
+native Lambda runner. It uses the same game observations and solver adapter
+as the T source.
+
+```sh
+just play-proteus-nim-solver highs native-lambda black
+just test-proteus-nim-roots highs
+```
+
+The root check compares complete solver requests and selected moves at every
+pile for both removal tables, then replays both games. It disables the T
+evaluator and M VM while Lambda produces its solver input. This swaps the
+game's source formalism. The Proteus bootstrap seed is outside this check.

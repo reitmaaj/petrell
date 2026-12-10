@@ -1,5 +1,6 @@
 """Run the shipped Nim rules in direct T, specialized T, or native M."""
 import argparse
+from functools import cache
 import json
 from pathlib import Path
 from random import Random
@@ -8,7 +9,7 @@ from proteus_bootstrap import core as t, machine, relations as r
 from proteus_bootstrap.internal import S
 
 
-BACKENDS = ("direct-t", "specialized-t", "native-m")
+BACKENDS = ("direct-t", "specialized-t", "native-m", "native-lambda")
 MOVES = ("1", "2")
 PROVIDERS = ("z3", "highs", "cp_sat")
 RULES = Path(__file__).with_name("game.json")
@@ -67,9 +68,14 @@ def rules_program():
 
 
 def prepare(moves=MOVES, backends=BACKENDS, *, check_tampering=False):
-    program = rules_program()
     config = configuration(moves)
     engines = {}
+    if "native-lambda" in backends:
+        from nim_lambda import prepare_lambda
+
+        engines["native-lambda"] = prepare_lambda(config)
+    if set(backends) != {"native-lambda"}:
+        program = rules_program()
     if "direct-t" in backends:
         engines["direct-t"] = lambda request: t.run(program, (config, request)).value
     if "specialized-t" in backends or "native-m" in backends:
@@ -201,16 +207,18 @@ def verify():
             positions[backend] = actual[1:3]
     if not game.finished(state):
         raise ValueError("the replay did not finish")
-    print("PASS: 26 positions, all three backends, eight-turn replay, "
+    print(f"PASS: 26 positions, all {len(BACKENDS)} backends, eight-turn replay, "
           "alternate configuration, and altered-chain rejection")
 
 
-def solver_player(engine, provider):
+def solver_player(engine, provider, registry=None):
     from nim_solver import choose_move
     from petrell.computation.providers import standard_registry
 
-    registry = standard_registry()
+    if registry is None:
+        registry = standard_registry()
 
+    @cache
     def successors(pile):
         edges = {}
         for move in legal_moves(engine, pile):
@@ -238,7 +246,49 @@ def verify_solver(provider):
             for pile, move in enumerate(expected):
                 compare(backend, pile, "white", f"solve with {configuration}",
                         choose(pile), move)
-    print(f"PASS: {provider} agrees with backward induction in 78 cases")
+    print(f"PASS: {provider} agrees with backward induction in "
+          f"{2 * 13 * len(BACKENDS)} cases")
+
+
+def verify_roots(provider):
+    from unittest.mock import patch
+
+    from petrell.computation.providers import standard_registry
+
+    registry = standard_registry()
+    for moves in (MOVES, ("1",)):
+        engines = prepare(moves, backends=("direct-t", "native-lambda"))
+        solve_t = solver_player(engines["direct-t"], provider, registry)
+        solve_lambda = solver_player(engines["native-lambda"], provider, registry)
+
+        def compare_roots(pile):
+            with patch.object(registry, "compute", wraps=registry.compute) as calls:
+                expected = solve_t(pile)
+                expected_requests = calls.call_args_list[:]
+                calls.reset_mock()
+                with patch.object(t, "run", side_effect=AssertionError("T evaluator used")), \
+                     patch.object(machine, "run", side_effect=AssertionError("M evaluator used")):
+                    actual = solve_lambda(pile)
+                compare("native-lambda", pile, "white", "solver request",
+                        calls.call_args_list, expected_requests)
+            compare("native-lambda", pile, "white", "solver choice", actual, expected)
+            return expected
+
+        for pile in range(13):
+            compare_roots(pile)
+
+        # Both roots use the same provider throughout a complete solver replay.
+        positions = dict.fromkeys(engines, (12, "white"))
+        while positions["direct-t"][0]:
+            pile, actor = positions["direct-t"]
+            move = compare_roots(pile)
+            expected = transition(engines["direct-t"], pile, actor, move)
+            actual = transition(engines["native-lambda"], *positions["native-lambda"], move)
+            compare("native-lambda", pile, actor, move, actual, expected)
+            positions["direct-t"] = expected[1:3]
+            positions["native-lambda"] = actual[1:3]
+    print(f"PASS: T and native Lambda sent identical requests to {provider} "
+          "at every pile and completed both replays")
 
 
 def play(backend, computer=None, provider="z3"):
@@ -266,18 +316,23 @@ def play(backend, computer=None, provider="z3"):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verify", action="store_true", help="compare all paths with Petrell")
+    verification = parser.add_mutually_exclusive_group()
+    verification.add_argument("--verify", action="store_true", help="compare all paths with Petrell")
+    verification.add_argument("--verify-roots", action="store_true",
+                              help="check identical solver requests from T and Lambda")
     parser.add_argument("--backend", choices=BACKENDS, default="native-m")
     parser.add_argument("--computer", choices=("white", "black"))
     parser.add_argument("--provider", choices=PROVIDERS,
-                        help="computer solver (default: z3); with --verify, check this provider")
+                        help="computer solver (default: z3); with verification, check this provider")
     args = parser.parse_args()
-    if args.computer and args.verify:
+    if args.computer and (args.verify or args.verify_roots):
         parser.error("--computer requires interactive play")
-    if args.provider and not (args.verify or args.computer):
-        parser.error("--provider requires --verify or --computer")
+    if args.provider and not (args.verify or args.verify_roots or args.computer):
+        parser.error("--provider requires verification or --computer")
     try:
-        if args.verify:
+        if args.verify_roots:
+            verify_roots(args.provider or "z3")
+        elif args.verify:
             verify()
             if args.provider:
                 verify_solver(args.provider)
@@ -285,7 +340,6 @@ def main():
             play(args.backend, args.computer, args.provider or "z3")
     except ValueError as exc:
         parser.exit(1, f"{exc}\n")
-
 
 
 if __name__ == "__main__":
