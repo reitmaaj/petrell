@@ -10,6 +10,7 @@ from proteus_bootstrap.internal import S
 
 BACKENDS = ("direct-t", "specialized-t", "native-m")
 MOVES = ("1", "2")
+PROVIDERS = ("z3", "highs", "cp_sat")
 RULES = Path(__file__).with_name("game.json")
 
 
@@ -204,16 +205,57 @@ def verify():
           "alternate configuration, and altered-chain rejection")
 
 
-def play(backend):
+def solver_player(engine, provider):
+    from nim_solver import choose_move
+    from petrell.computation.providers import standard_registry
+
+    registry = standard_registry()
+
+    def successors(pile):
+        edges = {}
+        for move in legal_moves(engine, pile):
+            status, child, _, _ = transition(engine, pile, "white", move)
+            if status not in ("continue", "win"):
+                raise ValueError(f"Proteus rejected its own move {move} at pile {pile}")
+            edges[move] = child
+        return edges
+
+    return lambda pile: choose_move(pile, successors, registry, provider)
+
+
+def verify_solver(provider):
+    for configuration in (MOVES, ("1",)):
+        winning = [False]
+        expected = [None]
+        for pile in range(1, 13):
+            allowed = [int(move) for move in configuration if int(move) <= pile]
+            wins = [move for move in allowed if not winning[pile - move]]
+            winning.append(bool(wins))
+            expected.append(str(min(wins or allowed)))
+
+        for backend, engine in prepare(configuration).items():
+            choose = solver_player(engine, provider)
+            for pile, move in enumerate(expected):
+                compare(backend, pile, "white", f"solve with {configuration}",
+                        choose(pile), move)
+    print(f"PASS: {provider} agrees with backward induction in 78 cases")
+
+
+def play(backend, computer=None, provider="z3"):
     engine = prepare(backends=(backend,))[backend]
+    choose = solver_player(engine, provider) if computer else None
     pile, actor = 12, "white"
     while True:
         moves = ", ".join(legal_moves(engine, pile))
-        try:
-            move = input(f"{actor}, {pile} tokens. Take {moves}> ").strip()
-        except EOFError:
-            print()
-            return
+        if actor == computer:
+            move = choose(pile)
+            print(f"{actor}, {pile} tokens. Takes {move} ({provider}).")
+        else:
+            try:
+                move = input(f"{actor}, {pile} tokens. Take {moves}> ").strip()
+            except EOFError:
+                print()
+                return
         status, pile, actor, winner = transition(engine, pile, actor, move)
         if status == "illegal":
             print("Illegal move.")
@@ -226,11 +268,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true", help="compare all paths with Petrell")
     parser.add_argument("--backend", choices=BACKENDS, default="native-m")
+    parser.add_argument("--computer", choices=("white", "black"))
+    parser.add_argument("--provider", choices=PROVIDERS,
+                        help="computer solver (default: z3); with --verify, check this provider")
     args = parser.parse_args()
-    if args.verify:
-        verify()
-    else:
-        play(args.backend)
+    if args.computer and args.verify:
+        parser.error("--computer requires interactive play")
+    if args.provider and not (args.verify or args.computer):
+        parser.error("--provider requires --verify or --computer")
+    try:
+        if args.verify:
+            verify()
+            if args.provider:
+                verify_solver(args.provider)
+        else:
+            play(args.backend, args.computer, args.provider or "z3")
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
+
 
 
 if __name__ == "__main__":

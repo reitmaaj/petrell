@@ -34,3 +34,25 @@ The comparison covers 26 positions, both declared moves and an unknown move,
 and an eight-turn replay against the existing Petrell game. It also checks
 that specializing to a take-one-only configuration changes legality and
 that substituting a different M target invalidates the chain.
+
+## Play against a computation provider
+
+Install the Python dependency for your chosen provider in the same interpreter
+you use to run Petrell. Choose `z3-solver` for `z3`, `scipy` for `highs`,
+or `ortools` for `cp_sat`.
+
+```sh
+python3 -m pip install z3-solver
+just play-proteus-nim-solver z3 native-m black
+just test-proteus-nim-solver z3
+```
+
+The computer builds its game graph by asking the selected Proteus runtime
+for legal moves and successors. Petrell sends one bounded integer-linear
+problem to the provider to find a winning move. When every legal move loses,
+the model chooses the smallest removal. Solver errors or unresolved results
+stop the turn. Use `PYTHON` to select a different interpreter.
+
+The solver test compares every backend and each pile size from zero to
+twelve with an independent backward-induction oracle, for both the take-one
+and take-one-or-two rules.
