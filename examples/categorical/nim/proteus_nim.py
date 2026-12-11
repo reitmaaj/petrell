@@ -291,6 +291,58 @@ def verify_roots(provider):
           "at every pile and completed both replays")
 
 
+def verify_portability():
+    """Cross two independently authored rule modules with two checked solvers."""
+    from nim_solver import game_graph
+    from proteus_bootstrap.handover import bottom_up, depth_first, solve_checked
+
+    pairings = 0
+    for moves in (MOVES, ("1",)):
+        expected = [False]
+        for pile in range(1, 13):
+            expected.append(any(not expected[pile - int(move)]
+                                for move in moves if int(move) <= pile))
+
+        for formalism, engine in prepare(moves, backends=("direct-t", "native-lambda")).items():
+            def successors(pile):
+                return {move: transition(engine, pile, "white", move)[1]
+                        for move in legal_moves(engine, pile)}
+
+            for pile, wins in enumerate(expected):
+                graph = game_graph(pile, successors)
+                ordered = {node: graph[node] for node in sorted(graph)}
+                for node, edges in graph.items():
+                    reference = {move: node - int(move)
+                                 for move in moves if int(move) <= node}
+                    compare(formalism, node, "white", "successors", edges, reference)
+                for solver in (bottom_up, depth_first):
+                    answer = tuple(t.items(solve_checked(ordered, pile, solver)))
+                    compare(formalism, pile, "white", solver.__name__,
+                            answer[0], "won" if wins else "lost")
+                    if wins:
+                        compare(formalism, pile, "white", answer[1],
+                                expected[ordered[pile][answer[1]]], False)
+                    pairings += 1
+
+    tied = {0: {}, 1: {"left": 0, "right": 0}}
+    if (solve_checked(tied, 1, bottom_up), solve_checked(tied, 1, depth_first)) != (
+        t.L("won", "left"), t.L("won", "right")
+    ):
+        raise AssertionError("both valid answers to a tied position must pass")
+
+    graph = {0: {}, 1: {"1": 0}}
+    if solve_checked(graph, 1, lambda *_: None) != t.L("inconclusive"):
+        raise AssertionError("an inconclusive solve was treated as a definitive result")
+    try:
+        solve_checked(graph, 1, lambda *_: (None, {0: False, 1: False}))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("false claim of no winning move passed evidence checking")
+    print(f"PASS: {pairings} formalism/solver cases, exact successor sets, "
+          "and separate handling of false claims and inconclusive results")
+
+
 def play(backend, computer=None, provider="z3"):
     engine = prepare(backends=(backend,))[backend]
     choose = solver_player(engine, provider) if computer else None
@@ -320,17 +372,23 @@ def main():
     verification.add_argument("--verify", action="store_true", help="compare all paths with Petrell")
     verification.add_argument("--verify-roots", action="store_true",
                               help="check identical solver requests from T and Lambda")
+    verification.add_argument("--verify-portability", action="store_true",
+                              help="check the two-formalism/two-solver contract")
     parser.add_argument("--backend", choices=BACKENDS, default="native-m")
     parser.add_argument("--computer", choices=("white", "black"))
     parser.add_argument("--provider", choices=PROVIDERS,
                         help="computer solver (default: z3); with verification, check this provider")
     args = parser.parse_args()
-    if args.computer and (args.verify or args.verify_roots):
+    if args.computer and (args.verify or args.verify_roots or args.verify_portability):
         parser.error("--computer requires interactive play")
+    if args.provider and args.verify_portability:
+        parser.error("--verify-portability supplies both checked solvers")
     if args.provider and not (args.verify or args.verify_roots or args.computer):
         parser.error("--provider requires verification or --computer")
     try:
-        if args.verify_roots:
+        if args.verify_portability:
+            verify_portability()
+        elif args.verify_roots:
             verify_roots(args.provider or "z3")
         elif args.verify:
             verify()

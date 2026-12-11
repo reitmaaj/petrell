@@ -72,3 +72,27 @@ The root check compares complete solver requests and selected moves at every
 pile for both removal tables, then replays both games. It disables the T
 evaluator and M VM while Lambda produces its solver input. This swaps the
 game's source formalism. The Proteus bootstrap seed is outside this check.
+
+### Independent formalism and solver replacement
+
+With the Proteus checkout on `PYTHONPATH`, run:
+
+```sh
+PYTHONPATH=../proteus:. python3 examples/categorical/nim/proteus_nim.py --verify-portability
+```
+
+The check pairs the direct T rules and the independently authored Lambda
+rules with bottom-up and depth-first solvers. Both solvers use the same
+ranked game graph contract, and each completed answer supplies a
+winning/losing label for every reachable position. The checker verifies
+every label and the selected move. The cases cover all piles from 0 to 12
+for the move sets `{1, 2}` and `{1}`.
+
+The rules agree on the contract because each removal step consumes one
+token from the pile and one from the requested quantity. Induction on the
+quantity gives the unique remainder when enough pile tokens exist, and
+rejection otherwise. T tests removals while enumerating legal moves.
+Lambda builds the legal-successor table first and projects its move names.
+With distinct positive move quantities, both yield exactly the configured
+legal removals, each to a strictly smaller pile. This argument concerns
+the rule mapping. The executable matrix checks the shipped implementations.
