@@ -17,13 +17,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: petrell
+      - name: Require cross-repository read credential
+        env:
+          READ_TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+        run: |
+          if [ -z "$READ_TOKEN" ]; then
+            echo "::error::Configure PETRELL_RESEARCH_READ_TOKEN with read access to Proteus and Rosetta"
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+          persist-credentials: false
           repository: reitmaaj/proteus
           ref: ee8e8ff66cb06285fe0a66dbe44c7627ce449744
           path: proteus
+      - name: Require cross-repository read credential
+        env:
+          READ_TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+        run: |
+          if [ -z "$READ_TOKEN" ]; then
+            echo "::error::Configure PETRELL_RESEARCH_READ_TOKEN with read access to Proteus and Rosetta"
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+          persist-credentials: false
           repository: reitmaaj/rosetta
           ref: ac4dc614f635428965206298aea9bb5bad8dd375
           path: rosetta
@@ -36,6 +56,7 @@ jobs:
           PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_experimental_mechanics.py -v
           PYTHONPATH=../proteus python -m petrell.proteus examples/proteus/nim/game.proteus --moves 2 2 1
           PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/detective/game.json --moves search_registry read_case interview_witness
+          PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/information_exchange/game.json --moves send_fingerprint send_motive pass pass
   upstream:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -43,13 +64,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: petrell
+      - name: Require cross-repository read credential
+        env:
+          READ_TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+        run: |
+          if [ -z "$READ_TOKEN" ]; then
+            echo "::error::Configure PETRELL_RESEARCH_READ_TOKEN with read access to Proteus and Rosetta"
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+          persist-credentials: false
           repository: reitmaaj/proteus
           ref: main
           path: proteus
+      - name: Require cross-repository read credential
+        env:
+          READ_TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+        run: |
+          if [ -z "$READ_TOKEN" ]; then
+            echo "::error::Configure PETRELL_RESEARCH_READ_TOKEN with read access to Proteus and Rosetta"
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+          persist-credentials: false
           repository: reitmaaj/rosetta
           ref: main
           path: rosetta
