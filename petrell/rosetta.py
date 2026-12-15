@@ -202,10 +202,12 @@ class NetworkEngine:
             raise Inconclusive("residual candidate budget exhausted")
         return self.diagram.minimal_residuals(source, known)
 
-    def plan(self, state, actor, *, max_states=10000):
+    def plan(self, state, actor, *, max_states=10000, max_residual_candidates=16):
         """Shortest own-acquisition plan under declared rules; no hidden inputs.
 
         Does not speculate about other players or assume future messages.
+        Residuals order equal-depth alternatives but never prune a valid path.
+        If residual enumeration exceeds its bound, use ordinary BFS instead.
         None means no plan in this finite local model, not semantic impossibility.
         """
         if type(max_states) is not int or max_states <= 0:
@@ -213,6 +215,16 @@ class NetworkEngine:
         i = self._index(actor)
         start = self.diagram.closure(state.groups[i])
         goal = self.goals[i]
+        if type(max_residual_candidates) is not int or max_residual_candidates < 0:
+            raise MechanicsError("max_residual_candidates must be nonnegative")
+        try:
+            residuals = self.residuals(state, actor, max_candidates=max_residual_candidates)
+        except Inconclusive:
+            residuals = ()
+
+        def distance(known):
+            return min((len(r - known) for r in residuals), default=0)
+
         rules = [(name, req, grants) for name, (owner, req, grants, recipient)
                  in sorted(self.rules.items()) if owner == actor and recipient is None]
         queue = deque([(start, ())])
@@ -226,14 +238,19 @@ class NetworkEngine:
                 return path
             if len(path) >= turns:
                 continue
+            children = []
             for name, req, grants in rules:
                 if req <= known and not grants <= known:
                     nxt = self.diagram.closure(known | grants)
                     if nxt not in seen:
-                        if len(seen) >= max_states:
-                            raise Inconclusive("planning state budget exhausted")
-                        seen.add(nxt)
-                        queue.append((nxt, path + (name,)))
+                        children.append((distance(nxt), name, nxt))
+            for _, name, nxt in sorted(children, key=lambda x: (x[0], x[1])):
+                if nxt in seen:
+                    continue
+                if len(seen) >= max_states:
+                    raise Inconclusive("planning state budget exhausted")
+                seen.add(nxt)
+                queue.append((nxt, path + (name,)))
         return None
 
 
