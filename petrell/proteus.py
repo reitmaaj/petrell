@@ -32,7 +32,7 @@ def _decode(core, value):
 
 
 class Engine:
-    def __init__(self, source_text, *, artifact="game", limit=1000000, route=None):
+    def __init__(self, source_text, *, artifact="game", limit=1000000, route=None, capabilities=None, max_calls=32):
         self.core, source, relations = _dependency()
         if type(limit) is not int or limit <= 0:
             raise MechanicsError("limit must be positive")
@@ -67,8 +67,22 @@ class Engine:
         else:
             raise MechanicsError("unsupported native runtime: " + self.language)
         self.limit = limit
+        if type(max_calls) is not int or max_calls < 0:
+            raise MechanicsError("max_calls must be nonnegative")
+        # Host supplies named, pure, versioned capabilities. No automatic
+        # registry discovery or access to authoritative game state.
+        self.capabilities = dict(capabilities or {})
+        for name, binding in self.capabilities.items():
+            strings([name], "capability name")
+            if (not isinstance(binding, tuple) or len(binding) != 2 or
+                    not isinstance(binding[0], str) or not binding[0] or
+                    not callable(binding[1])):
+                raise MechanicsError("capability must be (version, callable)")
+        self.max_calls = max_calls
         self.identity = "proteus-v2:" + digest([
-            source_text, artifact, limit, route, native, dependency_identity(*dependencies)])
+            source_text, artifact, limit, route, max_calls,
+            sorted((name, binding[0]) for name, binding in self.capabilities.items()),
+            dependency_identity(*dependencies)])
 
     def _invoke(self, *request):
         try:
@@ -105,11 +119,40 @@ class Engine:
         if decision not in self.decisions(state, actor):
             raise MechanicsError("inadmissible decision")
         result = self._call("advance", state, actor, decision)
-        # Native program returns [ok, new-state] or [reject].
-        parts = tuple(self.core.items(result))
-        if len(parts) != 2 or parts[0] != "ok":
-            raise MechanicsError("native transition rejected")
-        after = parts[1]
+        # A native controller may suspend with [call, name, input, continuation].
+        # Only advance may request a capability. A pure capability sees exactly
+        # the requested input, never the state or observation database.
+        for calls in range(self.max_calls + 1):
+            try:
+                parts = tuple(self.core.items(result))
+            except ValueError as exc:
+                raise MechanicsError("malformed native transition result") from exc
+            if len(parts) == 2 and parts[0] == "ok":
+                after = parts[1]
+                break
+            if parts == ("reject",):
+                raise MechanicsError("native transition rejected")
+            if len(parts) != 4 or parts[0] != "call" or not isinstance(parts[1], str):
+                raise MechanicsError("malformed native transition result")
+            if calls == self.max_calls:
+                raise Inconclusive("capability call budget exhausted")
+            name, argument, continuation = parts[1:]
+            if name not in self.capabilities:
+                raise MechanicsError("unavailable capability: " + name)
+            _, compute = self.capabilities[name]
+            try:
+                reply = compute(_decode(self.core, argument))
+                # None is reserved for an inconclusive provider result.
+                if reply is None:
+                    raise Inconclusive("capability returned no result: " + name)
+                _encode(self.core, reply)
+            except (MechanicsError, Inconclusive):
+                raise
+            except Exception as exc:
+                raise MechanicsError("capability failed: " + name) from exc
+            result = self._invoke("resume", _decode(self.core, continuation), reply)
+        else:
+            raise AssertionError("unreachable")
         self.turn(after)
         return after
 
