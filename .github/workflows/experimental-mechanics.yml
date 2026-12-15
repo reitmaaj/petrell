@@ -1,0 +1,64 @@
+name: Experimental mechanics
+on:
+  push:
+    branches: [main, proteus-rosetta-engines]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '25 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: petrell
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/proteus
+          ref: ee8e8ff66cb06285fe0a66dbe44c7627ce449744
+          path: proteus
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/rosetta
+          ref: ac4dc614f635428965206298aea9bb5bad8dd375
+          path: rosetta
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - working-directory: petrell
+        run: |
+          PYTHONPATH=../proteus:../rosetta python -c "import proteus_bootstrap, rosetta_parser"
+          PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_experimental_mechanics.py -v
+          PYTHONPATH=../proteus python -m petrell.proteus examples/proteus/nim/game.proteus --moves 2 2 1
+          PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/detective/game.json --moves search_registry read_case interview_witness
+  upstream:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: petrell
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/proteus
+          ref: main
+          path: proteus
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/rosetta
+          ref: main
+          path: rosetta
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - working-directory: petrell
+        run: |
+          git -C ../proteus rev-parse HEAD
+          git -C ../rosetta rev-parse HEAD
+          PYTHONPATH=../proteus:../rosetta python -c "import proteus_bootstrap, rosetta_parser"
+          PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_experimental_mechanics.py -v
