@@ -89,3 +89,6 @@ test-experimental-mechanics:
 	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_comparative_mechanics.py -v
 	$(PYTHON) -m unittest discover -s tests -p test_finite_information.py -v
 	$(PYTHON) -m unittest discover -s tests -p test_experimental_transport.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_mechanics_network.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_proteus_profiles.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_representation.py -v
