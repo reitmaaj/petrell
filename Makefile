@@ -85,3 +85,7 @@ ROSETTA_SOURCE ?= $(abspath ../rosetta)
 test-experimental-mechanics:
 	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -c 'import proteus_bootstrap, rosetta_parser'
 	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_experimental_mechanics.py -v
+	PYTHONPATH="$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_rosetta_realized.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_comparative_mechanics.py -v
+	$(PYTHON) -m unittest discover -s tests -p test_finite_information.py -v
+	$(PYTHON) -m unittest discover -s tests -p test_experimental_transport.py -v
