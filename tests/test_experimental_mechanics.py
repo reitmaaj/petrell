@@ -46,7 +46,8 @@ class ProteusTests(unittest.TestCase):
 
     def test_checked_native_paths(self):
         from petrell.proteus import Engine
-        from proteus_bootstrap import core, machine
+        from proteus_bootstrap import core
+        from petrell.proteus_migration import migrate
         src = (ROOT / "examples/proteus/nim/game.proteus").read_text()
         baseline = Session.start(self.engine)
         trace = []
@@ -57,6 +58,17 @@ class ProteusTests(unittest.TestCase):
         for route, language in [("TM", "M"), ("TL", "Lambda")]:
             engine = Engine(src, route=route, limit=8000000)
             self.assertEqual(engine.language, language)
+            # Live migration checks all remaining continuations before commit.
+            live = Session.start(self.engine)
+            live.act("white", "2")
+            prior = live.state
+            with self.assertRaises(Inconclusive):
+                migrate(live, engine, ("white", "black"), max_states=1)
+            self.assertIs(live.engine, self.engine)
+            self.assertEqual(live.state, prior)
+            record = migrate(live, engine, ("white", "black"))
+            self.assertGreater(record.states, 1)
+            self.assertIs(live.engine, engine)
             with patch.object(core, "run", side_effect=AssertionError("T used")):
                 session = Session.start(engine)
                 for i, (actor, move) in enumerate(
@@ -66,6 +78,9 @@ class ProteusTests(unittest.TestCase):
                     session.act(actor, move)
                 self.assertIsNone(engine.turn(session.state))
                 self.assertEqual(engine.observe(session.state, "white")[2], "white")
+                live.act("black", "2")
+                live.act("white", "1")
+                self.assertEqual(engine.observe(live.state, "white")[2], "white")
 
     def test_capability_continuation_and_atomic_failure(self):
         from petrell.proteus import Engine
