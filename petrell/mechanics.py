@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import argparse
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -34,6 +35,34 @@ class MechanicsEngine(Protocol):
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True,
         separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def dependency_identity(*modules):
+    """Fingerprint imported adapter dependencies and their checkout revisions.
+
+    For a git checkout, include tracked worktree changes in addition to HEAD.
+    Installed modules without git metadata retain a source-file fingerprint,
+    not a claim of full distribution reproducibility.
+    """
+    sources, roots = [], {}
+    for module in modules:
+        path = Path(module.__file__).resolve()
+        sources.append((module.__name__, hashlib.sha256(path.read_bytes()).hexdigest()))
+        try:
+            root = subprocess.check_output(
+                ["git", "-C", str(path.parent), "rev-parse", "--show-toplevel"],
+                stderr=subprocess.DEVNULL, timeout=5).decode().strip()
+            if root not in roots:
+                head = subprocess.check_output(
+                    ["git", "-C", root, "rev-parse", "HEAD"],
+                    stderr=subprocess.DEVNULL, timeout=5).decode().strip()
+                diff = subprocess.check_output(
+                    ["git", "-C", root, "diff", "--binary", "HEAD"],
+                    stderr=subprocess.DEVNULL, timeout=10)
+                roots[root] = (head, hashlib.sha256(diff).hexdigest())
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return digest([sorted(sources), sorted(roots.values())])
 
 
 def strings(value, label):
