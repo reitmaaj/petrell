@@ -1,0 +1,214 @@
+{
+  "actors": [
+    "white",
+    "black"
+  ],
+  "controller": "actor",
+  "domains": {
+    "pile": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "actor": [
+      "white",
+      "black"
+    ],
+    "winner": [
+      "none",
+      "white",
+      "black"
+    ]
+  },
+  "initial": {
+    "pile": "5",
+    "actor": "white",
+    "winner": "none"
+  },
+  "goal": {
+    "pile": "0"
+  },
+  "contracts": {
+    "take_1": {
+      "theory": "nim.ros",
+      "columns": [
+        "Pile",
+        "Actor",
+        "NextPile",
+        "NextActor",
+        "Winner"
+      ],
+      "rows": [
+        [
+          "1",
+          "white",
+          "0",
+          "black",
+          "white"
+        ],
+        [
+          "1",
+          "black",
+          "0",
+          "white",
+          "black"
+        ],
+        [
+          "2",
+          "white",
+          "1",
+          "black",
+          "none"
+        ],
+        [
+          "2",
+          "black",
+          "1",
+          "white",
+          "none"
+        ],
+        [
+          "3",
+          "white",
+          "2",
+          "black",
+          "none"
+        ],
+        [
+          "3",
+          "black",
+          "2",
+          "white",
+          "none"
+        ],
+        [
+          "4",
+          "white",
+          "3",
+          "black",
+          "none"
+        ],
+        [
+          "4",
+          "black",
+          "3",
+          "white",
+          "none"
+        ],
+        [
+          "5",
+          "white",
+          "4",
+          "black",
+          "none"
+        ],
+        [
+          "5",
+          "black",
+          "4",
+          "white",
+          "none"
+        ]
+      ]
+    },
+    "take_2": {
+      "theory": "nim.ros",
+      "columns": [
+        "Pile",
+        "Actor",
+        "NextPile",
+        "NextActor",
+        "Winner"
+      ],
+      "rows": [
+        [
+          "2",
+          "white",
+          "0",
+          "black",
+          "white"
+        ],
+        [
+          "2",
+          "black",
+          "0",
+          "white",
+          "black"
+        ],
+        [
+          "3",
+          "white",
+          "1",
+          "black",
+          "none"
+        ],
+        [
+          "3",
+          "black",
+          "1",
+          "white",
+          "none"
+        ],
+        [
+          "4",
+          "white",
+          "2",
+          "black",
+          "none"
+        ],
+        [
+          "4",
+          "black",
+          "2",
+          "white",
+          "none"
+        ],
+        [
+          "5",
+          "white",
+          "3",
+          "black",
+          "none"
+        ],
+        [
+          "5",
+          "black",
+          "3",
+          "white",
+          "none"
+        ]
+      ]
+    }
+  },
+  "actions": [
+    {
+      "id": "1",
+      "contract": "take_1",
+      "inputs": {
+        "Pile": "pile",
+        "Actor": "actor"
+      },
+      "outputs": {
+        "NextPile": "pile",
+        "NextActor": "actor",
+        "Winner": "winner"
+      }
+    },
+    {
+      "id": "2",
+      "contract": "take_2",
+      "inputs": {
+        "Pile": "pile",
+        "Actor": "actor"
+      },
+      "outputs": {
+        "NextPile": "pile",
+        "NextActor": "actor",
+        "Winner": "winner"
+      }
+    }
+  ]
+}

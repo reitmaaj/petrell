@@ -1,0 +1,24 @@
+artifact game : T {
+  entry(q) :=
+    if fst(q) = "init" then "ready"
+    else if fst(q) = "turn" then
+      if fst(snd(q)) = "ready" then "scout" else []
+    else if fst(q) = "observe" then fst(snd(q))
+    else if fst(q) = "decisions" then
+      if fst(snd(q)) = "ready" then ["send"] else []
+    else if fst(q) = "advance" then
+      if fst(snd(q)) = "ready" then
+        if fst(snd(snd(snd(q)))) = "send" then ["ok", "waiting"]
+        else ["reject"]
+      else ["reject"]
+    else if fst(q) = "emit" then
+      if fst(snd(snd(snd(q)))) = "send" then
+        [["archive", "clue", ["Signal"]]]
+      else []
+    else if fst(q) = "receive" then
+      if fst(snd(q)) = "waiting" then
+        if fst(snd(snd(q))) = [["archive", "result", ["Identity"]]]
+        then ["ok", "solved"] else ["reject"]
+      else ["reject"]
+    else ["reject"]
+}

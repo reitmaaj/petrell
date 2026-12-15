@@ -1,12 +1,16 @@
 # Petrell
 
-Declarative simulation and multiplayer adventure framework with three independent engines.
+Declarative simulation and multiplayer adventure framework with five independent engines (two experimental).
 
 | Engine | Entry point | Mechanics |
 | --- | --- | --- |
 | PMR+Datalog | `python -m petrell` | Communicating multisets, positive Horn closure and simultaneous rewriting |
 | Categorical | `python -m petrell.categorical` | Structured state and native libcat89 computations |
 | LLM-declarative | `python -m petrell.declarative` | Model-proposed transitions with structural validation and a SQLite journal |
+| Proteus (experimental) | `python -m petrell.proteus` | Native executable formalism |
+| Rosetta (experimental) | `python -m petrell.rosetta` | Informational reconstructibility and acquisition |
+
+See [experimental mechanics engines](docs/experimental-mechanics.md) for the optional upstream checkouts, game authoring and compatibility tests.
 
 The PMR+Datalog engine remains dependency-free (Python 3.9+). The categorical
 engine requires the native binding; the LLM-declarative engine requires the optional

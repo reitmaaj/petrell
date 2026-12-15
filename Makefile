@@ -78,3 +78,17 @@ test-pmr:
 test-all: test-pmr
 	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= tests/categorical
 	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= bindings/cat89/tests
+
+PROTEUS_SOURCE ?= $(abspath ../proteus)
+ROSETTA_SOURCE ?= $(abspath ../rosetta)
+.PHONY: test-experimental-mechanics
+test-experimental-mechanics:
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -c 'import proteus_bootstrap, rosetta_parser'
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_experimental_mechanics.py -v
+	PYTHONPATH="$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_rosetta_realized.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_comparative_mechanics.py -v
+	$(PYTHON) -m unittest discover -s tests -p test_finite_information.py -v
+	$(PYTHON) -m unittest discover -s tests -p test_experimental_transport.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_mechanics_network.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_proteus_profiles.py -v
+	PYTHONPATH="$(PROTEUS_SOURCE):$(ROSETTA_SOURCE)" $(PYTHON) -m unittest discover -s tests -p test_representation.py -v

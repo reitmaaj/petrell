@@ -1,0 +1,54 @@
+{
+  "theory": "theory.ros",
+  "actors": [
+    "detective",
+    "archivist"
+  ],
+  "turns": 4,
+  "initial": {
+    "detective": [
+      "Fingerprint"
+    ],
+    "archivist": [
+      "Registry",
+      "CaseHistory"
+    ]
+  },
+  "goals": {
+    "detective": [
+      "Motive"
+    ],
+    "archivist": [
+      "Identity"
+    ]
+  },
+  "actions": [
+    {
+      "id": "send_fingerprint",
+      "actor": "detective",
+      "requires": [],
+      "grants": [
+        "Fingerprint"
+      ],
+      "recipient": "archivist"
+    },
+    {
+      "id": "send_identity",
+      "actor": "archivist",
+      "requires": [],
+      "grants": [
+        "Identity"
+      ],
+      "recipient": "detective"
+    },
+    {
+      "id": "send_motive",
+      "actor": "archivist",
+      "requires": [],
+      "grants": [
+        "Motive"
+      ],
+      "recipient": "detective"
+    }
+  ]
+}

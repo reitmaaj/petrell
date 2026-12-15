@@ -1,0 +1,39 @@
+{
+  "theory": "theory.ros",
+  "actor": "detective",
+  "initial": [
+    "Fingerprint"
+  ],
+  "goal": [
+    "Accusation"
+  ],
+  "actions": [
+    {
+      "id": "search_registry",
+      "requires": [
+        "Fingerprint"
+      ],
+      "grants": [
+        "Registry"
+      ]
+    },
+    {
+      "id": "read_case",
+      "requires": [
+        "Identity"
+      ],
+      "grants": [
+        "CaseHistory"
+      ]
+    },
+    {
+      "id": "interview_witness",
+      "requires": [
+        "Motive"
+      ],
+      "grants": [
+        "Opportunity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "theory": "archive.ros",
+  "actor": "archivist",
+  "initial": [
+    "Registry"
+  ],
+  "goal": [
+    "Report"
+  ],
+  "actions": [
+    {
+      "id": "report",
+      "requires": [
+        "Identity"
+      ],
+      "grants": [
+        "Report"
+      ]
+    }
+  ]
+}
