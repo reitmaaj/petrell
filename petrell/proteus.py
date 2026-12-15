@@ -169,9 +169,14 @@ def load(path):
     path = Path(path)
     if path.suffix == ".json":
         spec = json.loads(path.read_text(encoding="utf-8"))
+        capabilities = None
+        if spec.get("capabilities"):
+            from .computation.proteus import bindings
+            capabilities = bindings(spec["capabilities"])
         return Engine((path.parent / spec["source"]).read_text(encoding="utf-8"),
                       artifact=spec.get("artifact", "game"),
-                      route=spec.get("route"), limit=spec.get("limit", 1000000))
+                      route=spec.get("route"), limit=spec.get("limit", 1000000),
+                      capabilities=capabilities, max_calls=spec.get("max_calls", 32))
     return Engine(path.read_text(encoding="utf-8"))
 
 
