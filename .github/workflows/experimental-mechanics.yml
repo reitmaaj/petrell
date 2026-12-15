@@ -20,6 +20,9 @@ jobs:
       - run: |
           python -m unittest discover -s tests -p test_experimental_transport.py -v
           python -m unittest discover -s tests -p test_finite_information.py -v
+          python -m unittest discover -s tests -p test_mechanics_network.py -v
+          python -m unittest discover -s tests -p test_proteus_profiles.py -v
+          python -m unittest discover -s tests -p test_representation.py -v
   integration:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -58,6 +61,9 @@ jobs:
           PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_experimental_mechanics.py -v
           PYTHONPATH=../rosetta python -m unittest discover -s tests -p test_rosetta_realized.py -v
           PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_comparative_mechanics.py -v
+          PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_mechanics_network.py -v
+          PYTHONPATH=../proteus python -m unittest discover -s tests -p test_proteus_profiles.py -v
+          PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_representation.py -v
           PYTHONPATH=../proteus python -m petrell.proteus examples/proteus/nim/game.proteus --moves 2 2 1
           PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/detective/game.json --moves search_registry read_case interview_witness
           PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/information_exchange/game.json --moves send_fingerprint send_motive pass pass
@@ -103,3 +109,6 @@ jobs:
           PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_experimental_mechanics.py -v
           PYTHONPATH=../rosetta python -m unittest discover -s tests -p test_rosetta_realized.py -v
           PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_comparative_mechanics.py -v
+          PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_mechanics_network.py -v
+          PYTHONPATH=../proteus python -m unittest discover -s tests -p test_proteus_profiles.py -v
+          PYTHONPATH=../proteus:../rosetta python -m unittest discover -s tests -p test_representation.py -v
