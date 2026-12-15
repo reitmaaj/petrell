@@ -1,0 +1,88 @@
+{
+  "actor": "player",
+  "domains": {
+    "key": [
+      "k1",
+      "k2",
+      "spent"
+    ],
+    "mode": [
+      "amber",
+      "blue",
+      "opened",
+      "jammed"
+    ]
+  },
+  "initial": {
+    "key": "k1",
+    "mode": "blue"
+  },
+  "goal": {
+    "mode": "opened",
+    "key": "spent"
+  },
+  "contracts": {
+    "lock": {
+      "theory": "lock.ros",
+      "columns": [
+        "PreMode",
+        "Key",
+        "PostMode",
+        "PostKey"
+      ],
+      "rows": [
+        [
+          "amber",
+          "k1",
+          "opened",
+          "spent"
+        ],
+        [
+          "blue",
+          "k1",
+          "opened",
+          "spent"
+        ],
+        [
+          "amber",
+          "k2",
+          "jammed",
+          "spent"
+        ],
+        [
+          "blue",
+          "k2",
+          "jammed",
+          "spent"
+        ]
+      ]
+    }
+  },
+  "actions": [
+    {
+      "id": "learn_unlock",
+      "kind": "admit",
+      "contract": "lock",
+      "left": [
+        "Key"
+      ],
+      "right": [
+        "Key",
+        "PostMode",
+        "PostKey"
+      ]
+    },
+    {
+      "id": "unlock",
+      "contract": "lock",
+      "inputs": {
+        "PreMode": "mode",
+        "Key": "key"
+      },
+      "outputs": {
+        "PostMode": "mode",
+        "PostKey": "key"
+      }
+    }
+  ]
+}
