@@ -10,6 +10,14 @@ on:
 permissions:
   contents: read
 jobs:
+  transport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_experimental_transport.py -v
   integration:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -32,14 +40,6 @@ jobs:
           repository: reitmaaj/proteus
           ref: ee8e8ff66cb06285fe0a66dbe44c7627ce449744
           path: proteus
-      - name: Require cross-repository read credential
-        env:
-          READ_TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
-        run: |
-          if [ -z "$READ_TOKEN" ]; then
-            echo "::error::Configure PETRELL_RESEARCH_READ_TOKEN with read access to Proteus and Rosetta"
-            exit 1
-          fi
       - uses: actions/checkout@v4
         with:
           token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
@@ -79,14 +79,6 @@ jobs:
           repository: reitmaaj/proteus
           ref: main
           path: proteus
-      - name: Require cross-repository read credential
-        env:
-          READ_TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
-        run: |
-          if [ -z "$READ_TOKEN" ]; then
-            echo "::error::Configure PETRELL_RESEARCH_READ_TOKEN with read access to Proteus and Rosetta"
-            exit 1
-          fi
       - uses: actions/checkout@v4
         with:
           token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
