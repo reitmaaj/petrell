@@ -41,6 +41,8 @@ class Engine:
         if len(candidates) != 1:
             raise MechanicsError("select exactly one game artifact")
         native = candidates[0].native
+        self.source_identity = digest([source_text, artifact])
+        self.route = route
         dependencies = [self.core, source, relations]
         if route is not None:
             edges = source.parse_route(route)
