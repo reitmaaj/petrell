@@ -136,8 +136,72 @@ state limit. Native minimal residuals order alternatives within the BFS;
 if residual enumeration exceeds its candidate budget, ordinary BFS continues.
 Residual ordering never prunes a valid path. It does not speculate about other players or optimize
 communication. No plan means no plan in the finite local model, not semantic
-impossibility. Arbitrary state updates, executable realizations of articulated
-transition contracts and dynamic theory admission remain future work.
+impossibility.
+
+### Executable articulated Rosetta contracts (R4/R5)
+
+A manifest with a contracts mapping selects the finite realization adapter.
+It supplies finite domains for concrete state slots, their initial values,
+an explicit terminal pattern and a public controller slot for multiple
+actors. Every contract independently declares an entire admissible joint
+domain (columns and rows of string values), with a native .ros theory.
+Column names refer to articulated information, e.g. PreMode and PostMode,
+not mutable propositions. Equations from the theory must hold in both
+directions on the declared domain. Different contracts have separate
+contexts; identically named atoms do not imply shared semantics.
+
+A transition action maps input columns to pre-state slots and output
+columns to destination slots. Its finite table must determine outputs
+uniquely from inputs. Admission additionally requires Rosetta closure
+to establish output reconstructibility and the concrete input tuple to
+lie in the table domain. Assignments execute atomically using the pre-state.
+The finite checker computes the actual values; Rosetta itself does not
+execute its equivalence assertions. This supports irreversible changes
+without claiming that PostState determines PreState.
+
+An admit action records a proposed equation. Both directions must hold
+on the complete declared finite model. The action changes only the
+local theory, not concrete state. Engine.discover enumerates all
+inclusion-minimal determinants of a target within an explicit candidate
+pool; exhaustion raises Inconclusive. Engine.admit_relation validates a
+candidate and returns a fresh immutable state, without publication or
+upstream theory modification. The caller must enforce authority for that
+administrative operation; in-game admissions use the ordinary decision
+interface. Snapshots revalidate admitted equations on restoration.
+
+    PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/realized_lock/game.json --moves learn_unlock unlock
+    PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/nim/game.json --moves 2 2 1
+
+The lock example discovers that Key suffices to determine PostMode and
+PostKey. A reset/unlock transition overwrites mode and consumes the key.
+The reverse correspondence fails: distinct prior modes can produce
+identical post-state values. No atom omission implements mutation.
+
+This is exact relative to the declared finite joint domain, not a proof
+that a sample exhausts a real system. The adapter trusts the game author's
+domain completeness and provides no probabilities, executable arbitrary
+correspondences, hidden concrete values, unbounded domains or unrestricted
+runtime extension. It implements generic table realization and admission,
+not a new Rosetta foundational rule.
+
+### Comparative public Nim (C1 first benchmark)
+
+The Rosetta Nim model uses independently specified finite move tables and
+native directional reconstructibility; Proteus executes its own T program.
+The comparison explores every reachable state and legal transition from
+the common five-token initial condition, comparing public observations,
+actor, legal menus, terminal states and rejected moves. A separate recursive
+oracle checks the complete normalized reachable state set. The test does
+not establish equivalence for arbitrary other games, partial information,
+or dynamic communication.
+
+    make test-experimental-mechanics
+
+Independent finite-model checker tests run even without upstream checkouts:
+
+    python -m unittest discover -s tests -p test_finite_information.py -v
+
+Full integration still requires the private repository credential.
 
 ## Development boundary
 
