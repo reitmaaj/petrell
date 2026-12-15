@@ -97,7 +97,11 @@ external side effects. No generic certificate checker is imposed.
 
 petrell.proteus_migration.migrate(session, target, observers) provides a
 bounded exhaustive gate for a pure running T game switching to a checked
-TM or TL target of the same source. It compares exact states, turns,
+TM or TL target of the same source. Run the demonstration with:
+
+    PYTHONPATH=../proteus python -m examples.proteus.nim.migrate --route TM
+
+It compares exact states, turns,
 all declared observers' views and menus, and successors along every reachable
 continuation from the committed state. The supplied observer domain must be
 complete. Inconclusive or mismatched results leave the session unchanged.
@@ -128,7 +132,9 @@ NetworkEngine.residuals returns native minimal residuals within the
 information class of own knowledge union goal, bounded by candidate count.
 NetworkEngine.plan returns a shortest local acquisition sequence within
 remaining own turns, using closure-based breadth-first search with an explicit
-state limit. It does not speculate about other players or optimize
+state limit. Native minimal residuals order alternatives within the BFS;
+if residual enumeration exceeds its candidate budget, ordinary BFS continues.
+Residual ordering never prunes a valid path. It does not speculate about other players or optimize
 communication. No plan means no plan in the finite local model, not semantic
 impossibility. Arbitrary state updates, executable realizations of articulated
 transition contracts and dynamic theory admission remain future work.
