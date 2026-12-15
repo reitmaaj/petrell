@@ -203,6 +203,76 @@ Independent finite-model checker tests run even without upstream checkouts:
 
 Full integration still requires the private repository credential.
 
+## Heterogeneous component networks (C2)
+
+The experimental mechanics_network API composes opaque engine states.
+A Port declares a trusted pure emit function and a batch receive function.
+A Network has explicit directed (sender, recipient, topic) channels. One
+optional local decision per component is staged from the previous committed
+snapshot. Messages are routed after all local actions; reception does not
+enable another action in the same barrier. The router assigns sender identity.
+Invalid decisions, unauthorized channels, message budget exhaustion or rejected
+reception prevent publication of the entire barrier. Inputs and callbacks
+must be pure and state immutable; external side effects are not rollbackable.
+The canonical delivery order is component name and sender emission order.
+No delivery acknowledgement is implicit. This is a trusted in-process
+network, not authentication, durable delivery, or a side-channel guarantee.
+
+The Proteus port invokes native emit and receive operations. Rosetta's initial
+network port binds declared acquisition decisions to outgoing reconstructible
+groupings, and accepts only exact configured sender/topic/grouping triples.
+A trusted source supplies information availability, not a new equivalence.
+The receiver's local knowledge cannot veto a sender's menu. A component with
+no active actor can still receive messages; global termination is controlled
+by the application, not inferred from local inactivity.
+
+    PYTHONPATH=../proteus:../rosetta python -m examples.heterogeneous.investigation.run
+
+The scout and archive independently compute their local mechanics. The first
+barrier delivers a clue; the second delivers the reconstructible identity.
+The combined snapshot records opaque component snapshots and network identity.
+
+## Extensible native profile boundary (P5 first increment)
+
+proteus_profiles.Registry accepts trusted Profile providers with name,
+version, preparation and admission-verification functions. Preparation
+returns a Prepared native execution callback and artifact/evidence identities;
+the verifier must accept the prepared artifact and evidence before an engine
+can be created. Petrell does not dispatch on formalism names or inspect their
+native syntax. The generic controller port uses immutable strings and proper
+lists, supports bounded pure computation calls, and binds snapshots to profile
+and artifact identities. The provider owns native representation, execution
+limits and the validity of its admission verification. A finite mock runtime
+tests host independence; it is not evidence of admitting a new universal
+formalism. proteus_builtin_profile bridges the existing native M/T/Lambda
+adapter through the same port. The existing CLI remains unchanged.
+Integrating future Proteus self-admitted profiles requires a corresponding
+upstream provider; arbitrary new profiles are not certified by registration.
+General certified migration of active computation continuations remains open.
+
+## Finite representation discovery (C3 first increment)
+
+    PYTHONPATH=../proteus:../rosetta python -m examples.heterogeneous.representation.run
+
+The representation module explores every reachable legal continuation of a
+pure finite engine under explicit state/edge limits. An administrator supplies
+candidate feature functions; each yields a string. Exact snapshot identities
+serve as the target column in a finite joint model. Minimal determinants are
+enumerated and checked in both directions. The resulting exact equivalences
+are admitted into a Rosetta diagram with the complete finite graph as their
+justification. A table codec implements forward/backward reconstruction and
+rejects states or representations outside the discovered domain.
+
+The Nim example asks whether Actor, Pile and Winner suffice to represent
+native state, and which inclusion-minimal subset suffices. The test expects
+Actor and Pile alone, since the terminal winner is determined by them on
+the reachable graph. This is finite representation discovery, not induction
+of an arbitrary abstraction, proof of general equivalence, or generation of
+a new native Proteus implementation. The codec retains a lookup table;
+no performance or storage improvement is claimed. Complete menus, faithful
+snapshots, determinism and pure feature functions are required. No partial
+result is published if the graph does not close within the budget.
+
 ## Development boundary
 
 Keep upstream-specific imports in adapter modules. Do not fork either project,
