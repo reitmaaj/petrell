@@ -1,8 +1,9 @@
-"""Native Proteus mechanics adapter (initial T profile).
+"""Native Proteus mechanics adapter (native T, M and Lambda profiles).
 
 Only this module imports Proteus. The logical wire values are strings and
 proper lists; the game state is a native tree, not a Petrell rule language.
 """
+import json
 from pathlib import Path
 from .mechanics import (MechanicsError, Inconclusive, digest, strings,
                         envelope, unpack, play, dependency_identity)
@@ -31,7 +32,7 @@ def _decode(core, value):
 
 
 class Engine:
-    def __init__(self, source_text, *, artifact="game", limit=1000000):
+    def __init__(self, source_text, *, artifact="game", limit=1000000, route=None):
         self.core, source, relations = _dependency()
         if type(limit) is not int or limit <= 0:
             raise MechanicsError("limit must be positive")
@@ -39,18 +40,39 @@ class Engine:
                       if isinstance(x, source.Artifact) and x.name == artifact]
         if len(candidates) != 1:
             raise MechanicsError("select exactly one game artifact")
-        language, depth, program = relations.parts(candidates[0].native)
-        if language != "T" or depth is not None:
-            raise MechanicsError("initial adapter supports depth-zero T only")
-        self.program = program
+        native = candidates[0].native
+        dependencies = [self.core, source, relations]
+        if route is not None:
+            edges = source.parse_route(route)
+            if native[0] != "T" or edges not in (("TM",), ("TL",)):
+                raise MechanicsError("supported checked routes: T via TM or TL")
+            if edges == ("TL",):
+                from proteus_bootstrap import extension_demo as extension
+                dependencies.append(extension)
+                _, kernel, _, _ = extension.setup()
+                invoke = lambda op, arg: extension.invoke(kernel, op, arg)
+            else:
+                kernel = relations.artifact("T", relations.KERNEL)
+                invoke = lambda op, arg: relations.invoke(kernel, op, arg)
+            native = source.checked_translation(invoke, native, edges)
+        self.language = native[0]
+        if self.language == "Lambda":
+            from proteus_bootstrap import extension_demo as extension
+            dependencies.append(extension)
+            runner = extension.data("lambda-runner")
+            module = extension.native(native)
+            self.execute = lambda arg: extension.execute_lambda(runner, module, arg, limit)
+        elif self.language in ("T", "M"):
+            self.execute = lambda arg: relations.execute(native, arg, limit)
+        else:
+            raise MechanicsError("unsupported native runtime: " + self.language)
         self.limit = limit
-        self.identity = "proteus-t-v1:" + digest([
-            source_text, artifact, limit, dependency_identity(self.core, source, relations)])
+        self.identity = "proteus-v2:" + digest([
+            source_text, artifact, limit, route, native, dependency_identity(*dependencies)])
 
     def _invoke(self, *request):
         try:
-            return self.core.run(self.program, _encode(self.core, request),
-                                 limit=self.limit).value
+            return self.execute(_encode(self.core, request))
         except self.core.Limit as exc:
             raise Inconclusive(str(exc)) from exc
         except (self.core.Fault, ValueError, RecursionError) as exc:
@@ -101,7 +123,13 @@ class Engine:
 
 
 def load(path):
-    return Engine(Path(path).read_text(encoding="utf-8"))
+    path = Path(path)
+    if path.suffix == ".json":
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        return Engine((path.parent / spec["source"]).read_text(encoding="utf-8"),
+                      artifact=spec.get("artifact", "game"),
+                      route=spec.get("route"), limit=spec.get("limit", 1000000))
+    return Engine(path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
