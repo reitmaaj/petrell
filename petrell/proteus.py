@@ -5,7 +5,7 @@ proper lists; the game state is a native tree, not a Petrell rule language.
 """
 from pathlib import Path
 from .mechanics import (MechanicsError, Inconclusive, digest, strings,
-                        envelope, unpack, play)
+                        envelope, unpack, play, dependency_identity)
 
 
 def _dependency():
@@ -44,7 +44,8 @@ class Engine:
             raise MechanicsError("initial adapter supports depth-zero T only")
         self.program = program
         self.limit = limit
-        self.identity = "proteus-t-v1:" + digest([source_text, artifact, limit])
+        self.identity = "proteus-t-v1:" + digest([
+            source_text, artifact, limit, dependency_identity(self.core, source, relations)])
 
     def _invoke(self, *request):
         try:
