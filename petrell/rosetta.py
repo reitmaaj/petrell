@@ -6,22 +6,23 @@ generic acquisition rules do not extend Rosetta's axioms.
 """
 import json
 from pathlib import Path
-from .mechanics import MechanicsError, digest, strings, envelope, unpack, play
+from .mechanics import MechanicsError, digest, strings, envelope, unpack, play, dependency_identity
 
 
 def _dependency():
     try:
-        from rosetta_parser import parse
-        from rosetta_source import resolve_program
+        import rosetta as core
+        import rosetta_parser as parser
+        import rosetta_source as source
     except ImportError as exc:
         raise MechanicsError("Rosetta unavailable; put its checkout on PYTHONPATH") from exc
-    return parse, resolve_program
+    return core, parser, source
 
 
 class Engine:
     def __init__(self, theory, spec):
-        parse, resolve = _dependency()
-        self.resolved = resolve(parse(theory))
+        core, parser, source = _dependency()
+        self.resolved = source.resolve_program(parser.parse(theory))
         self.diagram = self.resolved.diagram
         self.actor = spec["actor"]
         if not isinstance(self.actor, str) or not self.actor:
@@ -41,7 +42,8 @@ class Engine:
             if not grants:
                 raise MechanicsError("action must grant information")
             self.actions[name] = (requires, grants)
-        self.identity = "rosetta-acquisition-v1:" + digest([theory, spec])
+        self.identity = "rosetta-acquisition-v1:" + digest([
+            theory, spec, dependency_identity(core, parser, source)])
 
     def _group(self, names):
         return self.resolved.grouping(strings(names, "grouping"))
