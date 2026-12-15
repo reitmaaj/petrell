@@ -18,7 +18,18 @@ Omit --moves for interactive play. Set PYTHONPATH to other explicit checkouts
 for research. Tests skip absent optional dependencies; CI explicitly imports
 both first so missing checkouts cannot produce a false passing integration gate.
 The compatibility workflow checks pinned revisions on the integration branch
-and upstream main on its schedule after merging.
+and upstream main on its schedule after merging. Both private upstream
+checkouts require a repository Actions secret PETRELL_RESEARCH_READ_TOKEN
+with Contents: read access to reitmaaj/proteus and reitmaaj/rosetta. The
+default Petrell GITHUB_TOKEN cannot access them. Host/registry transport
+tests run separately even without that secret:
+
+    python -m unittest discover -s tests -p test_experimental_transport.py -v
+
+The earlier CI run failed during private checkout, before engine tests.
+The existing PMR, native migration and Interregnum workflows passed at
+the preceding integration revision. Do not equate that with native engine
+validation.
 
 ## Protocol v1
 
@@ -35,7 +46,7 @@ untracked transitive modules. Use pinned clean checkouts for reproducible play. 
 
 ### Proteus
 
-A native depth-zero T artifact named game receives a proper list containing
+A native T or Lambda artifact named game receives a proper list containing
 an operation name and arguments. Values are strings or proper lists; nil
 encodes an empty list. This initial transport restricts the observation port,
 not Proteus itself.
@@ -50,9 +61,50 @@ not Proteus itself.
 
 The program owns turn changes, outcome and legal moves, including Nim's
 token consumption. The adapter does not implement these rules. Native limits
-raise Inconclusive rather than an illegal-move result. Other native roots,
-resumable capability calls, migration evidence and general interactive trace
-preservation are subsequent increments; this is not a migration proof.
+raise Inconclusive rather than an illegal-move result. A JSON manifest can select a source artifact and a checked route TM or TL.
+The target runs using native M or Lambda execution without invoking T for
+game steps. For example:
+
+    PYTHONPATH=../proteus python -m petrell.proteus examples/proteus/nim/m.json --moves 2 2 1
+    PYTHONPATH=../proteus python -m petrell.proteus examples/proteus/nim/lambda.json --moves 2 2 1
+
+An advance may return [call, name, input, continuation]. The adapter
+dispatches only explicitly configured pure capabilities and invokes the
+native program with [resume, continuation, reply]. The native program owns
+control flow, solver-result interpretation and admission. No commit occurs
+until [ok, next-state]; missing results or the call budget stop the operation.
+The Python API takes a mapping of names to (version, callable). Manifest
+bindings use the existing Petrell computation registry, e.g.:
+
+    "capabilities": {
+      "solve": {
+        "provider": "z3",
+        "operation": "constraint.satisfy/v1",
+        "representation": "smtlib2/v1",
+        "version": "local-z3-v1",
+        "limits": {"timeout_ms": 1000}
+      }
+    }
+
+For this binding, input is a JSON string containing the declared payload.
+The native reply is [status, outcome-or-empty, payload-json, evidence-json].
+Timeout, error and unknown remain distinct. The provider API's limits are
+cooperative except the registry's output limit; there is no hard sandbox.
+Providers and versions are trusted host configuration. The call budget is
+per advance, and the evaluation limit applies per native invocation, not
+to an entire game. Providers must be pure; host commit cannot roll back
+external side effects. No generic certificate checker is imposed.
+
+petrell.proteus_migration.migrate(session, target, observers) provides a
+bounded exhaustive gate for a pure running T game switching to a checked
+TM or TL target of the same source. It compares exact states, turns,
+all declared observers' views and menus, and successors along every reachable
+continuation from the committed state. The supplied observer domain must be
+complete. Inconclusive or mismatched results leave the session unchanged.
+This experiment requires a finite closed continuation graph and no provider
+calls. It is not a general mechanically certified interactive migration
+theorem; newly admitted profiles, cross-source migration and persistent
+suspensions remain future work.
 
 ### Rosetta
 
@@ -63,9 +115,23 @@ decides whether prerequisites and goals follow; the generic acquisition
 operation unions newly supplied atoms into the acquired set. No-op actions
 are omitted. The model describes availability of information, not its values,
 physical objects or truth of unknown propositions. Failure to establish a
-goal does not assert its semantic impossibility. Arbitrary state updates,
-multi-observer communication, residual search, execution of correspondences
-and dynamic theory admission remain future work.
+goal does not assert its semantic impossibility. The multiplayer manifest instead specifies actors, a positive public turn
+horizon, maps initial and goals keyed by actor, and actions with actor and
+optional recipient. A transfer requires the sender to reconstruct the
+transmitted grouping; it does not consume knowledge. Menus cannot depend
+on recipient knowledge. Every scheduled actor may pass. Termination follows
+the public horizon, not a private goal.
+
+    PYTHONPATH=../rosetta python -m petrell.rosetta examples/rosetta/information_exchange/game.json --moves send_fingerprint send_motive pass pass
+
+NetworkEngine.residuals returns native minimal residuals within the
+information class of own knowledge union goal, bounded by candidate count.
+NetworkEngine.plan returns a shortest local acquisition sequence within
+remaining own turns, using closure-based breadth-first search with an explicit
+state limit. It does not speculate about other players or optimize
+communication. No plan means no plan in the finite local model, not semantic
+impossibility. Arbitrary state updates, executable realizations of articulated
+transition contracts and dynamic theory admission remain future work.
 
 ## Development boundary
 
@@ -73,5 +139,4 @@ Keep upstream-specific imports in adapter modules. Do not fork either project,
 force a shared representation, or change its axioms to suit Petrell. Pin
 working revisions, test newer revisions separately, and update pins only after
 passing the conformance suite. Existing engine APIs are not yet adapted to
-this new experimental boundary. No native solver or Lean dependency is
-required for these initial examples.
+this new experimental boundary. No native solver or Lean dependency is required for the initial Nim and information exchange examples. Optional solver dependencies are loaded on invocation.
