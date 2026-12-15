@@ -86,10 +86,13 @@ def play(loader, argv=None):
     try:
         session = Session.start(loader(args.specification))
         moves = iter(args.moves) if args.moves is not None else None
+        last_actor = None
         for _ in range(args.max_turns):
             engine, state = session.engine, session.state
             actor = engine.turn(state)
             if actor is None:
+                if last_actor is not None:
+                    print(last_actor, json.dumps(engine.observe(state, last_actor), ensure_ascii=False))
                 print("finished")
                 return 0
             print(actor, json.dumps(engine.observe(state, actor), ensure_ascii=False))
@@ -107,7 +110,10 @@ def play(loader, argv=None):
                 if choice is None:
                     raise MechanicsError("script ended before game termination")
             session.act(actor, choice)
+            last_actor = actor
         if session.engine.turn(session.state) is None:
+            if last_actor is not None:
+                print(last_actor, json.dumps(session.engine.observe(session.state, last_actor), ensure_ascii=False))
             print("finished")
             return 0
         raise Inconclusive("turn budget exhausted")
