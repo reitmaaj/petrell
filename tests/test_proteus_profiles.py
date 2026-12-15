@@ -1,4 +1,6 @@
 import unittest
+import importlib.util
+from pathlib import Path
 
 from petrell.mechanics import MechanicsError, Inconclusive, Session, digest
 from petrell.proteus_profiles import Profile, Prepared, Registry
@@ -51,6 +53,26 @@ class ProfileTests(unittest.TestCase):
         with self.assertRaises(Inconclusive):
             s.act("actor", "go")
         self.assertEqual(s.state, "start")
+
+
+@unittest.skipUnless(importlib.util.find_spec("proteus_bootstrap") is not None,
+                     "optional Proteus checkout")
+class NativeProfileTests(unittest.TestCase):
+    def test_existing_native_runtime_uses_generic_port(self):
+        from petrell.proteus_builtin_profile import builtin_profile
+        from unittest.mock import patch
+        from proteus_bootstrap import core
+        source = (Path(__file__).resolve().parents[1] /
+                  "examples/proteus/nim/game.proteus").read_text(encoding="utf-8")
+        registry = Registry()
+        registry.register(builtin_profile("native-bytecode", "TM"))
+        engine = registry.admit("native-bytecode", source, {"route": "TM"}, limit=8000000)
+        with patch.object(core, "run", side_effect=AssertionError("T evaluator used")):
+            s = Session.start(engine)
+            for actor, move in [("white", "2"), ("black", "2"), ("white", "1")]:
+                s.act(actor, move)
+            self.assertIsNone(engine.turn(s.state))
+            self.assertEqual(engine.observe(s.state, "white")[2], "white")
 
 
 if __name__ == "__main__":
