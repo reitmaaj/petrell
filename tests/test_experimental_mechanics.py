@@ -82,6 +82,27 @@ class ProteusTests(unittest.TestCase):
                 live.act("white", "1")
                 self.assertEqual(engine.observe(live.state, "white")[2], "white")
 
+    def test_direct_native_lambda(self):
+        from petrell.proteus import Engine
+        src = """
+        artifact game : Lambda {
+          entry(q) :=
+            if fst(q) = "init" then "initial"
+            else if fst(q) = "turn" then
+              if fst(snd(q)) = "initial" then "alice" else []
+            else if fst(q) = "observe" then fst(snd(q))
+            else if fst(q) = "decisions" then ["finish"]
+            else if fst(q) = "advance" then ["ok", "finished"]
+            else ["reject"]
+        }
+        """
+        engine = Engine(src, limit=8000000)
+        session = Session.start(engine)
+        self.assertEqual(engine.language, "Lambda")
+        session.act("alice", "finish")
+        self.assertIsNone(engine.turn(session.state))
+        self.assertEqual(engine.observe(session.state, "alice"), "finished")
+
     def test_capability_continuation_and_atomic_failure(self):
         from petrell.proteus import Engine
         src = """
@@ -167,6 +188,7 @@ class NetworkTests(unittest.TestCase):
         from petrell.rosetta import NetworkState
         e = self.engine
         s = Session.start(e)
+        self.assertEqual(e.residuals(s.state, "detective"), (frozenset({"Motive"}),))
         alternate = NetworkState((s.state.groups[0], e.diagram.squares), 0)
         self.assertEqual(e.observe(s.state, "detective"), e.observe(alternate, "detective"))
         self.assertEqual(e.decisions(s.state, "detective"), e.decisions(alternate, "detective"))
