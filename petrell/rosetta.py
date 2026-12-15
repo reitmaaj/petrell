@@ -257,6 +257,9 @@ class NetworkEngine:
 def load(path):
     path = Path(path)
     spec = json.loads(path.read_text(encoding="utf-8"))
+    if "contracts" in spec:
+        from .rosetta_realized import load as load_realized
+        return load_realized(path)
     engine = NetworkEngine if "actors" in spec else Engine
     return engine((path.parent / spec["theory"]).read_text(encoding="utf-8"), spec)
 
