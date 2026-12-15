@@ -27,8 +27,11 @@ an offered decision belongs to the active actor, and publishes successful
 advances. Engine state and specification remain opaque. Engine methods must
 not mutate pre-state or perform irreversible effects. There is no common rule
 language. Snapshots are trusted persistence records, not validated save uploads.
-They identify the adapter and specification; use the same pinned upstream
-revision when restoring. No arbitrary code sandbox is provided.
+They identify the adapter, specification and imported dependency fingerprint.
+The fingerprint includes checkout HEAD and tracked worktree diff where git
+metadata is available, plus the directly imported source files. It does not
+establish complete reproducibility of arbitrary installed dependencies or
+untracked transitive modules. Use pinned clean checkouts for reproducible play. No arbitrary code sandbox is provided.
 
 ### Proteus
 
