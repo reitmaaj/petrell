@@ -63,7 +63,7 @@ class Contract:
 
 
 class Engine:
-    """Single active observer, public finite state, declarative atomic assignments.
+    """Public finite state, declared active observer, declarative atomic assignments.
 
     Information availability is not the same as a concrete slot value.
     A contract can be used only when its input grouping reconstructs its
@@ -71,7 +71,10 @@ class Engine:
     """
     def __init__(self, spec, theories):
         core, parser, source = _dependency()
-        self.actor, = strings([spec["actor"]], "actor")
+        self.actors = strings(spec["actors"] if "actors" in spec else [spec["actor"]], "actors")
+        if not self.actors:
+            raise MechanicsError("no actors")
+        self.controller = spec.get("controller")
         self.slots = tuple(sorted(spec["domains"]))
         if not self.slots:
             raise MechanicsError("no state slots")
@@ -80,6 +83,12 @@ class Engine:
                         for name in self.slots}
         if any(not values for values in self.domains.values()):
             raise MechanicsError("empty slot domain")
+        if self.controller is None:
+            if len(self.actors) != 1:
+                raise MechanicsError("multiple actors require a controller slot")
+        elif (not isinstance(self.controller, str) or self.controller not in self.domains
+              or not self.domains[self.controller] <= set(self.actors)):
+            raise MechanicsError("controller domain must contain only declared actors")
         self.initial = self._values(spec["initial"])
         self.goal = self._partial_values(spec["goal"])
         if not self.goal:
@@ -152,10 +161,12 @@ class Engine:
 
     def turn(self, state):
         values = dict(zip(self.slots, state.values))
-        return None if all(values[k] == v for k, v in self.goal) else self.actor
+        if all(values[k] == v for k, v in self.goal):
+            return None
+        return values[self.controller] if self.controller is not None else self.actors[0]
 
     def observe(self, state, actor):
-        if actor != self.actor:
+        if actor not in self.actors:
             raise MechanicsError("unknown observer")
         return {"values": dict(zip(self.slots, state.values)),
                 "admitted": state.admitted,
