@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from petrell.mechanics import MechanicsError, Inconclusive, Session
 
@@ -43,6 +44,64 @@ class ProteusTests(unittest.TestCase):
         with self.assertRaises(MechanicsError):
             self.engine.restore(snap)
 
+    def test_checked_native_paths(self):
+        from petrell.proteus import Engine
+        from proteus_bootstrap import core, machine
+        src = (ROOT / "examples/proteus/nim/game.proteus").read_text()
+        baseline = Session.start(self.engine)
+        trace = []
+        for actor, move in [("white", "2"), ("black", "2"), ("white", "1")]:
+            trace.append((self.engine.observe(baseline.state, actor),
+                          self.engine.decisions(baseline.state, actor)))
+            baseline.act(actor, move)
+        for route, language in [("TM", "M"), ("TL", "Lambda")]:
+            engine = Engine(src, route=route, limit=8000000)
+            self.assertEqual(engine.language, language)
+            with patch.object(core, "run", side_effect=AssertionError("T used")):
+                session = Session.start(engine)
+                for i, (actor, move) in enumerate(
+                        [("white", "2"), ("black", "2"), ("white", "1")]):
+                    self.assertEqual((engine.observe(session.state, actor),
+                                      engine.decisions(session.state, actor)), trace[i])
+                    session.act(actor, move)
+                self.assertIsNone(engine.turn(session.state))
+                self.assertEqual(engine.observe(session.state, "white")[2], "white")
+
+    def test_capability_continuation_and_atomic_failure(self):
+        from petrell.proteus import Engine
+        src = """
+        artifact game : T {
+          entry(q) :=
+            if fst(q) = "init" then "initial"
+            else if fst(q) = "turn" then
+              if fst(snd(q)) = "initial" then "alice" else []
+            else if fst(q) = "observe" then fst(snd(q))
+            else if fst(q) = "decisions" then ["solve"]
+            else if fst(q) = "advance" then ["call", "echo", "input", "continuation"]
+            else if fst(q) = "resume" then
+              if fst(snd(q)) = "continuation" then
+                ["ok", fst(snd(snd(q)))] else ["reject"]
+            else ["reject"]
+        }
+        """
+        calls = []
+        def echo(value):
+            calls.append(value)
+            return "answer"
+        engine = Engine(src, capabilities={"echo": ("v1", echo)})
+        session = Session.start(engine)
+        session.act("alice", "solve")
+        self.assertEqual(calls, ["input"])
+        self.assertEqual(engine.observe(session.state, "alice"), "answer")
+        for kwargs, error in [
+                ({}, MechanicsError),
+                ({"capabilities": {"echo": ("v1", lambda _: None)}}, Inconclusive),
+                ({"capabilities": {"echo": ("v1", echo)}, "max_calls": 0}, Inconclusive)]:
+            session = Session.start(Engine(src, **kwargs))
+            with self.assertRaises(error):
+                session.act("alice", "solve")
+            self.assertEqual(session.state, "initial")
+
     def test_budget_not_rejection(self):
         from petrell.proteus import Engine
         src = (ROOT / "examples/proteus/nim/game.proteus").read_text()
@@ -81,6 +140,45 @@ class RosettaTests(unittest.TestCase):
         snap["state"] = []
         with self.assertRaises(MechanicsError):
             self.engine.restore(snap)
+
+
+@unittest.skipUnless(HAS_ROSETTA, "optional Rosetta checkout")
+class NetworkTests(unittest.TestCase):
+    def setUp(self):
+        from petrell.rosetta import load
+        self.engine = load(ROOT / "examples/rosetta/information_exchange/game.json")
+
+    def test_transfer_and_noninterference(self):
+        from petrell.rosetta import NetworkState
+        e = self.engine
+        s = Session.start(e)
+        alternate = NetworkState((s.state.groups[0], e.diagram.squares), 0)
+        self.assertEqual(e.observe(s.state, "detective"), e.observe(alternate, "detective"))
+        self.assertEqual(e.decisions(s.state, "detective"), e.decisions(alternate, "detective"))
+        s.act("detective", "send_fingerprint")
+        self.assertIn("Motive", e.observe(s.state, "archivist")["reconstructible"])
+        self.assertNotIn("Motive", e.observe(s.state, "detective")["reconstructible"])
+        s.act("archivist", "send_motive")
+        self.assertTrue(e.observe(s.state, "detective")["goal_established"])
+        self.assertEqual(e.turn(s.state), "detective")
+        self.assertEqual(e.residuals(s.state, "detective"), (frozenset(),))
+        s.act("detective", "pass")
+        s.act("archivist", "pass")
+        self.assertIsNone(e.turn(s.state))
+        self.assertEqual(e.restore(json.loads(json.dumps(e.snapshot(s.state)))), s.state)
+
+    def test_local_planning_and_budget(self):
+        from petrell.rosetta import NetworkEngine
+        spec = {"actors": ["a"], "turns": 2, "initial": {"a": ["A"]},
+                "goals": {"a": ["D"]}, "actions": [
+                    {"id": "get_b", "actor": "a", "requires": ["A"], "grants": ["B"]},
+                    {"id": "get_c", "actor": "a", "requires": ["B"], "grants": ["C"]}]}
+        e = NetworkEngine("A, B, C ~ A, B, C, D", spec)
+        state = e.initialize()
+        self.assertEqual(e.plan(state, "a"), ("get_b", "get_c"))
+        with self.assertRaises(Inconclusive):
+            e.plan(state, "a", max_states=1)
+        self.assertIsNone(self.engine.plan(self.engine.initialize(), "detective"))
 
 
 if __name__ == "__main__":
