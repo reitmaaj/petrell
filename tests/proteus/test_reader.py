@@ -5,8 +5,7 @@ from unittest.mock import patch
 from proteus_bootstrap import core, native_utf8, source
 from proteus_bootstrap.modular_parsing import dsl
 
-from petrell.loader import Reader, text_tree
-from reader_fixture import reader_service
+from petrell.loader import reader_service, Reader, text_tree
 from petrell.mechanics import Inconclusive, MechanicsError
 
 

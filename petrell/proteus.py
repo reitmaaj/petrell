@@ -6,8 +6,9 @@ remains a native tree.
 from dataclasses import dataclass
 import json
 from pathlib import Path
+from types import MappingProxyType
 from .mechanics import (MechanicsError, Inconclusive, digest, strings,
-                        envelope, unpack, play, dependency_identity)
+                        PROTOCOL, envelope, unpack, play, dependency_identity)
 
 
 def _dependency():
@@ -112,7 +113,18 @@ class Engine:
             module = extension.native(native)
             self.execute = lambda arg: extension.execute_lambda(runner, module, arg, limit)
         elif self.language in ("T", "M"):
-            self.execute = lambda arg: relations.execute(native, arg, limit)
+            # Unpack the prepared artifact once. Re-decoding the same encoded
+            # program on every observation dominates small native moves.
+            _, depth, program = relations.parts(native)
+            if depth is not None:
+                raise MechanicsError("game controller must use codec depth zero")
+            if self.language == "T":
+                runtime = self.core
+            else:
+                from proteus_bootstrap import machine
+                runtime = machine
+                dependencies.append(machine)
+            self.execute = lambda arg: runtime.run(program, arg, limit).value
         else:
             raise MechanicsError("unsupported native runtime: " + self.language)
         self.limit = limit
@@ -120,7 +132,7 @@ class Engine:
             raise MechanicsError("max_calls must be nonnegative")
         # Host supplies named, pure, versioned capabilities. No automatic
         # registry discovery or access to authoritative game state.
-        self.capabilities = dict(capabilities or {})
+        self.capabilities = MappingProxyType(dict(capabilities or {}))
         for name, binding in self.capabilities.items():
             strings([name], "capability name")
             if (not isinstance(binding, tuple) or len(binding) != 2 or
@@ -129,7 +141,7 @@ class Engine:
                 raise MechanicsError("capability must be (version, callable)")
         self.max_calls = max_calls
         self.identity = "proteus-v3:" + digest([
-            self.source_identity, limit, route, max_calls,
+            PROTOCOL, self.source_identity, limit, route, max_calls,
             sorted((name, binding[0]) for name, binding in self.capabilities.items()),
             dependency_identity(*dependencies)])
 

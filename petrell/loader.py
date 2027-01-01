@@ -1,26 +1,53 @@
 """Checked modular input for trusted game packages. No game-specific dispatch."""
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 from pathlib import Path
 
 from proteus_bootstrap import core, native_utf8, relations
 from proteus_bootstrap.modular_parsing import reader, storage, system
 
-from .mechanics import Inconclusive, MechanicsError, digest, play
+from .mechanics import Inconclusive, MechanicsError, dependency_identity, digest, play
 from .proteus import Engine, _decode, _select, prepare_controller
+
+
+PREPARATION_LIMIT = 250_000_000
+
+
+def _inputs():
+    assets = Path(core.__file__).resolve().parents[1] / "examples/modular_parsing"
+    # Also fingerprint the running checkout. A compatibility job can use a
+    # different revision from the pin, or a checkout with tracked changes.
+    pin = Path(__file__).resolve().parents[1] / "proteus.rev"
+    return (pin.read_text(encoding="ascii").strip(),
+            dependency_identity(core, native_utf8, system, reader, storage),
+            (assets / "stage0.json").read_bytes(),
+            (assets / "reference/grammar.mg").read_bytes())
+
+
+@lru_cache(maxsize=2)
+def _bootstrap(inputs, limit):
+    return Reader(limit=limit, _assets=inputs)
+
+
+def reader_service(limit=PREPARATION_LIMIT):
+    """Reuse only admitted reader tables. Recheck source inputs on each load."""
+    if type(limit) is not int or limit <= 0:
+        raise MechanicsError("reader limit must be positive")
+    return _bootstrap(_inputs(), limit)
 
 
 class Reader:
     """Build the self-reader once and use it to admit explicit grammar sets."""
 
-    def __init__(self, *, limit=250_000_000):
+    def __init__(self, *, limit=PREPARATION_LIMIT, _assets=None):
         if type(limit) is not int or limit <= 0:
             raise MechanicsError("reader limit must be positive")
         self.limit = limit
         self.program = system.program()
-        assets = Path(core.__file__).resolve().parents[1] / "examples/modular_parsing"
-        seed = storage.loads((assets / "stage0.json").read_bytes())
-        grammar = (assets / "reference/grammar.mg").read_bytes()
+        pin, revision, seed_bytes, grammar = _assets or _inputs()
+        self.identity = digest([pin, revision, seed_bytes.hex(), grammar.hex()])
+        seed = storage.loads(seed_bytes)
         self.grammar = self._run("self-grammar",
                                  system.build_request(seed, [grammar], "Grammar"))
 
@@ -42,6 +69,11 @@ class Reader:
     def build(self, modules, root, encoding="plain"):
         if not modules or any(not isinstance(m, bytes) for m in modules):
             raise MechanicsError("expected grammar module bytes")
+        return self._link(tuple(modules), root, encoding)
+
+    @lru_cache(maxsize=16)
+    def _link(self, modules, root, encoding):
+        # The reader instance binds bootstrap inputs and the preparation limit.
         return self._run("build", system.build_request(self.grammar, modules, root, encoding))
 
     def read(self, machine, raw):
@@ -131,7 +163,7 @@ class Language:
         if self.translator[0] != "T":
             raise MechanicsError("expected a T translator")
         self.controller = package.controller
-        self.identity = digest([package.root, package.encoding,
+        self.identity = digest([service.identity, package.root, package.encoding,
                                 [m.hex() for m in package.grammars], package.translator])
 
     def prepare(self, raw):
@@ -152,10 +184,12 @@ class Language:
                                   limit=self.service.limit, origin=[self.identity, raw.hex()])
 
 
-def load(manifest):
+def load(manifest, *, preparation_limit=PREPARATION_LIMIT, limit=1_000_000,
+         route=None, capabilities=None, max_calls=32):
     package = Package.open(manifest)
-    language = Language(package, Reader())
-    return Engine(language.prepare(package.scenario))
+    language = Language(package, reader_service(preparation_limit))
+    return Engine(language.prepare(package.scenario), limit=limit, route=route,
+                  capabilities=capabilities, max_calls=max_calls)
 
 
 if __name__ == "__main__":

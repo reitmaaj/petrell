@@ -111,3 +111,27 @@ scenarios with the same grammar, construct `Language(Package.open(path), Reader(
 once. Pass original scenario bytes to `language.prepare` and the prepared result
 to `Engine`. No parse or link occurs during moves. These interfaces remain
 experimental. Multiplayer migration and the default CLI switch come later.
+
+## Preparation and saves
+
+Loading a package reuses the admitted grammar in the same process. The
+bootstrap key includes the pin, running checkout fingerprint, seed bytes,
+self-grammar and preparation limit. A second cache keys links by that
+reader, the ordered module bytes, entry and encoding. Both caches use LRU
+eviction. A scenario edit runs the reader, translator and specializer again.
+Play runs only the prepared controller. Use `preparation_limit` for each
+preparation invocation, `limit` for each native gameplay invocation and
+`max_calls` for the external calls allowed per advance.
+
+Snapshots travel as trusted JSON. The protocol and engine identity bind
+the scenario, language, controller, execution route, gameplay limits and
+named capability versions. Use a new version when changing a capability.
+An incompatible snapshot fails before the controller receives the state.
+The identity check provides compatibility, with no tamper protection.
+
+Run `PYTHONPATH=../proteus python3 -m tools.bench_proteus` on Linux. A
+Python 3.12.16 run on the five-token Nim package measured 45.825 s for
+the first load, 394.52 ms median across five warm loads and 3.96 ms
+median per committed decision across 60 moves. Peak process RSS reached
+22,164 KiB. These measurements include the stock Python T interpreter.
+The cold load starts after imports. A new process pays that cost again.

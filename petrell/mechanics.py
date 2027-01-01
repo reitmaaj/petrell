@@ -73,13 +73,16 @@ def strings(value, label):
     return tuple(value)
 
 
+PROTOCOL = 1
+
+
 def envelope(engine, state):
-    return {"protocol": 1, "engine": engine.identity, "state": state}
+    return {"protocol": PROTOCOL, "engine": engine.identity, "state": state}
 
 
 def unpack(engine, snapshot):
     if (not isinstance(snapshot, dict) or set(snapshot) !=
-            {"protocol", "engine", "state"} or snapshot["protocol"] != 1
+            {"protocol", "engine", "state"} or type(snapshot["protocol"]) is not int or snapshot["protocol"] != PROTOCOL
             or snapshot["engine"] != engine.identity):
         raise MechanicsError("snapshot belongs to another engine/specification")
     return snapshot["state"]

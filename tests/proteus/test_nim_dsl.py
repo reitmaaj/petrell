@@ -4,8 +4,7 @@ from pathlib import Path
 import unittest
 
 from graphs import assert_nim
-from reader_fixture import reader_service
-from petrell.loader import Language, Package
+from petrell.loader import reader_service, Language, Package
 from petrell.mechanics import MechanicsError, Session
 from petrell.proteus import Engine
 
