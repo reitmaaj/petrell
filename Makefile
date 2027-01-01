@@ -73,8 +73,13 @@ bench-interregnum-optimization:
 .PHONY: test-pmr test-all
 
 test-pmr:
-	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= tests --ignore=tests/categorical
+	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= tests --ignore=tests/categorical --ignore=tests/proteus
 
 test-all: test-pmr
 	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= tests/categorical
 	PETRELL_PRESENTATION=symbolic $(PYTHON) -m pytest -q -o addopts= bindings/cat89/tests
+
+PROTEUS_SOURCE ?= $(abspath ../proteus)
+.PHONY: test-proteus
+test-proteus:
+	PYTHONPATH="$(PROTEUS_SOURCE)" $(PYTHON) -m tools.test_proteus

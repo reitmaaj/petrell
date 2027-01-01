@@ -1,0 +1,36 @@
+name: Proteus integration
+on:
+  push:
+    branches: [refactor/proteus-only]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: petrell
+          persist-credentials: false
+      - name: Require read access to reitmaaj/proteus
+        env:
+          TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::PETRELL_RESEARCH_READ_TOKEN missing for the private Proteus checkout"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/proteus
+          ref: 717e16e67a005417c33f958aec5e7b101a7e8785
+          token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+          persist-credentials: false
+          path: proteus
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify pinned dependency and run Petrell tests
+        working-directory: petrell
+        run: |
+          test "$(git -C ../proteus rev-parse HEAD)" = "$(cat proteus.rev)"
+          make test-proteus
