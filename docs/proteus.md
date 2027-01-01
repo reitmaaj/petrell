@@ -135,3 +135,23 @@ the first load, 394.52 ms median across five warm loads and 3.96 ms
 median per committed decision across 60 moves. Peak process RSS reached
 22,164 KiB. These measurements include the stock Python T interpreter.
 The cold load starts after imports. A new process pays that cost again.
+
+## Simultaneous decisions
+
+Wrap each controller in `proteus_port` and give `Network` a map of component
+names to ports and explicit directed (sender, recipient, topic) channels.
+Components with active turns participate together. If any automatic component
+has a turn, the automatic group acts first, in a separate step.
+
+`Session.collect` calls the selector with one name, actor, local observation
+and menu at a time. Return an offered decision, `DEFER` to leave a player
+unchanged, or `None` to discard the batch. EOF and interruption also cancel.
+The lower-level `advance` rejects missing or extra submissions.
+
+The host stages each action against the prior committed state. Proteus
+`emit` returns a list of [recipient, topic, payload] triples. The router adds
+sender identities and calls each recipient's `receive` once with its ordered
+inbox. No newly delivered message enables an action in the same step. A
+failed action, disallowed channel, exhausted budget or rejected inbox leaves
+the previous barrier intact. Use pure trusted callbacks since publication
+cannot reverse external effects. This provides local views, not process isolation.
