@@ -1,8 +1,9 @@
 """Native Proteus mechanics adapter (native T, M and Lambda profiles).
 
-Only this module imports Proteus. The logical wire values are strings and
-proper lists; the game state is a native tree, not a Petrell rule language.
+The logical wire values are strings and proper lists. The game state
+remains a native tree.
 """
+from dataclasses import dataclass
 import json
 from pathlib import Path
 from .mechanics import (MechanicsError, Inconclusive, digest, strings,
@@ -34,17 +35,60 @@ def _decode(core, value):
         raise MechanicsError("malformed Proteus list") from exc
 
 
+@dataclass(frozen=True)
+class _Prepared:
+    native: tuple
+    identity: str
+
+
+def _select(source_text, artifact):
+    _, source, _ = _dependency()
+    candidates = [x for x in source.parse(source_text)
+                  if isinstance(x, source.Artifact) and x.name == artifact]
+    if len(candidates) != 1:
+        raise MechanicsError(f"select exactly one {artifact} artifact")
+    return candidates[0].native
+
+
+def prepare_controller(source_text, configuration, *, artifact="game",
+                       limit=1_000_000, origin=None):
+    """Bind immutable input once. Checked execution routes apply to the residual."""
+    core, _, relations = _dependency()
+    from proteus_bootstrap import internal
+
+    if type(limit) is not int or limit <= 0:
+        raise MechanicsError("preparation limit must be positive")
+    native = _select(source_text, artifact)
+    if native[0] != "T":
+        raise MechanicsError("configuration requires a T controller")
+    language, depth, program = relations.parts(native)
+    if language != "T" or depth is not None:
+        raise MechanicsError("expected a T controller at codec depth zero")
+    fixed = _encode(core, configuration)
+    try:
+        # S expects a binary pair, so the entire tail is the fixed argument.
+        residual = core.run(internal.S, (program, fixed), limit).value
+    except core.Limit as exc:
+        raise Inconclusive("controller specialization exhausted its budget") from exc
+    except core.Fault as exc:
+        raise MechanicsError("controller specialization failed") from exc
+    identity = digest(["configured-v1", source_text, artifact, configuration,
+                       origin, dependency_identity(internal)])
+    return _Prepared(relations.artifact("T", residual), identity)
+
+
 class Engine:
-    def __init__(self, source_text, *, artifact="game", limit=1000000, route=None, capabilities=None, max_calls=32):
+    def __init__(self, source_text, *, artifact="game", limit=1_000_000, route=None,
+                 capabilities=None, max_calls=32):
         self.core, source, relations = _dependency()
         if type(limit) is not int or limit <= 0:
             raise MechanicsError("limit must be positive")
-        candidates = [x for x in source.parse(source_text)
-                      if isinstance(x, source.Artifact) and x.name == artifact]
-        if len(candidates) != 1:
-            raise MechanicsError("select exactly one game artifact")
-        native = candidates[0].native
-        self.source_identity = digest([source_text, artifact])
+        if isinstance(source_text, _Prepared):
+            native = source_text.native
+            self.source_identity = source_text.identity
+        else:
+            native = _select(source_text, artifact)
+            self.source_identity = digest([source_text, artifact])
         self.route = route
         dependencies = [self.core, source, relations]
         if route is not None:
@@ -84,8 +128,8 @@ class Engine:
                     not callable(binding[1])):
                 raise MechanicsError("capability must be (version, callable)")
         self.max_calls = max_calls
-        self.identity = "proteus-v2:" + digest([
-            source_text, artifact, limit, route, max_calls,
+        self.identity = "proteus-v3:" + digest([
+            self.source_identity, limit, route, max_calls,
             sorted((name, binding[0]) for name, binding in self.capabilities.items()),
             dependency_identity(*dependencies)])
 

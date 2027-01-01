@@ -43,3 +43,13 @@ PYTHONPATH=../proteus python3 -m petrell.proteus tests/fixtures/native-nim/game.
 The fixture `tests/fixtures/petrell-behavior-0.2.json` records observations from
 the original native Nim and PMR treasure games. The tests compare the observed
 game graphs with these fixed expectations. Runtime code never loads the fixture.
+
+## Configured controllers
+
+A native T controller accepts a binary pair `(configuration, request)`.
+`prepare_controller(source_text, configuration)` binds that first input with
+Proteus S. Pass its result to `Engine`. The executor applies any requested
+checked TM or TL translation after specialization. It sends the resulting
+controller ordinary `init`, `turn`, `observe`, `decisions` and `advance` requests.
+The configuration accepts strings and proper lists. Different configurations
+produce distinct snapshot identities.
