@@ -1,38 +1,27 @@
-# Proteus migration
+# Proteus packages and gameplay
 
-The working branch keeps the current CLI and old suites intact during development.
-The archive preserves the experimental engines and all history from main at the fork.
+See the [archive guide](archive.md) for the earlier runtimes and recorded revisions.
 
-| Petrell reference | Recorded commit |
-| --- | --- |
-| main at fork | `682093cfaf5e74d954375095fa73e370d724e97e` |
-| archive/multi-engine, from proteus-rosetta-engines ([PR #3](https://github.com/reitmaaj/petrell/pull/3)) | `d8abf19847b23595c0a39ee06e18fad52166ddb8` |
-| rewriting-logic-engine | `13b6563c1d8053a8ccab11ac578efa56cd090f36` |
-| computation-api | `390887ee92d487e256fd9407673c46d4a2f7d878` |
-| proteus-nim | `4f98374041938a68aac78af829082f26409cf7a2` |
+## Run the checks
 
-## Run the migration checks
-
-Use Python 3.12 and a clean sibling checkout of the private reitmaaj/proteus repository.
-The checkout supplies the parser seed and self-grammar as well as the Python modules.
+Use Python 3.12 and the private Proteus checkout described in the
+[setup instructions](../README.md#play). Include the parser seed and
+self-grammar under `examples/modular_parsing` in the checkout.
 
 ```sh
-git -C ../proteus checkout --detach "$(cat proteus.rev)"
-make test-proteus
+make test
 ```
 
-Set `PROTEUS_SOURCE` to override the checkout location. The dedicated suite fails
-on missing dependencies, empty discovery or skipped cases. The original PMR suite
-runs independently. The integration workflow checks the pin and needs the Actions
-secret `PETRELL_RESEARCH_READ_TOKEN` with read access to Proteus contents.
-
-At the fork the three main workflows passed. The [previous integration job](https://github.com/reitmaaj/petrell/actions/runs/49648490204/job/152914428220)
-stopped at its credential check. The [parser run](https://github.com/reitmaaj/proteus/actions/runs/52848549215)
-reported failure without step results. Require a clean integration run before promotion.
+The pinned integration workflow checks `proteus.rev` and runs the required
+tests and both launchers. Configure the Actions secret
+`PETRELL_RESEARCH_READ_TOKEN` with read access to Proteus contents.
+A separate weekly compatibility workflow checks the tip of
+`research/protean-parsing` for drift. Its result has no effect on the
+pinned check. Upstream compiler and proof checks run separately.
 
 ## Native reference tests
 
-The runtime and tests derive from the recorded PR #3 revision. The finite
+The runtime and tests derive from [PR #3](https://github.com/reitmaaj/petrell/pull/3). The finite
 handover check lives under tests only. Native Nim and its route manifests
 live under `tests/fixtures/native-nim/`. Run a scripted reference game with
 
@@ -154,7 +143,7 @@ sender identities and calls each recipient's `receive` once with its ordered
 inbox. No newly delivered message enables an action in the same step. A
 failed action, disallowed channel, exhausted budget or rejected inbox leaves
 the previous barrier intact. Use pure trusted callbacks since publication
-cannot reverse external effects. This provides local views, not process isolation.
+cannot reverse external effects. These local views provide no process isolation.
 
 ## Treasure race
 

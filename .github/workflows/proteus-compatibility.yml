@@ -1,0 +1,37 @@
+name: Proteus compatibility
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parser-tip:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: petrell
+          persist-credentials: false
+      - name: Require read access to reitmaaj/proteus
+        env:
+          TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::PETRELL_RESEARCH_READ_TOKEN missing for the private Proteus checkout"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/proteus
+          ref: research/protean-parsing
+          token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+          persist-credentials: false
+          path: proteus
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the current modular parser branch
+        working-directory: petrell
+        run: |
+          git -C ../proteus rev-parse HEAD
+          make test-proteus

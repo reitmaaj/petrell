@@ -4,8 +4,14 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-from proteus_bootstrap import core, native_utf8, relations
-from proteus_bootstrap.modular_parsing import reader, storage, system
+try:
+    from proteus_bootstrap import core, native_utf8, relations
+    from proteus_bootstrap.modular_parsing import reader, storage, system
+except ImportError as exc:
+    if __name__ == "__main__":
+        raise SystemExit(f"Proteus unavailable ({exc}). Put the checkout from "
+                         "proteus.rev on PYTHONPATH and retry.") from None
+    raise
 
 from .mechanics import Inconclusive, MechanicsError, dependency_identity, digest, play
 from .proteus import Engine, _decode, _select, prepare_controller
