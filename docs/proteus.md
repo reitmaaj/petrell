@@ -53,3 +53,18 @@ checked TM or TL translation after specialization. It sends the resulting
 controller ordinary `init`, `turn`, `observe`, `decisions` and `advance` requests.
 The configuration accepts strings and proper lists. Different configurations
 produce distinct snapshot identities.
+
+## Grammar and scenario inputs
+
+A trusted package directory contains a JSON manifest. Supply `scenario`,
+`grammars` (an explicit list), `root`, `encoding` (`plain` or `canonical`),
+`translator` and `controller`. All files use package-relative paths. Only
+the listed modules participate. The native reader rebuilds the grammar
+reader from its seed and self-description, links the supplied modules and
+checks the parse against the original scenario bytes. Invalid input stops
+preparation. No other parser retries the scenario.
+
+The translator receives a tree of `[label, parts]` nodes. Each part is
+`["char", scalar]` or `["child", node]` in source order. The transport
+converts code-point lists to string atoms without assigning rule meanings.
+Use trusted packages and snapshots. This in-process adapter provides no sandbox.
