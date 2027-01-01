@@ -110,7 +110,7 @@ Use `petrell.loader.load(path)` for a single scenario. To try several
 scenarios with the same grammar, construct `Language(Package.open(path), Reader())`
 once. Pass original scenario bytes to `language.prepare` and the prepared result
 to `Engine`. No parse or link occurs during moves. These interfaces remain
-experimental. Multiplayer migration and the default CLI switch come later.
+experimental.
 
 ## Preparation and saves
 
@@ -155,3 +155,29 @@ inbox. No newly delivered message enables an action in the same step. A
 failed action, disallowed channel, exhausted budget or rejected inbox leaves
 the previous barrier intact. Use pure trusted callbacks since publication
 cannot reverse external effects. This provides local views, not process isolation.
+
+## Treasure race
+
+The three [packages](../examples/proteus/treasure/) share a grammar and a
+translator. Each scenario binds a role to the player or world controller
+through the same loader as Nim. The Python host wires the directed channels
+and schedules a world step after each batch that needs one.
+
+`petrell.treasure.start(net)` runs the forced announcement. The initial
+player views now contain an offer. Call `play_round(net, state, choose, resolve)`
+to collect the active players' choices and finish pending world work before
+checking for termination. A claim produces a private reply. Acknowledgment
+takes another player turn. Declining consumes the offer permanently.
+Deferring keeps the offer or pending reply available.
+
+Only a simultaneous pair of fresh claims calls `resolve(menu)`. Record the
+returned ID with the two submissions to replay a tie exactly. Forced outcomes
+consume no random draws. To save a settled game, serialize
+`net.snapshot(state)` to JSON and load it with `net.restore(saved)`. Treat
+the snapshot as private because it contains every component's state.
+
+The regression suite compares 20 settled states and 54 transitions with
+the original PMR game in both collection orders. It checks private views,
+both tie outcomes, 15 all-defer loops and five terminal states. The fixture
+describes the bundled race at round boundaries. Internal step counts can
+differ between implementations.

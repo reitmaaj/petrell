@@ -1,0 +1,8 @@
+{
+  "scenario": "alice.race",
+  "grammars": ["Race.mg"],
+  "root": "Role",
+  "encoding": "plain",
+  "translator": "translate.proteus",
+  "controller": "player.proteus"
+}
