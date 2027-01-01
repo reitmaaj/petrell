@@ -3,10 +3,11 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 
-from proteus_bootstrap import core, native_utf8
+from proteus_bootstrap import core, native_utf8, relations
 from proteus_bootstrap.modular_parsing import reader, storage, system
 
-from .mechanics import Inconclusive, MechanicsError
+from .mechanics import Inconclusive, MechanicsError, digest, play
+from .proteus import Engine, _decode, _select, prepare_controller
 
 
 class Reader:
@@ -119,6 +120,43 @@ class Package:
                    read(spec["translator"]).decode("utf-8"),
                    read(spec["controller"]).decode("utf-8"))
 
-    def checked_tree(self, service):
-        machine = service.build(self.grammars, self.root, self.encoding)
-        return service.read(machine, self.scenario)
+
+class Language:
+    """An explicitly linked grammar and its trusted Proteus programs."""
+
+    def __init__(self, package, service):
+        self.service = service
+        self.machine = service.build(package.grammars, package.root, package.encoding)
+        self.translator = _select(package.translator, "translate")
+        if self.translator[0] != "T":
+            raise MechanicsError("expected a T translator")
+        self.controller = package.controller
+        self.identity = digest([package.root, package.encoding,
+                                [m.hex() for m in package.grammars], package.translator])
+
+    def prepare(self, raw):
+        """Check bytes, translate in T and bind configuration before starting play."""
+        checked = self.service.read(self.machine, raw)
+        try:
+            result = relations.execute(self.translator, text_tree(checked), self.service.limit)
+            tag, payload = core.items(result)
+        except core.Limit as exc:
+            raise Inconclusive("translation exhausted its preparation budget") from exc
+        except (ValueError, core.Fault) as exc:
+            raise MechanicsError(f"translator fault: {exc}") from exc
+        if tag == "reject" and isinstance(payload, str):
+            raise MechanicsError(f"translator rejected: {payload}")
+        if tag != "ok":
+            raise MechanicsError("invalid translator reply")
+        return prepare_controller(self.controller, _decode(core, payload),
+                                  limit=self.service.limit, origin=[self.identity, raw.hex()])
+
+
+def load(manifest):
+    package = Package.open(manifest)
+    language = Language(package, Reader())
+    return Engine(language.prepare(package.scenario))
+
+
+if __name__ == "__main__":
+    raise SystemExit(play(load))

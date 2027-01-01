@@ -1,0 +1,48 @@
+# Input pair (configuration, request). State [next actor, pile, winner].
+# Configuration [first actor, second actor, initial pile, [[move, cost], ...]].
+artifact game : T {
+  entry(q) :=
+    if fst(snd(q)) = "init" then [fst(fst(q)), third(fst(q)), []]
+    else if fst(snd(q)) = "turn" then turn(second(snd(q)))
+    else if fst(snd(q)) = "observe" then second(snd(q))
+    else if fst(snd(q)) = "decisions" then ids(options(q))
+    else if fst(snd(q)) = "advance" then
+      choose([options(q), fourth(snd(q)), third(snd(q)), other(q)])
+    else ["reject"];
+
+  def second(x) := fst(snd(x));
+  def third(x) := second(snd(x));
+  def fourth(x) := third(snd(x));
+  def turn(s) := if third(s) = [] then fst(s) else [];
+  def other(q) :=
+    if third(snd(q)) = fst(fst(q)) then second(fst(q)) else fst(fst(q));
+
+  # Share the same list of legal [move, remaining pile] pairs between
+  # decisions and advance. Filter without changing declaration order.
+  def options(q) :=
+    if turn(second(snd(q))) = [] then []
+    else if third(snd(q)) = turn(second(snd(q))) then
+      legal((fourth(fst(q)), second(second(snd(q)))))
+    else [];
+  def legal(x) :=
+    if fst(x) = [] then []
+    else include([fst(fst(fst(x))), remove((second(fst(fst(x))), snd(x))),
+                  legal((snd(fst(x)), snd(x)))]);
+  # Return [remainder] on success, so [[]] means taking the last token.
+  def remove(x) :=
+    if fst(x) = [] then [snd(x)]
+    else if snd(x) = [] then []
+    else remove((snd(fst(x)), snd(snd(x))));
+  def include(x) :=
+    if second(x) = [] then third(x)
+    else ([fst(x), fst(second(x))], third(x));
+  def ids(xs) := if xs = [] then [] else (fst(fst(xs)), ids(snd(xs)));
+
+  # [options, chosen move, actor, opponent]
+  def choose(x) :=
+    if fst(x) = [] then ["reject"]
+    else if fst(fst(fst(x))) = second(x) then
+      if second(fst(fst(x))) = [] then ["ok", [fourth(x), [], third(x)]]
+      else ["ok", [fourth(x), second(fst(fst(x))), []]]
+    else choose((snd(fst(x)), snd(x)))
+}

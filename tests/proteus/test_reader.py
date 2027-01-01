@@ -6,6 +6,7 @@ from proteus_bootstrap import core, native_utf8, source
 from proteus_bootstrap.modular_parsing import dsl
 
 from petrell.loader import Reader, text_tree
+from reader_fixture import reader_service
 from petrell.mechanics import Inconclusive, MechanicsError
 
 
@@ -33,7 +34,7 @@ def encoded_tree(tree):
 class ReaderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.reader = Reader()
+        cls.reader = reader_service()
         cls.machine = cls.reader.build([BASE, EXTRA], root="Root")
 
     def test_module_order_and_text_round_trip(self):

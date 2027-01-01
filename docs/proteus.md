@@ -68,3 +68,46 @@ The translator receives a tree of `[label, parts]` nodes. Each part is
 `["char", scalar]` or `["child", node]` in source order. The transport
 converts code-point lists to string atoms without assigning rule meanings.
 Use trusted packages and snapshots. This in-process adapter provides no sandbox.
+
+## Play and edit Nim
+
+From the repository root with the pinned Proteus checkout, run
+
+```sh
+PYTHONPATH=../proteus python3 -m petrell.loader examples/proteus/nim/game.json --moves 2 2 1
+```
+
+Omit `--moves` for interactive play. Cold startup rebuilds the reader and
+links the grammar in T, which can take a minute or more. White takes the
+last token in the scripted game. The initial scenario lives in
+[`game.nim`](../examples/proteus/nim/game.nim).
+
+```text
+players white black
+pile 5
+take 1
+take 2
+```
+
+Delete only the `take 2` line and play with `--moves 1 1 1 1 1`. The
+opening menu now offers only `1`. Keep a line ending after each declaration.
+This example accepts White and Black in either order, a starting pile of
+1–9 tokens and distinct take amounts from 1–9. Include `take 1` so every
+nonempty pile admits a move. Declaration order sets the menu order.
+The player who takes the last token wins.
+
+- [Game.mg](../examples/proteus/nim/Game.mg) declares the game and exports
+  a move slot. [Take.mg](../examples/proteus/nim/Take.mg) fills that slot.
+- [translate.proteus](../examples/proteus/nim/translate.proteus) checks player
+  and move declarations and builds the configuration. The translator returns
+  `["ok", configuration]` or `["reject", diagnostic]`. A new grammar rule
+  needs an explicit interpretation here.
+- [controller.proteus](../examples/proteus/nim/controller.proteus) computes
+  legal actions and applies them. Both operations use the configured costs.
+  The loader binds the configuration to the controller before play.
+
+Use `petrell.loader.load(path)` for a single scenario. To try several
+scenarios with the same grammar, construct `Language(Package.open(path), Reader())`
+once. Pass original scenario bytes to `language.prepare` and the prepared result
+to `Engine`. No parse or link occurs during moves. These interfaces remain
+experimental. Multiplayer migration and the default CLI switch come later.

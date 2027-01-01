@@ -13,6 +13,12 @@ engine requires the native binding; the LLM-declarative engine requires the opti
 HTTP dependencies and a configured model. LLM presentation is separate from mechanics.
 See [categorical authoring](docs/categorical.md) and [LLM-declarative authoring](docs/declarative.md).
 
+## Proteus migration branch
+
+Try the [modular Nim package](docs/proteus.md#play-and-edit-nim) with a pinned
+Proteus checkout. Run `make test-proteus` for the migration checks. The default
+CLI below still uses PMR during this stage.
+
 ## Run
 
     python -m petrell
