@@ -29,3 +29,17 @@ secret `PETRELL_RESEARCH_READ_TOKEN` with read access to Proteus contents.
 At the fork the three main workflows passed. The [previous integration job](https://github.com/reitmaaj/petrell/actions/runs/49648490204/job/152914428220)
 stopped at its credential check. The [parser run](https://github.com/reitmaaj/proteus/actions/runs/52848549215)
 reported failure without step results. Require a clean integration run before promotion.
+
+## Native reference tests
+
+The runtime and tests derive from the recorded PR #3 revision. The finite
+handover check lives under tests only. Native Nim and its route manifests
+live under `tests/fixtures/native-nim/`. Run a scripted reference game with
+
+```sh
+PYTHONPATH=../proteus python3 -m petrell.proteus tests/fixtures/native-nim/game.proteus --moves 2 2 1
+```
+
+The fixture `tests/fixtures/petrell-behavior-0.2.json` records observations from
+the original native Nim and PMR treasure games. The tests compare the observed
+game graphs with these fixed expectations. Runtime code never loads the fixture.

@@ -1,0 +1,1344 @@
+{
+  "format": "petrell-behavior-0.2",
+  "recorded_on": "2027-01-01",
+  "python": "3.12.16",
+  "purpose": "Black-box regression data from the two existing games, for tests only. Never load these graphs as runtime rules.",
+  "nim": {
+    "repository": "https://github.com/reitmaaj/petrell",
+    "revision": "d8abf19847b23595c0a39ee06e18fad52166ddb8",
+    "proteus_repository": "https://github.com/reitmaaj/proteus",
+    "proteus_revision": "717e16e67a005417c33f958aec5e7b101a7e8785",
+    "inputs": [
+      "examples/proteus/nim/game.proteus",
+      "examples/proteus/nim/m.json",
+      "examples/proteus/nim/lambda.json"
+    ],
+    "routes_checked": [
+      "T",
+      "TM",
+      "TL"
+    ],
+    "scope": "Five tokens. Both players observe public_view. Terminal turn is null, actor records the next player in the underlying state. Rejections cover both actors and move IDs 1, 2 and 3. Menus are ordered.",
+    "initial": "n0",
+    "states": [
+      {
+        "id": "n0",
+        "turn": "white",
+        "public_view": {
+          "actor": "white",
+          "tokens": 5,
+          "winner": null
+        },
+        "menus": {
+          "white": [
+            "1",
+            "2"
+          ],
+          "black": []
+        },
+        "edges": [
+          {
+            "actor": "white",
+            "move": "1",
+            "to": "n1"
+          },
+          {
+            "actor": "white",
+            "move": "2",
+            "to": "n2"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "1"
+          },
+          {
+            "actor": "black",
+            "move": "2"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "turn": "black",
+        "public_view": {
+          "actor": "black",
+          "tokens": 4,
+          "winner": null
+        },
+        "menus": {
+          "white": [],
+          "black": [
+            "1",
+            "2"
+          ]
+        },
+        "edges": [
+          {
+            "actor": "black",
+            "move": "1",
+            "to": "n3"
+          },
+          {
+            "actor": "black",
+            "move": "2",
+            "to": "n4"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "1"
+          },
+          {
+            "actor": "white",
+            "move": "2"
+          },
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "turn": "black",
+        "public_view": {
+          "actor": "black",
+          "tokens": 3,
+          "winner": null
+        },
+        "menus": {
+          "white": [],
+          "black": [
+            "1",
+            "2"
+          ]
+        },
+        "edges": [
+          {
+            "actor": "black",
+            "move": "1",
+            "to": "n4"
+          },
+          {
+            "actor": "black",
+            "move": "2",
+            "to": "n5"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "1"
+          },
+          {
+            "actor": "white",
+            "move": "2"
+          },
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "turn": "white",
+        "public_view": {
+          "actor": "white",
+          "tokens": 3,
+          "winner": null
+        },
+        "menus": {
+          "white": [
+            "1",
+            "2"
+          ],
+          "black": []
+        },
+        "edges": [
+          {
+            "actor": "white",
+            "move": "1",
+            "to": "n6"
+          },
+          {
+            "actor": "white",
+            "move": "2",
+            "to": "n7"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "1"
+          },
+          {
+            "actor": "black",
+            "move": "2"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "turn": "white",
+        "public_view": {
+          "actor": "white",
+          "tokens": 2,
+          "winner": null
+        },
+        "menus": {
+          "white": [
+            "1",
+            "2"
+          ],
+          "black": []
+        },
+        "edges": [
+          {
+            "actor": "white",
+            "move": "1",
+            "to": "n7"
+          },
+          {
+            "actor": "white",
+            "move": "2",
+            "to": "n8"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "1"
+          },
+          {
+            "actor": "black",
+            "move": "2"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "turn": "white",
+        "public_view": {
+          "actor": "white",
+          "tokens": 1,
+          "winner": null
+        },
+        "menus": {
+          "white": [
+            "1"
+          ],
+          "black": []
+        },
+        "edges": [
+          {
+            "actor": "white",
+            "move": "1",
+            "to": "n8"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "2"
+          },
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "1"
+          },
+          {
+            "actor": "black",
+            "move": "2"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "turn": "black",
+        "public_view": {
+          "actor": "black",
+          "tokens": 2,
+          "winner": null
+        },
+        "menus": {
+          "white": [],
+          "black": [
+            "1",
+            "2"
+          ]
+        },
+        "edges": [
+          {
+            "actor": "black",
+            "move": "1",
+            "to": "n5"
+          },
+          {
+            "actor": "black",
+            "move": "2",
+            "to": "n9"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "1"
+          },
+          {
+            "actor": "white",
+            "move": "2"
+          },
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "turn": "black",
+        "public_view": {
+          "actor": "black",
+          "tokens": 1,
+          "winner": null
+        },
+        "menus": {
+          "white": [],
+          "black": [
+            "1"
+          ]
+        },
+        "edges": [
+          {
+            "actor": "black",
+            "move": "1",
+            "to": "n9"
+          }
+        ],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "1"
+          },
+          {
+            "actor": "white",
+            "move": "2"
+          },
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "2"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "turn": null,
+        "public_view": {
+          "actor": "black",
+          "tokens": 0,
+          "winner": "white"
+        },
+        "menus": {
+          "white": [],
+          "black": []
+        },
+        "edges": [],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "1"
+          },
+          {
+            "actor": "white",
+            "move": "2"
+          },
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "1"
+          },
+          {
+            "actor": "black",
+            "move": "2"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "turn": null,
+        "public_view": {
+          "actor": "white",
+          "tokens": 0,
+          "winner": "black"
+        },
+        "menus": {
+          "white": [],
+          "black": []
+        },
+        "edges": [],
+        "reject": [
+          {
+            "actor": "white",
+            "move": "1"
+          },
+          {
+            "actor": "white",
+            "move": "2"
+          },
+          {
+            "actor": "white",
+            "move": "3"
+          },
+          {
+            "actor": "black",
+            "move": "1"
+          },
+          {
+            "actor": "black",
+            "move": "2"
+          },
+          {
+            "actor": "black",
+            "move": "3"
+          }
+        ]
+      }
+    ]
+  },
+  "treasure": {
+    "repository": "https://github.com/reitmaaj/petrell",
+    "revision": "682093cfaf5e74d954375095fa73e370d724e97e",
+    "inputs": [
+      "examples/world.pmr",
+      "examples/brain.pmr"
+    ],
+    "scope": "Default cave after the initial world phase and after each Game.round with brain_budget=1 and world_budget=100. Each edge represents simultaneous player choices and complete world resolution. Both tie outcomes are listed. Epoch, random generator position, UI text and internal waves are outside the projection.",
+    "legend": {
+      "owner": "Test-only world fact, never a public observation. Null means the treasure remains in the cave.",
+      "players": "Each player sees only their own local state, received world message and ordered choices. Messages concern the cave.",
+      "choices": "Take requests treasure. Decline consumes the offer. Defer means UI 0, no local change. Acknowledgments consume pending replies. A null choice marks an inactive player.",
+      "tie": "Winner selected by the baseline world selector when both request at once. Test both deterministic choices. Null means no tie.",
+      "terminal": "No enabled player actions and no outstanding world step. Self-loops from deferral remain active."
+    },
+    "initial": "r0",
+    "states": [
+      {
+        "id": "r0",
+        "owner": null,
+        "players": {
+          "alice": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "take",
+              "bob": "take"
+            },
+            "tie": "alice",
+            "to": "r1"
+          },
+          {
+            "choices": {
+              "alice": "take",
+              "bob": "take"
+            },
+            "tie": "bob",
+            "to": "r2"
+          },
+          {
+            "choices": {
+              "alice": "take",
+              "bob": "decline"
+            },
+            "tie": null,
+            "to": "r3"
+          },
+          {
+            "choices": {
+              "alice": "take",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r4"
+          },
+          {
+            "choices": {
+              "alice": "decline",
+              "bob": "take"
+            },
+            "tie": null,
+            "to": "r5"
+          },
+          {
+            "choices": {
+              "alice": "decline",
+              "bob": "decline"
+            },
+            "tie": null,
+            "to": "r6"
+          },
+          {
+            "choices": {
+              "alice": "decline",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r7"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "take"
+            },
+            "tie": null,
+            "to": "r8"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "decline"
+            },
+            "tie": null,
+            "to": "r9"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r0"
+          }
+        ]
+      },
+      {
+        "id": "r1",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "waiting",
+            "message": "lost",
+            "choices": [
+              "ack_loss",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "ack_win",
+              "bob": "ack_loss"
+            },
+            "tie": null,
+            "to": "r10"
+          },
+          {
+            "choices": {
+              "alice": "ack_win",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r11"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "ack_loss"
+            },
+            "tie": null,
+            "to": "r12"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r1"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "waiting",
+            "message": "lost",
+            "choices": [
+              "ack_loss",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "ack_loss",
+              "bob": "ack_win"
+            },
+            "tie": null,
+            "to": "r13"
+          },
+          {
+            "choices": {
+              "alice": "ack_loss",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r14"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "ack_win"
+            },
+            "tie": null,
+            "to": "r15"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r2"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "ack_win",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r16"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r3"
+          }
+        ]
+      },
+      {
+        "id": "r4",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "ack_win",
+              "bob": "take"
+            },
+            "tie": null,
+            "to": "r11"
+          },
+          {
+            "choices": {
+              "alice": "ack_win",
+              "bob": "decline"
+            },
+            "tie": null,
+            "to": "r16"
+          },
+          {
+            "choices": {
+              "alice": "ack_win",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r17"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "take"
+            },
+            "tie": null,
+            "to": "r1"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "decline"
+            },
+            "tie": null,
+            "to": "r3"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r4"
+          }
+        ]
+      },
+      {
+        "id": "r5",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": null,
+              "bob": "ack_win"
+            },
+            "tie": null,
+            "to": "r18"
+          },
+          {
+            "choices": {
+              "alice": null,
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r5"
+          }
+        ]
+      },
+      {
+        "id": "r6",
+        "owner": null,
+        "players": {
+          "alice": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": []
+      },
+      {
+        "id": "r7",
+        "owner": null,
+        "players": {
+          "alice": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": null,
+              "bob": "take"
+            },
+            "tie": null,
+            "to": "r5"
+          },
+          {
+            "choices": {
+              "alice": null,
+              "bob": "decline"
+            },
+            "tie": null,
+            "to": "r6"
+          },
+          {
+            "choices": {
+              "alice": null,
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r7"
+          }
+        ]
+      },
+      {
+        "id": "r8",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "take",
+              "bob": "ack_win"
+            },
+            "tie": null,
+            "to": "r15"
+          },
+          {
+            "choices": {
+              "alice": "take",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r2"
+          },
+          {
+            "choices": {
+              "alice": "decline",
+              "bob": "ack_win"
+            },
+            "tie": null,
+            "to": "r18"
+          },
+          {
+            "choices": {
+              "alice": "decline",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r5"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "ack_win"
+            },
+            "tie": null,
+            "to": "r19"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r8"
+          }
+        ]
+      },
+      {
+        "id": "r9",
+        "owner": null,
+        "players": {
+          "alice": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "take",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r3"
+          },
+          {
+            "choices": {
+              "alice": "decline",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r6"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r9"
+          }
+        ]
+      },
+      {
+        "id": "r10",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "missed",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": []
+      },
+      {
+        "id": "r11",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "waiting",
+            "message": "lost",
+            "choices": [
+              "ack_loss",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": null,
+              "bob": "ack_loss"
+            },
+            "tie": null,
+            "to": "r10"
+          },
+          {
+            "choices": {
+              "alice": null,
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r11"
+          }
+        ]
+      },
+      {
+        "id": "r12",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "missed",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "ack_win",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r10"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r12"
+          }
+        ]
+      },
+      {
+        "id": "r13",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "missed",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": []
+      },
+      {
+        "id": "r14",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "missed",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "waiting",
+            "message": "won",
+            "choices": [
+              "ack_win",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": null,
+              "bob": "ack_win"
+            },
+            "tie": null,
+            "to": "r13"
+          },
+          {
+            "choices": {
+              "alice": null,
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r14"
+          }
+        ]
+      },
+      {
+        "id": "r15",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "waiting",
+            "message": "lost",
+            "choices": [
+              "ack_loss",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "ack_loss",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r13"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r15"
+          }
+        ]
+      },
+      {
+        "id": "r16",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": []
+      },
+      {
+        "id": "r17",
+        "owner": "alice",
+        "players": {
+          "alice": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": null,
+              "bob": "take"
+            },
+            "tie": null,
+            "to": "r11"
+          },
+          {
+            "choices": {
+              "alice": null,
+              "bob": "decline"
+            },
+            "tie": null,
+            "to": "r16"
+          },
+          {
+            "choices": {
+              "alice": null,
+              "bob": "defer"
+            },
+            "tie": null,
+            "to": "r17"
+          }
+        ]
+      },
+      {
+        "id": "r18",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "passed",
+            "message": null,
+            "choices": []
+          },
+          "bob": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": []
+      },
+      {
+        "id": "r19",
+        "owner": "bob",
+        "players": {
+          "alice": {
+            "state": "ready",
+            "message": "treasure",
+            "choices": [
+              "take",
+              "decline",
+              "defer"
+            ]
+          },
+          "bob": {
+            "state": "owns",
+            "message": null,
+            "choices": []
+          }
+        },
+        "edges": [
+          {
+            "choices": {
+              "alice": "take",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r15"
+          },
+          {
+            "choices": {
+              "alice": "decline",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r18"
+          },
+          {
+            "choices": {
+              "alice": "defer",
+              "bob": null
+            },
+            "tie": null,
+            "to": "r19"
+          }
+        ]
+      }
+    ]
+  }
+}
