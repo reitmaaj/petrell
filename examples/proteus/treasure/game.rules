@@ -1,0 +1,26 @@
+player alice, bob as seeker
+auto world as vault
+channel alice, bob → world : take
+channel world → alice, bob : treasure, won, lost
+
+role seeker
+  initial (ready, [])
+  view (S, M) = [S, M]
+  (ready, []) ← [world.treasure(cave)] → (ready, treasure)
+  (ready, treasure) ◇ take → (waiting, []) send world.take(cave)
+  (ready, treasure) ◇ decline → (passed, [])
+  (waiting, []) ← [world.won(cave)] → (waiting, won)
+  (waiting, []) ← [world.lost(cave)] → (waiting, lost)
+  (waiting, won) ◇ ack_win → (owns, [])
+  (waiting, lost) ◇ ack_loss → (missed, [])
+
+role vault
+  initial ([], announce)
+  view (O, P) = O
+  ([], announce) ◇ announce → ([], []) send alice.treasure(cave), bob.treasure(cave)
+  (O, []) ← [P.take(cave)] → (O, P) where O ∈ [[], alice, bob], P ∈ seeker, O ≠ P
+  ([], []) ← [alice.take(cave), bob.take(cave)] → ([], both)
+  ([], P) ◇ P → (P, []) send P.won(cave) where P ∈ seeker
+  ([], both) ◇ alice → (alice, []) send alice.won(cave), bob.lost(cave)
+  ([], both) ◇ bob → (bob, []) send alice.lost(cave), bob.won(cave)
+  (O, P) ◇ resolve → (O, []) send P.lost(cave) where O ∈ seeker, P ∈ seeker, O ≠ P
