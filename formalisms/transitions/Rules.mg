@@ -1,0 +1,18 @@
+module Rules;
+export Game;
+Game := Initial Eol (Step Eol)+ (Winner Eol)+ (View Eol)?;
+Eol ~= "\r"? "\n";
+Initial := "initial " Tuple;
+Step := Tuple " -- " Value ":" Value " --> " Tuple (" where " Test (", " Test)*)?;
+Winner := "winner " Tuple " = " Value;
+View := "view " Tuple " = [" Item (", " Item)* "]";
+Item := Value ("(" Value ", " Value ")")?;
+Tuple := "(" Expr (", " Expr)* ")";
+Expr := Value ("-" Value)?;
+Test := Value (Domain | Bound);
+Domain := " in [" Value (", " Value)* "]";
+Bound := " <= " Value;
+Value := Name | Var | Nat;
+Name := [a-z] [a-z0-9_]*;
+Var := [A-Z] [A-Za-z0-9_]*;
+Nat := "0" | [1-9] [0-9]*;

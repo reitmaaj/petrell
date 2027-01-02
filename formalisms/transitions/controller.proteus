@@ -1,0 +1,136 @@
+# The translator resolves names to slots. A position is just its tuple.
+# Each request derives a finite relation of [actor, ID, successor] triples.
+artifact game : T {
+  entry(q) :=
+    if fst(snd(q)) = "init" then
+      checked([position((fst(q), fst(fst(q)))), fst(fst(q))])
+    else dispatch([position((fst(q), second(snd(q)))), snd(q), fst(q)]);
+
+  def second(x) := fst(snd(x));
+  def third(x) := fst(snd(snd(x)));
+  def fourth(x) := fst(snd(snd(snd(x))));
+
+  # Environment = tuple followed by [value, spelling] for each generator.
+  def slot(x) :=
+    if fst(x) = [] then fst(snd(x))
+    else slot((snd(fst(x)), snd(snd(x))));
+  def value(x) :=
+    if fst(fst(x)) = "slot" then slot((second(fst(x)), snd(x)))
+    else if fst(fst(x)) = "lit" then second(fst(x))
+    else subtract((value((second(fst(x)), snd(x))), value((third(fst(x)), snd(x)))));
+  # '-' cannot be a source name. It distinguishes underflow from zero.
+  def subtract(x) :=
+    if snd(x) = [] then fst(x)
+    else if fst(x) = [] then "-"
+    else subtract((snd(fst(x)), snd(snd(x))));
+  def matches(x) :=
+    if fst(x) = [] then second(x) = []
+    else if second(x) = [] then []
+    else if fst(fst(x)) = [] then next_field(x)
+    else if value((fst(fst(x)), third(x))) = fst(second(x)) then next_field(x)
+    else [];
+  def next_field(x) := matches([snd(fst(x)), snd(second(x)), third(x)]);
+  def allowed(x) :=
+    if fst(x) = [] then "true"
+    else if subtract((value((second(fst(fst(x))), snd(x))),
+                      value((fst(fst(fst(x))), snd(x))))) = "-" then []
+    else allowed((snd(fst(x)), snd(x)));
+  def values(x) :=
+    if fst(x) = [] then []
+    else (value((fst(fst(x)), snd(x))), values((snd(fst(x)), snd(x))));
+  def append(x) :=
+    if fst(x) = [] then snd(x)
+    else (fst(fst(x)), append((snd(fst(x)), snd(x))));
+
+  # Fold rules and products onto the remaining rows to preserve source order.
+  def rows(x) :=
+    if fst(x) = [] then []
+    else apply_rule([fst(fst(x)), snd(x), rows((snd(fst(x)), snd(x)))]);
+  def apply_rule(x) :=
+    if matches([fst(fst(x)), second(x), second(x)]) then
+      expand([second(fst(x)), snd(snd(fst(x))), second(x), third(x)])
+    else third(x);
+  # [domains, [guards, actor, ID, successor], environment, remaining rows]
+  def expand(x) :=
+    if fst(x) = [] then
+      if allowed((fst(second(x)), third(x))) then
+        ([value((second(second(x)), third(x))), value((third(second(x)), third(x))),
+          values((fourth(second(x)), third(x)))], fourth(x))
+      else fourth(x)
+    else product([fst(fst(x)), snd(fst(x)), second(x), third(x), fourth(x)]);
+  def product(x) :=
+    if fst(x) = [] then fourth(snd(x))
+    else expand([second(x), third(x), append((fourth(x), fst(fst(x)))),
+                 product((snd(fst(x)), snd(x)))]);
+  def winners(x) :=
+    if fst(x) = [] then []
+    else if matches([fst(fst(fst(x))), snd(x), snd(x)]) then
+      (value((second(fst(fst(x))), snd(x))), winners((snd(fst(x)), snd(x))))
+    else winners((snd(fst(x)), snd(x)));
+
+  # Inspect the current position only. A model error is distinct from a
+  # rejected player decision. Check both the initial and proposed positions.
+  def position(x) :=
+    if fourth(fst(x)) = [] then inspect(x)
+    else if matches([fst(fourth(fst(x))), snd(x), snd(x)]) then inspect(x)
+    else ["!invalid", "view pattern does not match"];
+  def inspect(x) :=
+    classify((rows((second(fst(x)), snd(x))), winners((third(fst(x)), snd(x)))));
+  def classify(x) :=
+    if snd(x) = [] then
+      if fst(x) = [] then ["!invalid", "no decisions or winner"]
+      else unique([fst(x), fst(fst(fst(x))), [], fst(x)])
+    else if fst(x) = [] then
+      if snd(snd(x)) = [] then ["ok", [], [], fst(snd(x))]
+      else ["!invalid", "multiple winners"]
+    else ["!invalid", "winner with enabled decisions"];
+  def contains(x) :=
+    if snd(x) = [] then []
+    else if fst(x) = fst(snd(x)) then "true"
+    else contains((fst(x), snd(snd(x))));
+  # [rows to check, actor, seen IDs, original rows]
+  def unique(x) :=
+    if fst(x) = [] then ["ok", second(x), fourth(x), []]
+    else if contains(("-", third(fst(fst(x))))) then ["!invalid", "subtraction underflow"]
+    else if fst(fst(fst(x))) = second(x) then
+      if contains((second(fst(fst(x))), third(x))) then ["!invalid", "duplicate decision ID"]
+      else unique([snd(fst(x)), second(x), (second(fst(fst(x))), third(x)), fourth(x)])
+    else ["!invalid", "multiple enabled actors"];
+
+  # [summary, request, configuration]. Use the same rows for menu and lookup.
+  def checked(x) := if fst(fst(x)) = "ok" then second(x) else fst(x);
+  def dispatch(x) :=
+    if fst(fst(x)) = "!invalid" then fst(x)
+    else if fst(second(x)) = "turn" then second(fst(x))
+    else if fst(second(x)) = "observe" then
+      observe([fourth(third(x)), second(second(x)), fourth(fst(x))])
+    else if fst(second(x)) = "decisions" then
+      if third(second(x)) = second(fst(x)) then ids(third(fst(x))) else []
+    else if fst(second(x)) = "advance" then
+      if third(second(x)) = second(fst(x)) then
+        choose([third(fst(x)), fourth(second(x)), third(x)])
+      else ["reject"]
+    else ["reject"];
+  def ids(xs) := if xs = [] then [] else (second(fst(xs)), ids(snd(xs)));
+  def choose(x) :=
+    if fst(x) = [] then ["reject"]
+    else if second(fst(fst(x))) = second(x) then
+      checked([position((third(x), third(fst(fst(x))))), ["ok", third(fst(fst(x)))]])
+    else choose((snd(fst(x)), snd(x)));
+
+  # Public view defaults to [tuple, winner-or-nil].
+  def observe(x) :=
+    if fst(x) = [] then snd(x)
+    else project((second(fst(x)), snd(x)));
+  def project(x) :=
+    if fst(x) = [] then []
+    else (item((fst(fst(x)), snd(x))), project((snd(fst(x)), snd(x))));
+  def item(x) :=
+    if fst(fst(x)) = "winner" then third(x)
+    else if fst(fst(x)) = "repeat" then
+      repeat((value((second(fst(x)), second(x))), value((third(fst(x)), second(x)))))
+    else value((fst(x), second(x)));
+  def repeat(x) :=
+    if snd(x) = [] then []
+    else (fst(x), repeat((fst(x), snd(snd(x)))))
+}

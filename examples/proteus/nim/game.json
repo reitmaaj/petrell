@@ -1,8 +1,4 @@
 {
-  "scenario": "game.nim",
-  "grammars": ["Game.mg", "Take.mg"],
-  "root": "Game",
-  "encoding": "plain",
-  "translator": "translate.proteus",
-  "controller": "controller.proteus"
+  "formalism": "transitions",
+  "scenario": "game.rules"
 }

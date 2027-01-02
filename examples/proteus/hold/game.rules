@@ -1,0 +1,6 @@
+initial (start)
+(start) -- red:hold --> (ready)
+(start) -- red:pass --> (lost)
+(ready) -- red:finish --> (won)
+winner (won) = red
+winner (lost) = blue

@@ -43,63 +43,131 @@ controller ordinary `init`, `turn`, `observe`, `decisions` and `advance` request
 The configuration accepts strings and proper lists. Different configurations
 produce distinct snapshot identities.
 
-## Grammar and scenario inputs
+## Author a game
 
-A trusted package directory contains a JSON manifest. Supply `scenario`,
-`grammars` (an explicit list), `root`, `encoding` (`plain` or `canonical`),
-`translator` and `controller`. All files use package-relative paths. Only
-the listed modules participate. The loader builds or reuses the admitted
-reader and linked grammar. Every load parses the original scenario bytes
-and replays the parse against them. Invalid input stops
-preparation. No other parser retries the scenario.
+The [Nim manifest](../examples/proteus/nim/game.json) selects a shared
+definition. Petrell resolves `scenario` under the game directory and
+`formalism` under the host's formalism root.
 
-The translator receives a tree of `[label, parts]` nodes. Each part is
-`["char", scalar]` or `["child", node]` in source order. The transport
-converts code-point lists to string atoms without assigning rule meanings.
-Use trusted packages and snapshots. This in-process adapter provides no sandbox.
+```json
+{"formalism": "transitions", "scenario": "game.rules"}
+```
 
-## Play and edit Nim
+[The whole game](../examples/proteus/nim/game.rules) consists of four lines.
 
-From the repository root with the pinned Proteus checkout, run
+```text
+initial (white, black, 5)
+(P, Q, N) -- P:K --> (Q, P, N-K) where K in [1, 2], K <= N
+winner (P, Q, 0) = Q
+view (P, Q, N) = [P, repeat(t, N), winner]
+```
+
+Run it from the repository root with the pinned Proteus checkout.
 
 ```sh
 PYTHONPATH=../proteus python3 -m petrell.loader examples/proteus/nim/game.json --moves 2 2 1
 ```
 
-Omit `--moves` for interactive play. Cold startup rebuilds the reader and
-links the grammar in T, which can take a minute or more. White takes the
-last token in the scripted game. The initial scenario lives in
-[`game.nim`](../examples/proteus/nim/game.nim).
+White takes the last token. The last line of the program preserves the
+original public observation `["black", [], "white"]`. Black occupies
+the first slot but nobody can move. Omit `--moves` for interactive play.
 
-```text
-players white black
-pile 5
-take 1
-take 2
+Try one change at a time in the rules file.
+
+- Change `[1, 2]` to `[1]`. Only one-token moves remain. Try `--moves 1 1 1 1 1`.
+- Change `= Q` to `= P` on the winner line. All moves remain legal as before,
+  but Black now wins after `2 2 1`.
+- Change `(Q, P, N-K)` to `(P, Q, N-K)`. White keeps the turn.
+- Delete the view line to inspect the default public projection.
+
+[Hold](../examples/proteus/hold/game.rules) uses exactly the same definition.
+Run it with `examples/proteus/hold/game.json --moves hold finish`. Red
+moves twice and wins. With `--moves pass`, Blue wins without acting.
+
+### The transitions language
+
+Keep one declaration per line, including a final newline. The current
+[grammar](../formalisms/transitions/Rules.mg) uses the spaces shown above.
+Use an initial tuple, one or more transitions, one or more winner clauses
+and an optional public view, in that order.
+
+- Lowercase names denote atoms. Uppercase names bind variables local to a
+  clause. Natural numbers use decimal digits without leading zeros.
+  The initial tuple fixes the width and the sort of each field.
+- In `(P, Q, N) -- P:K --> (Q, P, N-K)`, the left tuple matches the
+  current state. Constants and repeated variables constrain the match.
+  The label gives the actor and decision ID. The right tuple gives the
+  entire successor. Only successor fields support subtraction.
+- A `where` list introduces finite domains and natural-number comparisons.
+  Each `in` binds a fresh variable to distinct literals of one sort. A
+  comparison can use earlier bindings. Rules and the Cartesian product of
+  domains follow source order. Guards filter candidates before evaluating
+  successors. Underflow in a surviving candidate signals a model error.
+- Actors and winners use atoms. Decision IDs use atoms, numeric literals
+  or enumerated numbers. The translator preserves the spelling of numeric
+  choices. Computed numeric state fields cannot serve directly as IDs.
+- Live positions require a single actor, distinct IDs and no winner.
+  Terminal positions require no moves and exactly one matching winner.
+  The evaluator checks the initial position and each proposed successor.
+  A dead end without a winner, conflicting rules or a nonmatching view
+  prevents publication. This local check permits cycles.
+- The default observation contains the state tuple and the winner or
+  an empty list. A view projects values, `winner` and `repeat(atom, count)`
+  for both observers. Internally each natural uses a list of `"t"` markers,
+  including an empty list for zero. This also applies to an unformatted
+  numeric observation. Large literals and generator products can exhaust
+  evaluation budgets. This first formalism targets small public games.
+
+## Define another formalism
+
+Create a directory under `formalisms/` with a
+[descriptor](../formalisms/transitions/formalism.json), grammar modules
+and two T artifacts. No host registration step applies. The Python API
+accepts a trusted alternate directory through `load(path, formalism_root=...)`.
+A formalism name selects one directory. Asset paths stay under that
+directory, including after resolving symlinks.
+
+1. Supply `grammars` in order, the exported `root`, `encoding` (`plain`
+   or `canonical`), `tree`, `translator` and `controller`. The loader admits
+   the grammar and checks the parse against the original bytes with
+   independent replay. Invalid input stops preparation.
+2. Write `artifact translate : T`. With `parts-v1` the translator receives
+   `[label, parts]`. Parts contain `["char", scalar]` or `["child", node]` in
+   order. With `leaf-text-v1` a third field carries the exact spelling of
+   a childless node or nil for an interior node. The
+   [transition translator](../formalisms/transitions/translate.proteus)
+   checks sorts and bindings, resolves variable slots and returns
+   `["ok", configuration]` or `["reject", diagnostic]`.
+3. Write `artifact game : T`. The
+   [shared evaluator](../formalisms/transitions/controller.proteus)
+   derives the ordered relation of actor, decision and successor per
+   position. It projects menus and checks actual advances independently
+   from the same rules. A standalone definition reserves the reply
+   `["!invalid", diagnostic]` on `init`, `turn` and `advance` for model
+   errors. An illegal action returns `["reject"]`.
+
+To prepare several sources with one definition, use the following code.
+
+```python
+from pathlib import Path
+from petrell.loader import Formalism, Language, reader_service
+from petrell.proteus import Engine
+
+definition = Formalism.open("formalisms/transitions/formalism.json")
+language = Language(definition, reader_service())
+for name in ("hold", "nim"):
+    raw = Path("examples/proteus", name, "game.rules").read_bytes()
+    game = Engine(language.prepare(raw))
+    print(name, game.turn(game.initialize()))
 ```
 
-Delete only the `take 2` line and play with `--moves 1 1 1 1 1`. The
-opening menu now offers only `1`. Keep a line ending after each declaration.
-This example accepts White and Black in either order, a starting pile of
-1–9 tokens and distinct take amounts from 1–9. Include `take 1` so every
-nonempty pile admits a move. Declaration order sets the menu order.
-The player who takes the last token wins.
-
-- [Game.mg](../examples/proteus/nim/Game.mg) declares the game and exports
-  a move slot. [Take.mg](../examples/proteus/nim/Take.mg) fills that slot.
-- [translate.proteus](../examples/proteus/nim/translate.proteus) checks player
-  and move declarations and builds the configuration. The translator returns
-  `["ok", configuration]` or `["reject", diagnostic]`. A new grammar rule
-  needs an explicit interpretation here.
-- [controller.proteus](../examples/proteus/nim/controller.proteus) computes
-  legal actions and applies them. Both operations use the configured costs.
-  The loader binds the configuration to the controller before play.
-
-Use `petrell.loader.load(path)` for a single scenario. To try several
-scenarios with the same grammar, construct `Language(Package.open(path), Reader())`
-once. Pass original scenario bytes to `language.prepare` and the prepared result
-to `Engine`. No parse or link occurs during moves. These interfaces remain
-experimental.
+The six-field package format used by Treasure remains supported. It
+combines `scenario`, `grammars`, `root`, `encoding`, `translator` and
+`controller` in one directory and preserves the original two-field tree
+and controller replies. The previous configurable Nim package lives in
+`tests/fixtures/configured-nim/`. Its snapshots differ from the new game’s
+snapshots. Use trusted definitions, game packages and saves. The adapter
+runs in process without isolation.
 
 ## Preparation and saves
 
@@ -141,12 +209,12 @@ named capability versions. Use a new version when changing a capability.
 An incompatible snapshot fails before the controller receives the state.
 The identity check provides compatibility, with no tamper protection.
 
-Run `PYTHONPATH=../proteus python3 -m tools.bench_proteus` on Linux. A
-Python 3.12.16 run on the five-token Nim package measured 45.825 s for
-the first load, 394.52 ms median across five warm loads and 3.96 ms
-median per committed decision across 60 moves. Peak process RSS reached
-22,164 KiB. These measurements include the stock Python T interpreter.
-This measurement predates persistent caching and reflects a cold load.
+The Nim benchmark measures source replay, translation, specialization
+and 60 committed choices using the shared evaluator. It checks the
+scripted result on each run. The older configurable game supplies
+the comparison workload in `tests/fixtures/configured-nim/`. Run
+`PYTHONPATH=../proteus python3 -m tools.bench_proteus --legacy` with
+a separate cache directory to time that workload.
 
 ## Simultaneous decisions
 

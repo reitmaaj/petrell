@@ -1,0 +1,255 @@
+# Prepare one checked game. Only the translator mentions source node names.
+# Success = ["ok", [initial, steps, winner clauses, optional view]].
+artifact translate : T {
+  entry(root) :=
+    if fst(root) = "Game" then declarations(children(root))
+    else ["reject", "expected Game"];
+
+  def second(x) := fst(snd(x));
+  def third(x) := second(snd(x));
+  def fourth(x) := third(snd(x));
+  def fifth(x) := fourth(snd(x));
+  def drop4(x) := snd(snd(snd(snd(x))));
+
+  # Each compiler returns its value or ["reject", diagnostic]. All compiled
+  # terms carry a tag, so a literal spelled "reject" cannot signal failure.
+  def bad(x) := if x = [] then [] else fst(x) = "reject";
+  def cons(x) :=
+    if bad(fst(x)) then fst(x)
+    else prepend(x);
+  def prepend(x) :=
+    if bad(second(x)) then second(x) else (fst(x), second(x));
+  def checked(xs) :=
+    if xs = [] then [] else cons([fst(xs), checked(snd(xs))]);
+
+  # Strip punctuation and wrappers. A literal retains both its runtime
+  # value and its original spelling for use as a public decision ID.
+  def children(n) := collect(second(n));
+  def collect(xs) :=
+    if xs = [] then []
+    else if fst(fst(xs)) = "child" then
+      (node(second(fst(xs))), collect(snd(xs)))
+    else collect(snd(xs));
+  def node(n) :=
+    if fst(n) = "Name" then ["Name", third(n), third(n)]
+    else if fst(n) = "Nat" then ["Nat", decimal([second(n), []]), third(n)]
+    else if fst(n) = "Var" then ["Var", third(n)]
+    else if fst(n) = "Value" then only(children(n))
+    else if fst(n) = "Expr" then flatten(["difference", children(n)])
+    else if fst(n) = "Item" then flatten(["call", children(n)])
+    else (fst(n), children(n));
+  def only(xs) :=
+    if xs = [] then ["unsupported"]
+    else if snd(xs) = [] then fst(xs) else ["unsupported"];
+  def flatten(x) :=
+    if second(x) = [] then ["unsupported"]
+    else if snd(second(x)) = [] then fst(second(x))
+    else (fst(x), second(x));
+
+  # Fold decimal input left to right. Construct every unary unit explicitly,
+  # so even the expansion of a large numeral consumes preparation fuel.
+  def decimal(x) :=
+    if fst(x) = [] then second(x)
+    else decimal([snd(fst(x)), digit([second(fst(fst(x))), tens(second(x)),
+                                      quote(["0","1","2","3","4","5","6","7","8","9"])])]);
+  def tens(xs) :=
+    if xs = [] then []
+    else ("t",("t",("t",("t",("t",("t",("t",("t",("t",("t",tens(snd(xs))))))))))));
+  def digit(x) :=
+    if fst(x) = fst(third(x)) then second(x)
+    else digit([fst(x), ("t", second(x)), snd(third(x))]);
+
+  # The initial tuple fixes each position's sort. Return [sorts, values].
+  def literal(v) := if fst(v) = "Name" then "true" else fst(v) = "Nat";
+  def initial(xs) :=
+    if xs = [] then [[], []]
+    else if literal(fst(xs)) then
+      prependInitial([fst(xs), initial(snd(xs))])
+    else ["reject", "initial tuple requires ground literals"];
+  def prependInitial(x) :=
+    if bad(second(x)) then second(x)
+    else [(fst(fst(x)), fst(second(x))), (second(fst(x)), second(second(x)))];
+
+  # Bindings are [name, sort, value slot, optional spelling slot].
+  # State variables use their first occurrence's zero-based tuple index.
+  def lookup(x) :=
+    if second(x) = [] then []
+    else if fst(x) = fst(fst(second(x))) then fst(second(x))
+    else lookup([fst(x), snd(second(x))]);
+  def accepts(x) :=
+    if fst(x) = "any" then "true"
+    else if fst(x) = "id" then "true"
+    else fst(x) = second(x);
+  # [scalar, required sort, bindings] -> ["lit", value] or ["slot", index]
+  def scalar(x) :=
+    if fst(fst(x)) = "Var" then
+      variable([lookup([second(fst(x)), third(x)]), second(x)])
+    else if literal(fst(x)) then
+      if accepts([second(x), fst(fst(x))]) then
+        if second(x) = "id" then ["lit", third(fst(x))]
+        else ["lit", second(fst(x))]
+      else ["reject", "literal sort mismatch"]
+    else ["reject", "unsupported scalar expression"];
+  def variable(x) :=
+    if fst(x) = [] then ["reject", "unbound variable"]
+    else if accepts([second(x), second(fst(x))]) then
+      if second(x) = "id" then
+        if fourth(fst(x)) = [] then
+          if second(fst(x)) = "Nat" then ["reject", "numeric ID requires a literal or generator"]
+          else ["slot", third(fst(x))]
+        else ["slot", fourth(fst(x))]
+      else ["slot", third(fst(x))]
+    else ["reject", "variable sort mismatch"];
+
+  # [fields, sorts, bindings, next slot] -> [pattern, bindings, next slot].
+  # A first variable occurrence matches anything. Subsequent occurrences
+  # test equality with the slot bound by the first occurrence.
+  def pattern(x) :=
+    if fst(x) = [] then
+      if second(x) = [] then [[], third(x), fourth(x)]
+      else ["reject", "pattern arity mismatch"]
+    else if second(x) = [] then ["reject", "pattern arity mismatch"]
+    else if fresh([fst(fst(x)), third(x)]) then
+      prependFirst([[], pattern([snd(fst(x)), snd(second(x)),
+        ([second(fst(fst(x))), fst(second(x)), fourth(x), []], third(x)),
+        ("t", fourth(x))])])
+    else prependFirst([scalar([fst(fst(x)), fst(second(x)), third(x)]),
+                         pattern([snd(fst(x)), snd(second(x)), third(x), ("t", fourth(x))])]);
+  def fresh(x) :=
+    if fst(fst(x)) = "Var" then lookup([second(fst(x)), second(x)]) = []
+    else [];
+  def prependFirst(x) :=
+    if bad(fst(x)) then fst(x)
+    else if bad(second(x)) then second(x)
+    else ((fst(x), fst(second(x))), snd(second(x)));
+
+  # [values, sort, seen spellings] -> ordered [value, spelling] pairs.
+  def domain(x) :=
+    if fst(x) = [] then []
+    else if fst(fst(fst(x))) = second(x) then
+      if member([third(fst(fst(x))), third(x)]) then ["reject", "duplicate generator value"]
+      # The raw value in a domain pair may itself be the atom "reject".
+      else prepend([snd(fst(fst(x))), domain([snd(fst(x)), second(x),
+                                              (third(fst(fst(x))), third(x))])])
+    else ["reject", "generator requires literals of one sort"];
+  def member(x) :=
+    if second(x) = [] then []
+    else if fst(x) = fst(second(x)) then "true"
+    else member([fst(x), snd(second(x))]);
+
+  # [tests, bindings, next slot] -> [domains, guards, extended bindings].
+  # A generator appends its value and ID spelling to the runtime environment.
+  def tests(x) :=
+    if fst(x) = [] then [[], [], second(x)]
+    else test([fst(fst(x)), snd(fst(x)), second(x), third(x)]);
+  def test(x) :=
+    if fst(fst(x)) = "Test" then
+      if fst(third(fst(x))) = "Domain" then
+        generator([second(fst(x)), snd(third(fst(x))), snd(x)])
+      else if fst(third(fst(x))) = "Bound" then
+        addGuard([checked([scalar([second(fst(x)), "Nat", third(x)]),
+                           scalar([second(third(fst(x))), "Nat", third(x)])]),
+                  tests(snd(x))])
+      else ["reject", "unsupported test"]
+    else ["reject", "unsupported condition"];
+  # [binder, choices, [remaining tests, bindings, index]]
+  def generator(x) :=
+    if fresh([fst(x), second(third(x))]) then
+      if literal(fst(second(x))) then
+        prependFirst([domain([second(x), fst(fst(second(x))), []]),
+                      bindGenerator([second(fst(x)), fst(fst(second(x))), third(x)])])
+      else ["reject", "generator requires literals of one sort"]
+    else ["reject", "generator requires a fresh variable"];
+  def bindGenerator(x) :=
+    tests([fst(third(x)),
+           ([fst(x), second(x), third(third(x)), ("t", third(third(x)))], second(third(x))),
+           ("t", ("t", third(third(x))))]);
+  def addGuard(x) :=
+    if bad(fst(x)) then fst(x)
+    else if bad(second(x)) then second(x)
+    else [fst(second(x)), (fst(x), second(second(x))), third(second(x))];
+
+  # The only operation on successor fields is natural subtraction.
+  def successor(x) :=
+    if fst(x) = [] then
+      if second(x) = [] then [] else ["reject", "successor arity mismatch"]
+    else if second(x) = [] then ["reject", "successor arity mismatch"]
+    else cons([expression([fst(fst(x)), fst(second(x)), third(x)]),
+               successor([snd(fst(x)), snd(second(x)), third(x)])]);
+  def expression(x) :=
+    if fst(fst(x)) = "difference" then
+      if second(x) = "Nat" then
+        consTag(["sub", scalar([second(fst(x)), "Nat", third(x)]),
+                        scalar([third(fst(x)), "Nat", third(x)])])
+      else ["reject", "subtraction requires a natural field"]
+    else scalar(x);
+  def consTag(x) :=
+    if bad(second(x)) then second(x)
+    else if bad(third(x)) then third(x) else x;
+
+  # A view can project a scalar, the outcome, or a repeated marker.
+  def items(x) :=
+    if fst(x) = [] then []
+    else cons([item([fst(fst(x)), second(x)]), items([snd(fst(x)), second(x)])]);
+  def item(x) :=
+    if fst(x) = quote(["Name","winner","winner"]) then ["winner"]
+    else if fst(fst(x)) = "call" then
+      if second(fst(x)) = quote(["Name","repeat","repeat"]) then
+        consTag(["repeat", scalar([third(fst(x)), "Name", second(x)]),
+                           scalar([fourth(fst(x)), "Nat", second(x)])])
+      else ["reject", "unsupported view function"]
+    else scalar([fst(x), "any", second(x)]);
+
+  # First resolve the pattern. All remaining references in the clause
+  # refer to that pattern or to an earlier generator in the same clause.
+  def clause(x) :=
+    if snd(fst(x)) = [] then ["reject", "unsupported clause"]
+    else if fst(second(fst(x))) = "Tuple" then
+      body([fst(x), pattern([snd(second(fst(x))), second(x), [], []]), second(x)])
+    else ["reject", "expected tuple pattern"];
+  def body(x) :=
+    if bad(second(x)) then second(x)
+    else if fst(fst(x)) = "Winner" then
+      checked([fst(second(x)), scalar([third(fst(x)), "Name", second(second(x))])])
+    else if fst(fst(x)) = "View" then
+      checked([fst(second(x)), items([snd(snd(fst(x))), second(second(x))])])
+    else if fst(fst(x)) = "Step" then
+      if fst(fifth(fst(x))) = "Tuple" then
+        step([fst(x), fst(second(x)), tests((snd(drop4(fst(x))), snd(second(x)))), third(x)])
+      else ["reject", "expected successor tuple"]
+    else ["reject", "unsupported clause"];
+  # [source step, pattern, compiled tests, sorts] -> one executable rule
+  def step(x) :=
+    if bad(third(x)) then third(x)
+    else checked([second(x), fst(third(x)), second(third(x)),
+                  scalar([third(fst(x)), "Name", third(third(x))]),
+                  scalar([fourth(fst(x)), "id", third(third(x))]),
+                  successor([snd(fifth(fst(x))), fourth(x), third(third(x))])]);
+
+  # Fold backwards so both the rule order and the menu order survive.
+  def clauses(x) :=
+    if fst(x) = [] then [[], [], []]
+    else add([fst(fst(fst(x))), clause([fst(fst(x)), second(x)]),
+              clauses([snd(fst(x)), second(x)])]);
+  def add(x) :=
+    if bad(second(x)) then second(x)
+    else if bad(third(x)) then third(x)
+    else if fst(x) = "Step" then ((second(x), fst(third(x))), snd(third(x)))
+    else if fst(x) = "Winner" then
+      [fst(third(x)), (second(x), second(third(x))), third(third(x))]
+    else if third(third(x)) = [] then [fst(third(x)), second(third(x)), second(x)]
+    else ["reject", "duplicate view"];
+  def declarations(xs) :=
+    if xs = [] then ["reject", "missing initial state"]
+    else if fst(fst(xs)) = "Initial" then
+      if fst(second(fst(xs))) = "Tuple" then
+        prepare([initial(snd(second(fst(xs)))), snd(xs)])
+      else ["reject", "expected initial tuple"]
+    else ["reject", "expected initial state"];
+  def prepare(x) :=
+    if bad(fst(x)) then fst(x)
+    else finish([second(fst(x)), clauses([second(x), fst(fst(x))])]);
+  def finish(x) :=
+    if bad(second(x)) then second(x)
+    else ["ok", (fst(x), second(x))]
+}
