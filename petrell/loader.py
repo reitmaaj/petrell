@@ -208,9 +208,15 @@ class Formalism:
                    read(spec["controller"]).decode("utf-8"), tree, descriptor)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class Package(Formalism):
     scenario: bytes
+
+    def __init__(self, scenario, grammars, root, encoding, translator, controller,
+                 *, tree="parts-v1", descriptor=None):
+        # Keep the six original positional arguments in their public order.
+        super().__init__(grammars, root, encoding, translator, controller, tree, descriptor)
+        object.__setattr__(self, "scenario", scenario)
 
     @classmethod
     def open(cls, manifest, *, formalism_root=FORMALISMS):

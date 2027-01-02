@@ -1,9 +1,27 @@
 # Petrell
 
-Petrell runs games written in Proteus. A modular grammar defines each
-game's source language. A Proteus translator checks declarations and a
-controller computes views, legal moves and outcomes. The Python host
-loads packages, collects decisions and delivers messages.
+Petrell runs games described in Proteus-defined languages. The host loads
+a definition, collects choices, presents observations, routes messages
+and commits changes. The selected formalism supplies the rules of play.
+
+## A complete game
+
+[Nim](examples/proteus/nim/game.rules) uses the shared
+[transition formalism](formalisms/transitions/).
+
+```text
+initial (white, black, 5)
+(P, Q, N) -- P:K --> (Q, P, N-K) where K in [1, 2], K <= N
+winner (P, Q, 0) = Q
+view (P, Q, N) = [P, repeat(t, N), winner]
+```
+
+The left tuple matches the current position. Player `P` can choose any
+listed `K` up to `N`. The right tuple swaps the players and subtracts
+`K`. At zero, `Q` wins. The final line controls what players see.
+
+[Hold](examples/proteus/hold/game.rules) uses the same formalism. Red can
+move twice in a row or lose to Blue without Blue ever taking a turn.
 
 ## Play
 
@@ -40,9 +58,9 @@ printf '1\n1\n1\n1\n' | python3 -m petrell --seed 17
 python3 -m petrell.loader examples/proteus/nim/game.json --moves 2 2 1
 ```
 
-White wins the scripted Nim game. Remove the line `take 2` from
-[game.nim](examples/proteus/nim/game.nim) and rerun with
-`--moves 1 1 1 1 1`. The available moves follow the scenario.
+White wins the scripted Nim game. Change `= Q` to `= P` on the winner
+line and replay the same moves. Black now wins. To try the other game,
+run `python3 -m petrell.loader examples/proteus/hold/game.json --moves hold finish`.
 
 ## Develop
 

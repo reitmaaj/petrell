@@ -2,6 +2,7 @@
 from collections import Counter
 from contextlib import ExitStack
 from functools import wraps
+import argparse
 import json
 from pathlib import Path
 import platform
@@ -63,8 +64,10 @@ class Stages:
             stack.enter_context(patch.object(owner, name, self.wrap(getattr(owner, name), label)))
 
 
-def measure():
-    manifest = Path(__file__).resolve().parents[1] / "examples/proteus/nim/game.json"
+def measure(*, legacy=False):
+    root = Path(__file__).resolve().parents[1]
+    package = "tests/fixtures/configured-nim" if legacy else "examples/proteus/nim"
+    manifest = root / package / "game.json"
     stages = Stages()
     with ExitStack() as stack:
         stages.trace(stack)
@@ -88,11 +91,13 @@ def measure():
             moves.append(perf_counter() - start)
         if game.turn(s.state) is not None or game.observe(s.state, "white")[2] != "white":
             raise RuntimeError("unexpected winner")
-    return dict(python=platform.python_version(), system=platform.system(),
+    return dict(package=package, python=platform.python_version(), system=platform.system(),
                 cold_wall_s=cold, cold_cpu_s=cold_cpu, warm_median_s=median(warm),
                 first_load_stages_s=dict(stages.times), first_load_stage_calls=dict(stages.calls),
                 move_median_s=median(moves), peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
 
 if __name__ == "__main__":
-    print(json.dumps(measure(), indent=2))
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--legacy", action="store_true", help="measure the old configured controller")
+    print(json.dumps(measure(legacy=cli.parse_args().legacy), indent=2))

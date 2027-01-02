@@ -29,6 +29,11 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(package.grammars, (b"game.mg\r\n",))
         self.assertEqual(package.translator, "translator\r\n")
 
+    def test_original_constructor(self):
+        package = self.package()
+        self.assertEqual(Package(package.scenario, package.grammars, "Game", "plain",
+                                 package.translator, package.controller), package)
+
     def test_reject_invalid_bindings(self):
         for change in (dict(grammars=[]), dict(root=None), dict(encoding="guess"),
                        dict(scenario="../sibling"), dict(controller="/outside"),

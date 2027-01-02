@@ -134,14 +134,29 @@ print(json.dumps([game.identity, calls, game.observe(session.state, 'white'),
             reader = loader.Reader(_assets=inputs, _directory=self.cache)
             original = package.grammars, package.root, package.encoding
             reader.build(*original)
-            for args in ((package.grammars[::-1], *original[1:]),
-                         ((package.grammars[0] + b"\n", *package.grammars[1:]), *original[1:]),
-                         (package.grammars, "Digit", package.encoding),
+            for args in (((package.grammars[0] + b"\n", *package.grammars[1:]), *original[1:]),
+                         (package.grammars, "Value", package.encoding),
                          (package.grammars, package.root, "canonical")):
                 with self.subTest(args=args[1:]), self.assertRaisesRegex(RuntimeError, "miss"):
                     reader.build(*args)
                 self.assertEqual(run.call_args.args[0], "build")
         self.assertEqual(len(list(self.cache.iterdir())), 2)
+
+    def test_reordering_modules_misses_the_disk_cache(self):
+        modules = (b'module Start; export Start, Slot; Start := Slot; Slot;',
+                   b'module Other; import Slot from Start; Slot |= "x";')
+        with TemporaryDirectory() as directory:
+            cache = Path(directory)
+            # Copy the admitted self-reader so the first link starts cold.
+            shutil.copyfile(self.cache / self.keys[0], cache / self.keys[0])
+            (cache / self.keys[0]).chmod(0o600)
+            loader.Reader(_directory=cache).build(modules, "Start")
+            fresh = loader.Reader(_directory=cache)
+            with patch.object(fresh, "_run", side_effect=RuntimeError("miss")) as run:
+                fresh.build(modules, "Start")
+                with self.assertRaisesRegex(RuntimeError, "miss"):
+                    fresh.build(modules[::-1], "Start")
+                self.assertEqual(run.call_args.args[0], "build")
 
     def test_lower_budget_cannot_borrow_a_cached_admission(self):
         with self.assertRaises(Inconclusive):
