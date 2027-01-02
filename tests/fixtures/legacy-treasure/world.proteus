@@ -1,0 +1,63 @@
+# State [owner or [], pending]. Only the world sees ownership.
+# Pending starts with a forced announcement, then holds the claimants
+# from one complete player batch. An empty list means no world work.
+artifact game : T {
+  entry(q) :=
+    if fst(snd(q)) = "init" then [[], ["announce"]]
+    else if fst(snd(q)) = "turn" then
+      if second(second(snd(q))) = [] then [] else fst(q)
+    else if fst(snd(q)) = "observe" then
+      if third(snd(q)) = fst(q) then fst(second(snd(q))) else []
+    else if fst(snd(q)) = "decisions" then
+      if third(snd(q)) = fst(q) then options(second(snd(q))) else []
+    else if fst(snd(q)) = "receive" then
+      if second(second(snd(q))) = [] then buffer([fst(second(snd(q))), third(snd(q))])
+      else ["reject"]
+    else if fst(snd(q)) = "advance" then
+      if third(snd(q)) = fst(q) then resolve([second(snd(q)), fourth(snd(q))]) else ["reject"]
+    else if fst(snd(q)) = "emit" then
+      if fourth(snd(q)) = "announce" then
+        [["alice", "treasure", "cave"], ["bob", "treasure", "cave"]]
+      else replies([second(second(snd(q))), fst(fifth(snd(q)))])
+    else ["reject"];
+
+  def second(x) := fst(snd(x));
+  def third(x) := second(snd(x));
+  def fourth(x) := third(snd(x));
+  def fifth(x) := fourth(snd(x));
+
+  # Validate the entire inbox. Canonicalize both orders to the same menu.
+  def buffer(x) :=
+    if second(x) = [["alice", "take", "cave"]] then
+      if fst(x) = "alice" then ["reject"] else ["ok", [fst(x), ["alice"]]]
+    else if second(x) = [["bob", "take", "cave"]] then
+      if fst(x) = "bob" then ["reject"] else ["ok", [fst(x), ["bob"]]]
+    else if fst(x) = [] then
+      if second(x) = [["alice", "take", "cave"], ["bob", "take", "cave"]] then
+        ["ok", [[], ["alice", "bob"]]]
+      else if second(x) = [["bob", "take", "cave"], ["alice", "take", "cave"]] then
+        ["ok", [[], ["alice", "bob"]]]
+      else ["reject"]
+    else ["reject"];
+
+  # Only two fresh claims require a choice. A late claim cannot change owner.
+  def options(s) :=
+    if second(s) = [] then []
+    else if fst(s) = [] then second(s) else ["resolve"];
+  def resolve(x) :=
+    if member([second(x), options(fst(x))]) then
+      if second(x) = "announce" then ["ok", [[], []]]
+      else if second(x) = "resolve" then ["ok", [fst(fst(x)), []]]
+      else ["ok", [second(x), []]]
+    else ["reject"];
+  def member(x) :=
+    if second(x) = [] then []
+    else if fst(x) = fst(second(x)) then "true"
+    else member([fst(x), snd(second(x))]);
+
+  # [claimants, owner] -> one private reply per claimant.
+  def replies(x) :=
+    if fst(x) = [] then []
+    else ([fst(fst(x)), result(x), "cave"], replies([snd(fst(x)), second(x)]));
+  def result(x) := if fst(fst(x)) = second(x) then "won" else "lost"
+}
