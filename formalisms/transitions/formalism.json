@@ -1,0 +1,8 @@
+{
+  "grammars": ["Rules.mg"],
+  "root": "Game",
+  "encoding": "plain",
+  "tree": "leaf-text-v1",
+  "translator": "translate.proteus",
+  "controller": "controller.proteus"
+}
