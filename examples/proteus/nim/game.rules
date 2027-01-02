@@ -1,0 +1,4 @@
+initial (white, black, 5)
+(P, Q, N) -- P:K --> (Q, P, N-K) where K in [1, 2], K <= N
+winner (P, Q, 0) = Q
+view (P, Q, N) = [P, repeat(t, N), winner]
