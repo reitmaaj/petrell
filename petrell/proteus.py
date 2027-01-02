@@ -41,6 +41,7 @@ class _Prepared:
     native: tuple
     identity: str
     diagnostics: bool = False
+    position_protocol: str | None = None
 
 
 def _select(source_text, artifact):
@@ -53,7 +54,8 @@ def _select(source_text, artifact):
 
 
 def prepare_controller(source_text, configuration, *, artifact="game",
-                       limit=1_000_000, origin=None, diagnostics=False):
+                       limit=1_000_000, origin=None, diagnostics=False,
+                       position_protocol=None):
     """Bind immutable input once. Checked execution routes apply to the residual."""
     core, _, relations = _dependency()
     from proteus_bootstrap import internal
@@ -77,7 +79,12 @@ def prepare_controller(source_text, configuration, *, artifact="game",
     identity = digest(["configured-v2" if diagnostics else "configured-v1",
                        source_text, artifact, configuration,
                        origin, dependency_identity(internal)])
-    return _Prepared(relations.artifact("T", residual), identity, diagnostics)
+    if position_protocol is not None:
+        if position_protocol != "position-v1":
+            raise MechanicsError("invalid position protocol")
+        identity = digest([identity, position_protocol])
+    return _Prepared(relations.artifact("T", residual), identity, diagnostics,
+                     position_protocol)
 
 
 class Engine:
@@ -87,6 +94,9 @@ class Engine:
         if type(limit) is not int or limit <= 0:
             raise MechanicsError("limit must be positive")
         self.diagnostics = isinstance(source_text, _Prepared) and source_text.diagnostics
+        self.position_protocol = (source_text.position_protocol
+                                  if isinstance(source_text, _Prepared) else None)
+        self._position_cache = None
         if isinstance(source_text, _Prepared):
             native = source_text.native
             self.source_identity = source_text.identity
@@ -149,17 +159,25 @@ class Engine:
             dependency_identity(*dependencies)])
 
     def _invoke(self, *request):
+        return self._invoke_native(_encode(self.core, request))
+
+    def _invoke_native(self, request):
         try:
-            result = self.execute(_encode(self.core, request))
+            result = self.execute(request)
         except self.core.Limit as exc:
             raise Inconclusive(str(exc)) from exc
         except (self.core.Fault, ValueError, RecursionError) as exc:
             raise MechanicsError("Proteus execution fault: " + str(exc)) from exc
 
-        # Standalone formalisms reserve one diagnostic reply. Preserve opaque
-        # observations and the entire legacy controller value space.
-        if (self.diagnostics and request[0] in ("init", "turn", "advance")
-                and isinstance(result, tuple) and result[0] == "!invalid"):
+        # Only negotiated operations reserve a diagnostic. In particular,
+        # ordinary observations on the original protocol remain opaque.
+        operation = request[0]
+        diagnostic = (
+            (self.diagnostics and operation in ("init", "turn", "advance"))
+            or (self.position_protocol is not None and operation in (
+                "init-position", "position", "advance-position", "observe-position", "resume"))
+        )
+        if diagnostic and isinstance(result, tuple) and result[0] == "!invalid":
             parts = _decode(self.core, result)
             if len(parts) != 2 or not isinstance(parts[1], str):
                 raise MechanicsError("malformed formalism diagnostic")
@@ -169,10 +187,52 @@ class Engine:
     def _call(self, operation, state, *args):
         return self._invoke(operation, _decode(self.core, state), *args)
 
+    def _remember_position(self, state, reply):
+        try:
+            tag, actor, ids, payload = self.core.items(reply)
+        except ValueError as exc:
+            raise MechanicsError("malformed position summary") from exc
+        if tag != "position" or (actor is not None and (not isinstance(actor, str) or not actor)):
+            raise MechanicsError("malformed position summary")
+        menu = strings(_decode(self.core, ids), "decisions")
+        if (actor is None) != (not menu):
+            raise MechanicsError("position summary disagrees with its menu")
+        # Check that the successor can be serialized before publishing it.
+        # The controller owns the payload, which never crosses the save boundary.
+        _decode(self.core, state)
+        summary = (actor, menu, payload)
+        # One strong reference per engine. Identity works for native immutable
+        # values and keeps a restored tuple on the validation path.
+        self._position_cache = (state, summary)
+        return summary
+
+    def _position(self, state):
+        cached = self._position_cache
+        if cached is not None and cached[0] is state:
+            return cached[1]
+        return self._remember_position(state, self._call("position", state))
+
+    def _with_position(self, operation, state, payload, *args):
+        request = self.core.L(operation, state, payload,
+                              *(_encode(self.core, arg) for arg in args))
+        return self._invoke_native(request)
+
     def initialize(self):
-        return self._invoke("init")
+        if self.position_protocol is None:
+            return self._invoke("init")
+        reply = self._invoke("init-position")
+        try:
+            tag, state, summary = self.core.items(reply)
+        except ValueError as exc:
+            raise MechanicsError("malformed position initialization") from exc
+        if tag != "ok":
+            raise MechanicsError("malformed position initialization")
+        self._remember_position(state, summary)
+        return state
 
     def turn(self, state):
+        if self.position_protocol is not None:
+            return self._position(state)[0]
         result = self._call("turn", state)
         if result is None:
             return None
@@ -181,18 +241,32 @@ class Engine:
         return result
 
     def observe(self, state, actor):
-        return _decode(self.core, self._call("observe", state, actor))
+        if self.position_protocol is not None:
+            _, _, payload = self._position(state)
+            result = self._with_position("observe-position", state, payload, actor)
+        else:
+            result = self._call("observe", state, actor)
+        return _decode(self.core, result)
 
     def decisions(self, state, actor):
+        if self.position_protocol is not None:
+            owner, menu, _ = self._position(state)
+            return menu if actor == owner else ()
         if self.turn(state) != actor or actor is None:
             return ()
         return strings(_decode(self.core, self._call("decisions", state, actor)),
                        "decisions")
 
     def advance(self, state, actor, decision):
-        if decision not in self.decisions(state, actor):
-            raise MechanicsError("inadmissible decision")
-        result = self._call("advance", state, actor, decision)
+        if self.position_protocol is not None:
+            owner, menu, payload = self._position(state)
+            if owner != actor or decision not in menu:
+                raise MechanicsError("inadmissible decision")
+            result = self._with_position("advance-position", state, payload, actor, decision)
+        else:
+            if decision not in self.decisions(state, actor):
+                raise MechanicsError("inadmissible decision")
+            result = self._call("advance", state, actor, decision)
         # A native controller may suspend with [call, name, input, continuation].
         # Only advance may request a capability. A pure capability sees exactly
         # the requested input, never the state or observation database.
@@ -201,9 +275,14 @@ class Engine:
                 parts = tuple(self.core.items(result))
             except ValueError as exc:
                 raise MechanicsError("malformed native transition result") from exc
-            if len(parts) == 2 and parts[0] == "ok":
-                after = parts[1]
-                break
+            if parts and parts[0] == "ok":
+                if self.position_protocol is not None and len(parts) == 3:
+                    self._remember_position(parts[1], parts[2])
+                    return parts[1]
+                if self.position_protocol is None and len(parts) == 2:
+                    self.turn(parts[1])
+                    return parts[1]
+                raise MechanicsError("malformed native transition result")
             if parts == ("reject",):
                 raise MechanicsError("native transition rejected")
             if len(parts) != 4 or parts[0] != "call" or not isinstance(parts[1], str):
@@ -225,17 +304,17 @@ class Engine:
             except Exception as exc:
                 raise MechanicsError("capability failed: " + name) from exc
             result = self._invoke("resume", _decode(self.core, continuation), reply)
-        else:
-            raise AssertionError("unreachable")
-        self.turn(after)
-        return after
+        raise AssertionError("unreachable")
 
     def snapshot(self, state):
         return envelope(self, _decode(self.core, state))
 
     def restore(self, snapshot):
         state = _encode(self.core, unpack(self, snapshot))
-        self.turn(state)
+        if self.position_protocol is not None:
+            self._remember_position(state, self._call("position", state))
+        else:
+            self.turn(state)
         return state
 
 

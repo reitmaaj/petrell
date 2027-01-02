@@ -176,6 +176,7 @@ class Formalism:
     controller: str
     tree: str
     descriptor: str | None
+    position_protocol: str | None = None
 
     @classmethod
     def open(cls, manifest):
@@ -183,7 +184,8 @@ class Formalism:
         base = path.parent.resolve()
         raw = _within(base, path.name).read_bytes()
         spec = json.loads(raw)
-        if not isinstance(spec, dict) or set(spec) != _DEFINITION | {"tree"}:
+        fields = _DEFINITION | {"tree"}
+        if not isinstance(spec, dict) or set(spec) not in (fields, fields | {"positions"}):
             raise MechanicsError("invalid formalism fields")
         return cls._read(base, spec, digest(raw.hex()))
 
@@ -200,12 +202,16 @@ class Formalism:
         if tree not in ("parts-v1", "leaf-text-v1"):
             raise MechanicsError("invalid tree transport")
 
+        positions = spec.get("positions")
+        if "positions" in spec and positions != "position-v1":
+            raise MechanicsError("invalid position protocol")
+
         def read(name):
             return _within(base, name).read_bytes()
 
         return cls(tuple(map(read, modules)), spec["root"], spec["encoding"],
                    read(spec["translator"]).decode("utf-8"),
-                   read(spec["controller"]).decode("utf-8"), tree, descriptor)
+                   read(spec["controller"]).decode("utf-8"), tree, descriptor, positions)
 
 
 @dataclass(frozen=True, init=False)
@@ -213,9 +219,10 @@ class Package(Formalism):
     scenario: bytes
 
     def __init__(self, scenario, grammars, root, encoding, translator, controller,
-                 *, tree="parts-v1", descriptor=None):
+                 *, tree="parts-v1", descriptor=None, position_protocol=None):
         # Keep the six original positional arguments in their public order.
-        super().__init__(grammars, root, encoding, translator, controller, tree, descriptor)
+        super().__init__(grammars, root, encoding, translator, controller, tree, descriptor,
+                         position_protocol)
         object.__setattr__(self, "scenario", scenario)
 
     @classmethod
@@ -250,6 +257,7 @@ class Language:
         self.controller = package.controller
         self.leaf_text = package.tree == "leaf-text-v1"
         self.diagnostics = package.descriptor is not None
+        self.position_protocol = package.position_protocol
         inputs = [service.identity, package.root, package.encoding,
                   [m.hex() for m in package.grammars], package.translator]
         if self.diagnostics:
@@ -273,7 +281,8 @@ class Language:
             raise MechanicsError("invalid translator reply")
         return prepare_controller(self.controller, _decode(core, payload),
                                   limit=self.service.limit, origin=[self.identity, raw.hex()],
-                                  diagnostics=self.diagnostics)
+                                  diagnostics=self.diagnostics,
+                                  position_protocol=self.position_protocol)
 
 
 def load(manifest, *, formalism_root=FORMALISMS,

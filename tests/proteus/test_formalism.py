@@ -64,7 +64,8 @@ class FormalismTests(unittest.TestCase):
             self.game.write_text(json.dumps({**self.binding, **change}))
             reject()
         self.game.write_text(json.dumps(self.binding))
-        for change in (dict(tree="unknown"), dict(scenario="input"), dict(controller="../outside")):
+        for change in (dict(tree="unknown"), dict(scenario="input"), dict(controller="../outside"),
+                       dict(positions=None), dict(positions="unsupported")):
             self.definition.write_text(json.dumps({**self.spec, **change}))
             reject()
         self.definition.write_text(json.dumps(self.spec))
