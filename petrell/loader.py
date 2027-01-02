@@ -2,7 +2,10 @@
 from dataclasses import dataclass
 from functools import lru_cache
 import json
+import marshal
+import os
 from pathlib import Path
+import sys
 
 try:
     from proteus_bootstrap import core, native_utf8, relations
@@ -13,6 +16,7 @@ except ImportError as exc:
                          "proteus.rev on PYTHONPATH and retry.") from None
     raise
 
+from .admitted_cache import ArtifactCache, ENVIRONMENT, FORMAT
 from .mechanics import Inconclusive, MechanicsError, dependency_identity, digest, play
 from .proteus import Engine, _decode, _select, prepare_controller
 
@@ -32,30 +36,52 @@ def _inputs():
 
 
 @lru_cache(maxsize=2)
-def _bootstrap(inputs, limit):
-    return Reader(limit=limit, _assets=inputs)
+def _bootstrap(inputs, limit, directory=None):
+    return Reader(limit=limit, _assets=inputs, _directory=directory)
 
 
 def reader_service(limit=PREPARATION_LIMIT):
     """Reuse only admitted reader tables. Recheck source inputs on each load."""
     if type(limit) is not int or limit <= 0:
         raise MechanicsError("reader limit must be positive")
-    return _bootstrap(_inputs(), limit)
+    directory = os.environ.get(ENVIRONMENT) if sys.platform.startswith("linux") else None
+    return _bootstrap(_inputs(), limit, Path(directory).absolute() if directory else None)
 
 
 class Reader:
     """Build the self-reader once and use it to admit explicit grammar sets."""
 
-    def __init__(self, *, limit=PREPARATION_LIMIT, _assets=None):
+    def __init__(self, *, limit=PREPARATION_LIMIT, _assets=None, _directory=None):
         if type(limit) is not int or limit <= 0:
             raise MechanicsError("reader limit must be positive")
         self.limit = limit
         self.program = system.program()
         pin, revision, seed_bytes, grammar = _assets or _inputs()
         self.identity = digest([pin, revision, seed_bytes.hex(), grammar.hex()])
+        self._disk = ArtifactCache(_directory) if _directory is not None else None
+        if self._disk is not None:
+            # Hash the executable T tree and the loaded evaluator, including in
+            # processes whose checkout was edited after import.
+            evaluator = [marshal.dumps(fn.__code__.replace(co_filename=""), 2).hex()
+                         for fn in (core.run, core.items, core.pair, core.tree_equal)]
+            self._disk_identity = digest([FORMAT, self.identity,
+                                          sys.implementation.name, sys.version,
+                                          evaluator, core.N, core.TRUE,
+                                          storage.dumps(self.program)])
         seed = storage.loads(seed_bytes)
-        self.grammar = self._run("self-grammar",
-                                 system.build_request(seed, [grammar], "Grammar"))
+        self.grammar = self._admit("self-grammar", "Grammar",
+                                   system.build_request(seed, [grammar], "Grammar"))
+
+    def _admit(self, operation, root, request):
+        if self._disk is None:
+            return self._run(operation, request)
+        key = digest([self._disk_identity, self.limit, operation, storage.dumps(request)])
+        hit = self._disk.read(key, root)
+        if hit is not None:
+            return hit
+        machine = self._run(operation, request)
+        self._disk.write(key, machine)
+        return machine
 
     def _run(self, operation, request):
         try:
@@ -80,7 +106,8 @@ class Reader:
     @lru_cache(maxsize=16)
     def _link(self, modules, root, encoding):
         # The reader instance binds bootstrap inputs and the preparation limit.
-        return self._run("build", system.build_request(self.grammar, modules, root, encoding))
+        return self._admit("build", root,
+                           system.build_request(self.grammar, modules, root, encoding))
 
     def read(self, machine, raw):
         if not isinstance(raw, bytes):
