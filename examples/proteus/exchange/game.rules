@@ -1,0 +1,11 @@
+player a, b as peer
+channel a → b : bit
+channel b → a : bit
+
+role peer
+  initial ([], [])
+  view ([], R) = [open]
+  view (zero, R) = [zero, R]
+  view (one, R) = [one, R]
+  ([], R) ◇ B → (B, R) send P.bit(B) where B ∈ [zero, one], R ∈ [[], zero, one], P ∈ peer, P ≠ self
+  (M, []) ← [P.bit(B)] → (M, B) where B ∈ [zero, one], M ∈ [[], zero, one], P ∈ peer, P ≠ self

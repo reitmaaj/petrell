@@ -1,0 +1,74 @@
+# Configuration [instance, initial, local rows]. No access to other ports.
+# Row [state, private view, ordered actions, whole-inbox transitions].
+artifact game : T {
+  entry(q) :=
+    if fst(snd(q)) = "init-position" then ready((second(fst(q)), fst(q)))
+    else if fst(snd(q)) = "position" then summarize((local(q), fst(fst(q))))
+    else if fst(snd(q)) = "receive" then inbox((third(snd(q)), fourth(local(q))))
+    else if fst(snd(q)) = "emit" then emit(q)
+    else cached(q);
+
+  def second(x) := fst(snd(x));
+  def third(x) := second(snd(x));
+  def fourth(x) := third(snd(x));
+  def fifth(x) := fourth(snd(x));
+  def find(x) :=
+    if snd(x) = [] then []
+    else if fst(x) = fst(fst(snd(x))) then fst(snd(x))
+    else find((fst(x), snd(snd(x))));
+  def local(q) := find((second(snd(q)), third(fst(q))));
+  def ids(xs) := if xs = [] then [] else (fst(fst(xs)), ids(snd(xs)));
+
+  # A passive port keeps its private view even though its turn is nil.
+  # Summary payload = [instance, row]. Verify its origin before reuse.
+  def ready(x) := found((find((fst(x), third(snd(x)))), fst(snd(x))));
+  def found(x) := if fst(x) = [] then ["!invalid", "unknown successor"]
+    else ["ok", fst(fst(x)), summarize(x)];
+  def summarize(x) := if fst(x) = [] then ["!invalid", "unknown local state"]
+    else ["position", if third(fst(x)) = [] then [] else snd(x),
+          ids(third(fst(x))), [snd(x), fst(x)]];
+  def cached(q) :=
+    if fst(third(snd(q))) = fst(fst(q)) then
+      if fst(second(third(snd(q)))) = second(snd(q)) then
+        apply([second(third(snd(q))), snd(q), fst(q)])
+      else stale([])
+    else stale([]);
+  def stale(x) := ["!invalid", "stale local summary"];
+  def apply(x) :=
+    if fst(second(x)) = "observe-position" then
+      if fourth(second(x)) = fst(third(x)) then second(fst(x)) else []
+    else if fst(second(x)) = "advance-position" then
+      if fourth(second(x)) = fst(third(x)) then
+        choose((find((fifth(second(x)), third(fst(x)))), third(x)))
+      else ["reject"]
+    else ["reject"];
+  def choose(x) := if fst(x) = [] then ["reject"] else ready((second(fst(x)), snd(x)));
+
+  # The port asks for emissions separately. Recheck the selected row and
+  # successor. Any mismatch must fail the port's list-of-triples contract.
+  def emit(q) :=
+    if third(snd(q)) = fst(fst(q)) then
+      outgoing((find((fourth(snd(q)), third(local(q)))), fifth(snd(q))))
+    else ["bad-actor"];
+  def outgoing(x) :=
+    if fst(x) = [] then ["bad-action"]
+    else if snd(x) = second(fst(x)) then third(fst(x))
+    else ["bad-successor"];
+
+  # Consume the first remaining message from this sender. Interleaving
+  # between senders is immaterial. Within each sender order matters.
+  def remove(x) :=
+    if snd(x) = [] then "mismatch"
+    else if fst(fst(x)) = fst(fst(snd(x))) then
+      if fst(x) = fst(snd(x)) then snd(snd(x)) else "mismatch"
+    else keep((fst(snd(x)), remove((fst(x), snd(snd(x))))));
+  def keep(x) := if snd(x) = "mismatch" then "mismatch" else x;
+  def same(x) :=
+    if fst(x) = [] then snd(x) = []
+    else more((snd(fst(x)), remove((fst(fst(x)), snd(x)))));
+  def more(x) := if snd(x) = "mismatch" then [] else same(x);
+  def inbox(x) :=
+    if snd(x) = [] then ["reject"]
+    else if same((fst(x), fst(fst(snd(x))))) then ["ok", second(fst(snd(x)))]
+    else inbox((fst(x), snd(snd(x))))
+}

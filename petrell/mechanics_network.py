@@ -194,6 +194,62 @@ class Network:
         return NetworkState(snapshot["epoch"], states)
 
 
+def _check_settlement(max_steps, records):
+    if type(max_steps) is not int or max_steps < 0:
+        raise MechanicsError("max_steps must be a nonnegative integer")
+    if records is not None and not isinstance(records, list):
+        raise MechanicsError("expected a list for automatic choice records")
+
+
+def settle(net, state, resolve=None, *, max_steps, records=None):
+    """Run at most max_steps automatic batches, stopping before any player acts.
+
+    Only choices with multiple alternatives call resolve(component, menu).
+    On success, append (component, menu, decision) for those calls to records.
+    External callback effects, including random draws, remain caller-owned.
+    """
+    _check_settlement(max_steps, records)
+    pending = []
+    while True:
+        eligible = net.eligible(state)
+        if net.automatic.isdisjoint(eligible):
+            if records is not None:
+                records.extend(pending)
+            return state
+        if not max_steps:
+            raise Inconclusive("automatic step budget exceeded")
+        selections = {}
+        for name in eligible:
+            actor = net.turn(state, name)
+            menu = strings(net.decisions(state, name, actor), "automatic decisions")
+            if not menu:
+                raise MechanicsError("active automatic component without decisions")
+            if len(menu) == 1:
+                decision = menu[0]
+            else:
+                if not callable(resolve):
+                    raise MechanicsError("automatic choice requires a resolver")
+                decision = resolve(name, menu)
+                if not isinstance(decision, str) or decision not in menu:
+                    raise MechanicsError("resolver returned an unoffered decision")
+                if records is not None:
+                    pending.append((name, menu, decision))
+            selections[name] = Selection(actor, decision)
+        state = net.advance(state, selections)
+        max_steps -= 1
+
+
+def play_round(net, state, choose, resolve=None, *, order=None, max_steps, records=None):
+    """Collect one player batch, then return only the fully settled result."""
+    _check_settlement(max_steps, records)
+    if not net.automatic.isdisjoint(net.eligible(state)):
+        raise MechanicsError("expected a settled player barrier")
+    staged = net.collect(state, choose, order=order)
+    if staged is state:
+        return state
+    return settle(net, staged, resolve, max_steps=max_steps, records=records)
+
+
 @dataclass
 class Session:
     network: Network
