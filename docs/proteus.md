@@ -108,6 +108,18 @@ bootstrap key includes the pin, running checkout fingerprint, seed bytes,
 self-grammar and preparation limit. A second cache keys links by that
 reader, the ordered module bytes, entry and encoding. Both caches use LRU
 eviction. A scenario edit runs the reader, translator and specializer again.
+
+On Linux, set `PETRELL_ARTIFACT_CACHE` to an owner-only directory to reuse
+successful admissions across processes. Petrell can create the directory
+if its parent exists. Use a directory controlled by the account running
+Petrell. Treat its contents as trusted compiler output. Petrell checks the
+cache key, payload checksum and native tree format before reuse. An invalid
+or unavailable entry falls back to normal admission. The directory can be
+cleared at any time.
+
+`make bench` reports stages for the first load after imports. With the cache
+enabled, repeat the command in a fresh process against the same directory
+to measure a persistent hit. Each run also measures warm loads in-process.
 Play runs only the prepared controller. Use `preparation_limit` for each
 preparation invocation, `limit` for each native gameplay invocation and
 `max_calls` for the external calls allowed per advance.
