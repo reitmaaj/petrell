@@ -23,6 +23,24 @@ listed `K` up to `N`. The right tuple swaps the players and subtracts
 [Hold](examples/proteus/hold/game.rules) uses the same formalism. Red can
 move twice in a row or lose to Blue without Blue ever taking a turn.
 
+## Simultaneous games
+
+[Treasure Race](examples/proteus/treasure/game.rules) and
+[bit exchange](examples/proteus/exchange/game.rules) share the
+[protocol language](docs/protocols.md). Each participant keeps a local
+state. Use `◇` for a decision, `←` for a complete inbox and `→` for the
+successor. For example, a player can claim the treasure and then wait
+for a private reply.
+
+```text
+(ready, treasure) ◇ take → (waiting, []) send world.take(cave)
+(waiting, []) ← [world.won(cave)] → (waiting, won)
+(waiting, won) ◇ ack_win → (owns, [])
+```
+
+A player who defers still sees the same offer even if another player
+already took the treasure. Only a later reply reveals the loss.
+
 ## Play
 
 Use Python 3.12 and a checkout of the private

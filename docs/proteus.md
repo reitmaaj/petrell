@@ -161,7 +161,7 @@ for name in ("hold", "nim"):
     print(name, game.turn(game.initialize()))
 ```
 
-The six-field package format used by Treasure remains supported. It
+The original six-field package format remains supported. It
 combines `scenario`, `grammars`, `root`, `encoding`, `translator` and
 `controller` in one directory and preserves the original two-field tree
 and controller replies. The previous configurable Nim package lives in
@@ -275,7 +275,8 @@ has a turn, the automatic group acts first, in a separate step.
 
 `Session.collect` calls the selector with one name, actor, local observation
 and menu at a time. Return an offered decision, `DEFER` to leave a player
-unchanged, or `None` to discard the batch. EOF and interruption also cancel.
+out of the action batch, or `None` to cancel collection.
+Deferred participants still receive messages. EOF and interruption also cancel.
 The lower-level `advance` rejects missing or extra submissions.
 
 The host stages each action against the prior committed state. Proteus
@@ -288,10 +289,12 @@ cannot reverse external effects. These local views provide no process isolation.
 
 ## Treasure race
 
-The three [packages](../examples/proteus/treasure/) share a grammar and a
-translator. Each scenario binds a role to the player or world controller
-through the same loader as Nim. The Python host wires the directed channels
-and schedules a world step after each batch that needs one.
+The [game rules](../examples/proteus/treasure/game.rules) use the
+[protocol language](protocols.md). One shared seeker role supplies both
+players. An automatic vault role announces the offer, buffers whole batches
+of claims and sends each claimant a private reply. Use
+`petrell.loader.load_network` to load a network manifest. The bundled
+launcher keeps the existing one-argument selector API.
 
 `petrell.treasure.start(net)` runs the forced announcement. The initial
 player views now contain an offer. Call `play_round(net, state, choose, resolve)`
@@ -306,8 +309,10 @@ consume no random draws. To save a settled game, serialize
 `net.snapshot(state)` to JSON and load it with `net.restore(saved)`. Treat
 the snapshot as private because it contains every component's state.
 
-The regression suite compares 20 settled states and 54 transitions with
-the original PMR game in both collection orders. It checks private views,
+The regression suite compares 30 reachable states and 64 individual
+transitions with the previous three-package implementation. It also checks
+20 settled states and 54 round transitions against
+the original PMR game in both collection orders. Coverage includes private views,
 both tie outcomes, 15 all-defer loops and five terminal states. The fixture
 describes the bundled race at round boundaries. Internal step counts can
 differ between implementations.

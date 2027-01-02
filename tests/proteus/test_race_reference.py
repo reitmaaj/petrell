@@ -6,6 +6,7 @@ import unittest
 
 import reference_race
 from petrell import treasure
+from petrell.mechanics import MechanicsError
 from petrell.mechanics_network import DEFER, Selection
 
 
@@ -75,4 +76,16 @@ class RaceReferenceTests(unittest.TestCase):
                                       auto_edges=11, settled_edges=53))
 
     def test_all_barriers(self):
-        self.compare(reference_race.build(), treasure.build(), treasure.build())
+        old = reference_race.build()
+        new = treasure.build()
+        self.compare(old, new, treasure.build())
+        for route in ("TM", "TL"):
+            with self.subTest(route=route):
+                checked = treasure.build(route=route)
+                self.compare(old, checked, checked)
+
+        offered = treasure.start(old)
+        pending = old.advance(offered, {p: Selection(p, 'take') for p in ('alice', 'bob')})
+        for state in (old.initialize(), offered, pending):
+            with self.assertRaisesRegex(MechanicsError, "snapshot"):
+                new.restore(old.snapshot(state))

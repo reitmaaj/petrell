@@ -106,7 +106,17 @@ class TreasureTests(unittest.TestCase):
         self.assertGreater(after.epoch, state.epoch)
         return after
 
+    def test_checked_round_graphs(self):
+        for route in ("TM", "TL"):
+            with self.subTest(route=route):
+                self.net = build(route=route)
+                self.offer = start(self.net)
+                self.check_round_graph()
+
     def test_round_graph(self):
+        self.check_round_graph()
+
+    def check_round_graph(self):
         graph = fixture("treasure")
         rows = {r["id"]: r for r in graph["states"]}
         first = graph["initial"]
