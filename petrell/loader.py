@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 import json
 import marshal
+import re
 from pathlib import Path
 import sys
 
@@ -114,7 +115,7 @@ class Reader:
         return self.request("read", machine, native_utf8.transport(raw))
 
 
-def text_tree(checked):
+def text_tree(checked, *, leaf_text=False):
     """Change only the scalar encoding of a checked tree, preserving tag order.
 
     Each frame holds the label, a native parts iterator and its converted prefix.
@@ -129,7 +130,15 @@ def text_tree(checked):
         name, parts, converted = stack[-1]
         part = next(parts, None)
         if part is None:
-            node = core.L(name, core.L(*converted))
+            fields = [name, core.L(*converted)]
+            if leaf_text:
+                # Supply the spelling of a leaf without classifying it. Retain the
+                # ordered parts so the original checked tree remains recoverable.
+                spelling = None
+                if all(part[0] == "char" for part in converted):
+                    spelling = "".join(part[1][0] for part in converted)
+                fields.append(spelling)
+            node = core.L(*fields)
             stack.pop()
             if not stack:
                 return node
@@ -144,22 +153,42 @@ def text_tree(checked):
             raise MechanicsError(f"unknown reader part {tag!r}")
 
 
+FORMALISMS = Path(__file__).resolve().parents[1] / "formalisms"
+_DEFINITION = {"grammars", "root", "encoding", "translator", "controller"}
+
+
+def _within(base, name):
+    if not isinstance(name, str) or not name or Path(name).is_absolute():
+        raise MechanicsError("expected package-relative path")
+    target = (base / name).resolve()
+    if not target.is_relative_to(base):
+        raise MechanicsError("file outside package")
+    return target
+
+
 @dataclass(frozen=True)
-class Package:
-    scenario: bytes
+class Formalism:
+    """Trusted syntax and semantics, independent of any game source."""
     grammars: tuple
     root: str
     encoding: str
     translator: str
     controller: str
+    tree: str
+    descriptor: str | None
 
     @classmethod
     def open(cls, manifest):
         path = Path(manifest)
-        spec = json.loads(path.read_bytes())
-        required = {"scenario", "grammars", "root", "encoding", "translator", "controller"}
-        if not isinstance(spec, dict) or set(spec) != required:
-            raise MechanicsError("invalid package fields")
+        base = path.parent.resolve()
+        raw = _within(base, path.name).read_bytes()
+        spec = json.loads(raw)
+        if not isinstance(spec, dict) or set(spec) != _DEFINITION | {"tree"}:
+            raise MechanicsError("invalid formalism fields")
+        return cls._read(base, spec, digest(raw.hex()))
+
+    @classmethod
+    def _read(cls, base, spec, descriptor=None):
         modules = spec["grammars"]
         if not isinstance(modules, list) or not modules:
             raise MechanicsError("expected a nonempty grammar list")
@@ -167,21 +196,40 @@ class Package:
             raise MechanicsError("invalid module or root")
         if spec["encoding"] not in ("plain", "canonical"):
             raise MechanicsError("invalid grammar encoding")
-
-        base = path.resolve().parent
+        tree = spec.get("tree", "parts-v1")
+        if tree not in ("parts-v1", "leaf-text-v1"):
+            raise MechanicsError("invalid tree transport")
 
         def read(name):
-            if not isinstance(name, str) or not name or Path(name).is_absolute():
-                raise MechanicsError("expected package-relative path")
-            target = (base / name).resolve()
-            if not target.is_relative_to(base):
-                raise MechanicsError("file outside package")
-            return target.read_bytes()
+            return _within(base, name).read_bytes()
 
-        return cls(read(spec["scenario"]), tuple(map(read, modules)),
-                   spec["root"], spec["encoding"],
+        return cls(tuple(map(read, modules)), spec["root"], spec["encoding"],
                    read(spec["translator"]).decode("utf-8"),
-                   read(spec["controller"]).decode("utf-8"))
+                   read(spec["controller"]).decode("utf-8"), tree, descriptor)
+
+
+@dataclass(frozen=True)
+class Package(Formalism):
+    scenario: bytes
+
+    @classmethod
+    def open(cls, manifest, *, formalism_root=FORMALISMS):
+        path = Path(manifest)
+        base = path.resolve().parent
+        spec = json.loads(path.read_bytes())
+        if not isinstance(spec, dict):
+            raise MechanicsError("invalid package fields")
+        if set(spec) == {"formalism", "scenario"}:
+            name = spec["formalism"]
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name):
+                raise MechanicsError("invalid formalism name")
+            directory = _within(Path(formalism_root).resolve(), name)
+            definition = Formalism.open(directory / "formalism.json")
+        elif set(spec) == _DEFINITION | {"scenario"}:
+            definition = Formalism._read(base, spec)
+        else:
+            raise MechanicsError("invalid package fields")
+        return cls(**vars(definition), scenario=_within(base, spec["scenario"]).read_bytes())
 
 
 class Language:
@@ -194,14 +242,20 @@ class Language:
         if self.translator[0] != "T":
             raise MechanicsError("expected a T translator")
         self.controller = package.controller
-        self.identity = digest([service.identity, package.root, package.encoding,
-                                [m.hex() for m in package.grammars], package.translator])
+        self.leaf_text = package.tree == "leaf-text-v1"
+        self.diagnostics = package.descriptor is not None
+        inputs = [service.identity, package.root, package.encoding,
+                  [m.hex() for m in package.grammars], package.translator]
+        if self.diagnostics:
+            inputs.extend([package.descriptor, package.tree])
+        self.identity = digest(inputs)
 
     def prepare(self, raw):
         """Check bytes, translate in T and bind configuration before starting play."""
         checked = self.service.read(self.machine, raw)
         try:
-            result = relations.execute(self.translator, text_tree(checked), self.service.limit)
+            tree = text_tree(checked, leaf_text=self.leaf_text)
+            result = relations.execute(self.translator, tree, self.service.limit)
             tag, payload = core.items(result)
         except core.Limit as exc:
             raise Inconclusive("translation exhausted its preparation budget") from exc
@@ -212,12 +266,14 @@ class Language:
         if tag != "ok":
             raise MechanicsError("invalid translator reply")
         return prepare_controller(self.controller, _decode(core, payload),
-                                  limit=self.service.limit, origin=[self.identity, raw.hex()])
+                                  limit=self.service.limit, origin=[self.identity, raw.hex()],
+                                  diagnostics=self.diagnostics)
 
 
-def load(manifest, *, preparation_limit=PREPARATION_LIMIT, limit=1_000_000,
+def load(manifest, *, formalism_root=FORMALISMS,
+         preparation_limit=PREPARATION_LIMIT, limit=1_000_000,
          route=None, capabilities=None, max_calls=32):
-    package = Package.open(manifest)
+    package = Package.open(manifest, formalism_root=formalism_root)
     language = Language(package, reader_service(preparation_limit))
     return Engine(language.prepare(package.scenario), limit=limit, route=route,
                   capabilities=capabilities, max_calls=max_calls)

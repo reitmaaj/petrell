@@ -40,6 +40,7 @@ def _decode(core, value):
 class _Prepared:
     native: tuple
     identity: str
+    diagnostics: bool = False
 
 
 def _select(source_text, artifact):
@@ -52,7 +53,7 @@ def _select(source_text, artifact):
 
 
 def prepare_controller(source_text, configuration, *, artifact="game",
-                       limit=1_000_000, origin=None):
+                       limit=1_000_000, origin=None, diagnostics=False):
     """Bind immutable input once. Checked execution routes apply to the residual."""
     core, _, relations = _dependency()
     from proteus_bootstrap import internal
@@ -73,9 +74,10 @@ def prepare_controller(source_text, configuration, *, artifact="game",
         raise Inconclusive("controller specialization exhausted its budget") from exc
     except core.Fault as exc:
         raise MechanicsError("controller specialization failed") from exc
-    identity = digest(["configured-v1", source_text, artifact, configuration,
+    identity = digest(["configured-v2" if diagnostics else "configured-v1",
+                       source_text, artifact, configuration,
                        origin, dependency_identity(internal)])
-    return _Prepared(relations.artifact("T", residual), identity)
+    return _Prepared(relations.artifact("T", residual), identity, diagnostics)
 
 
 class Engine:
@@ -84,6 +86,7 @@ class Engine:
         self.core, source, relations = _dependency()
         if type(limit) is not int or limit <= 0:
             raise MechanicsError("limit must be positive")
+        self.diagnostics = isinstance(source_text, _Prepared) and source_text.diagnostics
         if isinstance(source_text, _Prepared):
             native = source_text.native
             self.source_identity = source_text.identity
@@ -147,11 +150,21 @@ class Engine:
 
     def _invoke(self, *request):
         try:
-            return self.execute(_encode(self.core, request))
+            result = self.execute(_encode(self.core, request))
         except self.core.Limit as exc:
             raise Inconclusive(str(exc)) from exc
         except (self.core.Fault, ValueError, RecursionError) as exc:
             raise MechanicsError("Proteus execution fault: " + str(exc)) from exc
+
+        # Standalone formalisms reserve one diagnostic reply. Preserve opaque
+        # observations and the entire legacy controller value space.
+        if (self.diagnostics and request[0] in ("init", "turn", "advance")
+                and isinstance(result, tuple) and result[0] == "!invalid"):
+            parts = _decode(self.core, result)
+            if len(parts) != 2 or not isinstance(parts[1], str):
+                raise MechanicsError("malformed formalism diagnostic")
+            raise MechanicsError("invalid position: " + parts[1])
+        return result
 
     def _call(self, operation, state, *args):
         return self._invoke(operation, _decode(self.core, state), *args)
