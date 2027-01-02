@@ -48,9 +48,9 @@ produce distinct snapshot identities.
 A trusted package directory contains a JSON manifest. Supply `scenario`,
 `grammars` (an explicit list), `root`, `encoding` (`plain` or `canonical`),
 `translator` and `controller`. All files use package-relative paths. Only
-the listed modules participate. The native reader rebuilds the grammar
-reader from its seed and self-description, links the supplied modules and
-checks the parse against the original scenario bytes. Invalid input stops
+the listed modules participate. The loader builds or reuses the admitted
+reader and linked grammar. Every load parses the original scenario bytes
+and replays the parse against them. Invalid input stops
 preparation. No other parser retries the scenario.
 
 The translator receives a tree of `[label, parts]` nodes. Each part is
@@ -109,17 +109,28 @@ self-grammar and preparation limit. A second cache keys links by that
 reader, the ordered module bytes, entry and encoding. Both caches use LRU
 eviction. A scenario edit runs the reader, translator and specializer again.
 
-On Linux, set `PETRELL_ARTIFACT_CACHE` to an owner-only directory to reuse
-successful admissions across processes. Petrell can create the directory
-if its parent exists. Use a directory controlled by the account running
-Petrell. Treat its contents as trusted compiler output. Petrell checks the
-cache key, payload checksum and native tree format before reuse. An invalid
-or unavailable entry falls back to normal admission. The directory can be
-cleared at any time.
+Linux also caches successful admissions across processes by default.
+The loader selects a location on each load, in priority order.
 
-`make bench` reports stages for the first load after imports. With the cache
-enabled, repeat the command in a fresh process against the same directory
-to measure a persistent hit. Each run also measures warm loads in-process.
+1. If set, `PETRELL_ARTIFACT_CACHE` names the exact directory. An empty
+   value disables disk caching. Relative overrides use the working directory.
+2. An absolute `XDG_CACHE_HOME` selects `$XDG_CACHE_HOME/petrell`.
+3. If `XDG_CACHE_HOME` is missing, empty or relative, Petrell uses
+   `$HOME/.cache/petrell`. Without an absolute home path it falls back
+   to memory alone. Other platforms use only the in-process caches.
+
+Petrell creates missing directories with mode `0700` and leaves existing
+permissions unchanged. Use a private directory controlled by the account
+running Petrell. Treat entries as trusted compiler output. The loader
+checks ownership, permissions, the key, payload checksum and native tree
+format. If storage is unavailable or validation fails, normal admission
+runs. Deleting the entries simply forces a rebuild on the next cold load.
+
+`make bench` reports stages for the first load after imports. Run it twice
+with the same directory to measure reuse in a fresh process. For a run
+without disk caching, use `PETRELL_ARTIFACT_CACHE='' make bench`. Each
+run also measures warm loads in-process.
+
 Play runs only the prepared controller. Use `preparation_limit` for each
 preparation invocation, `limit` for each native gameplay invocation and
 `max_calls` for the external calls allowed per advance.
@@ -135,7 +146,7 @@ Python 3.12.16 run on the five-token Nim package measured 45.825 s for
 the first load, 394.52 ms median across five warm loads and 3.96 ms
 median per committed decision across 60 moves. Peak process RSS reached
 22,164 KiB. These measurements include the stock Python T interpreter.
-The cold load starts after imports. A new process pays that cost again.
+This measurement predates persistent caching and reflects a cold load.
 
 ## Simultaneous decisions
 

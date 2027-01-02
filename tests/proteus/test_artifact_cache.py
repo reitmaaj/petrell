@@ -15,7 +15,7 @@ from proteus_bootstrap import core
 from proteus_bootstrap.modular_parsing import dsl, storage
 
 from petrell import loader
-from petrell.admitted_cache import ArtifactCache, ENVIRONMENT
+from petrell.admitted_cache import ArtifactCache, ENVIRONMENT, cache_directory
 from petrell.mechanics import Inconclusive, MechanicsError, Session
 
 
@@ -23,12 +23,44 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "examples/proteus/nim/game.json"
 
 
+class CacheDirectoryTests(unittest.TestCase):
+    def select(self, platform="linux", **env):
+        with patch.object(sys, "platform", platform), patch.dict(os.environ, env, clear=True):
+            return cache_directory()
+
+    def test_xdg_or_home(self):
+        home, xdg = ROOT / "home", ROOT / "cache"
+        self.assertEqual(self.select(XDG_CACHE_HOME=str(xdg)), xdg / "petrell")
+        self.assertEqual(self.select(HOME=str(home), XDG_CACHE_HOME=str(xdg)), xdg / "petrell")
+        for env in ({}, {"XDG_CACHE_HOME": ""}, {"XDG_CACHE_HOME": "relative"}):
+            with self.subTest(env=env):
+                self.assertEqual(self.select(HOME=str(home), **env), home / ".cache/petrell")
+                self.assertIsNone(self.select(**env))
+        self.assertIsNone(self.select(HOME="relative"))
+
+    def test_override_and_opt_out(self):
+        env = {"HOME": str(ROOT), "XDG_CACHE_HOME": str(ROOT / "cache")}
+        self.assertIsNone(self.select("darwin", **env))
+        for value, expected in (("relative", Path.cwd() / "relative"), (str(ROOT), ROOT),
+                                ("", None)):
+            with self.subTest(value=value):
+                env[ENVIRONMENT] = value
+                self.assertEqual(self.select(**env), expected)
+                self.assertIsNone(self.select("darwin", **env))
+
+
+def load_tests(loader, tests, pattern):
+    if sys.platform.startswith("linux"):
+        return tests
+    return loader.loadTestsFromTestCase(CacheDirectoryTests)
+
+
 class PersistentReaderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         directory = TemporaryDirectory()
         cls.addClassCleanup(directory.cleanup)
-        cls.cache = Path(directory.name)
+        cls.cache = Path(directory.name) / "xdg" / "petrell"
         cls.keys = []
         original = ArtifactCache.read
 
@@ -36,8 +68,9 @@ class PersistentReaderTests(unittest.TestCase):
             cls.keys.append(key)
             return original(cache, key, root)
 
-        with patch.dict(os.environ, {ENVIRONMENT: directory.name}), patch.object(
+        with patch.dict(os.environ, XDG_CACHE_HOME=str(cls.cache.parent)), patch.object(
                 ArtifactCache, "read", record):
+            os.environ.pop(ENVIRONMENT, None)
             cls.game = loader.load(MANIFEST)
         if len(cls.keys) != 2 or not all((cls.cache / key).is_file() for key in cls.keys):
             raise AssertionError("cold load did not publish both admitted machines")
@@ -63,7 +96,8 @@ for actor, move in [('white', '2'), ('black', '2'), ('white', '1')]:
 print(json.dumps([game.identity, calls, game.observe(session.state, 'white'),
                   loader.core.run.__code__.co_filename]))
 """
-        env = dict(os.environ, **{ENVIRONMENT: str(self.cache)})
+        env = dict(os.environ, XDG_CACHE_HOME=str(self.cache.parent))
+        env.pop(ENVIRONMENT, None)
         proteus = Path(core.__file__).resolve().parents[1]
         # An alternative spelling of the same checkout must retain cache identity.
         filename = core.run.__code__.co_filename
@@ -145,16 +179,42 @@ print(json.dumps([game.identity, calls, game.observe(session.state, 'white'),
 
 
 class ArtifactStorageTests(unittest.TestCase):
+    machine = core.L("mg/1", dsl.word("Root"), "rules", "dispatch", None)
+
+    def test_private_creation_preserves_existing_parent_permissions(self):
+        with TemporaryDirectory() as directory:
+            base = Path(directory)
+            base.chmod(0o750)
+            leaf = base / "new" / "xdg" / "petrell"
+            cache = ArtifactCache(leaf)
+            cache.write("0" * 64, self.machine)
+            self.assertIsNotNone(cache.read("0" * 64, "Root"))
+            self.assertEqual(base.stat().st_mode & 0o777, 0o750)
+            for path in (base / "new", leaf.parent, leaf):
+                self.assertEqual(path.stat().st_mode & 0o777, 0o700)
+
+    def test_blocked_parent_and_symlink_leaf_disable_storage(self):
+        with TemporaryDirectory() as directory:
+            base = Path(directory)
+            blocked, link = base / "file", base / "link"
+            blocked.write_text("unchanged")
+            link.symlink_to(base, target_is_directory=True)
+            for path in (blocked / "petrell", link):
+                cache = ArtifactCache(path)
+                cache.write("0" * 64, self.machine)
+                self.assertIsNone(cache.read("0" * 64, "Root"))
+            self.assertEqual(blocked.read_text(), "unchanged")
+            self.assertCountEqual(base.iterdir(), [blocked, link])
+
     def test_rejects_bad_envelopes_keys_graphs_roots_and_permissions(self):
         with TemporaryDirectory() as directory:
             directory = Path(directory)
             cache = ArtifactCache(directory)
             key, other = "0" * 64, "1" * 64
-            tree = core.L("mg/1", dsl.word("Root"), "rules", "dispatch", None)
-            cache.write(key, tree)
+            cache.write(key, self.machine)
             path = directory / key
             record = path.read_bytes()
-            self.assertTrue(core.tree_equal(cache.read(key, "Root"), tree))
+            self.assertTrue(core.tree_equal(cache.read(key, "Root"), self.machine))
             self.assertIsNone(cache.read(key, "Other"))
             (directory / other).write_bytes(record)
             (directory / other).chmod(0o600)
@@ -172,7 +232,7 @@ class ArtifactStorageTests(unittest.TestCase):
             path.chmod(0o640)
             self.assertIsNone(cache.read(key, "Root"))
             directory.chmod(0o750)
-            cache.write(other, tree)
+            cache.write(other, self.machine)
             self.assertEqual((directory / other).read_bytes(), record)
             directory.chmod(0o700)
             path.unlink()
@@ -183,9 +243,8 @@ class ArtifactStorageTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             cache = ArtifactCache(Path(directory) / "new")
             key = "0" * 64
-            tree = core.L("mg/1", dsl.word("Root"), "rules", "dispatch", None)
             with ThreadPoolExecutor(max_workers=4) as pool:
-                self.assertEqual(list(pool.map(lambda _: cache.write(key, tree), range(12))),
+                self.assertEqual(list(pool.map(lambda _: cache.write(key, self.machine), range(12))),
                                  [None] * 12)
-            self.assertTrue(core.tree_equal(cache.read(key, "Root"), tree))
+            self.assertTrue(core.tree_equal(cache.read(key, "Root"), self.machine))
             self.assertEqual([path.name for path in cache.directory.iterdir()], [key])
