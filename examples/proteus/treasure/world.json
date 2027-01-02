@@ -1,0 +1,8 @@
+{
+  "scenario": "world.race",
+  "grammars": ["Race.mg"],
+  "root": "Role",
+  "encoding": "plain",
+  "translator": "translate.proteus",
+  "controller": "world.proteus"
+}

@@ -1,0 +1,92 @@
+# The reader has checked spelling and nesting. Interpret the named children.
+artifact translate : T {
+  entry(root) :=
+    if label(root) = "Game" then declarations(children(root))
+    else ["reject", "unsupported game"];
+
+  def second(xs) := fst(snd(xs));
+  def third(xs) := fst(snd(snd(xs)));
+  def label(node) := if node = [] then [] else fst(node);
+  def children(node) := if node = [] then [] else collect(second(node));
+  def collect(parts) :=
+    if parts = [] then []
+    else if fst(fst(parts)) = "child" then
+      (second(fst(parts)), collect(snd(parts)))
+    else collect(snd(parts));
+  def only(node) :=
+    let xs := children(node) in
+      if xs = [] then [] else if snd(xs) = [] then fst(xs) else [];
+
+  def player(node) :=
+    if label(node) = "Player" then
+      let role := only(node) in
+        if children(role) = [] then
+          if label(role) = "White" then "white"
+          else if label(role) = "Black" then "black" else []
+        else []
+    else [];
+
+  # Digit contains exactly one scalar. Build its unary token list by
+  # selecting the corresponding suffix of the descending digits.
+  def digit(node) :=
+    if label(node) = "Digit" then
+      let parts := second(node) in
+        if parts = [] then []
+        else if snd(parts) = [] then
+          if fst(fst(parts)) = "char" then second(fst(parts)) else []
+        else []
+    else [];
+  def tokens(id) := suffix([id, quote(["9","8","7","6","5","4","3","2","1"])]);
+  def suffix(x) :=
+    if second(x) = [] then []
+    else if fst(x) = fst(second(x)) then units(second(x))
+    else suffix([fst(x), snd(second(x))]);
+  def units(xs) := if xs = [] then [] else ("t", units(snd(xs)));
+
+  def declarations(xs) :=
+    if xs = [] then ["reject", "missing players"]
+    else if snd(xs) = [] then ["reject", "missing pile"]
+    else if label(fst(xs)) = "Players" then
+      if label(second(xs)) = "Pile" then
+        configure([children(fst(xs)), tokens(digit(only(second(xs)))), snd(snd(xs))])
+      else ["reject", "unsupported pile"]
+    else ["reject", "unsupported players"];
+
+  def configure(x) :=
+    if fst(x) = [] then ["reject", "expected two players"]
+    else if snd(fst(x)) = [] then ["reject", "expected two players"]
+    else if snd(snd(fst(x))) = [] then
+      validate([player(fst(fst(x))), player(second(fst(x))), second(x), third(x)])
+    else ["reject", "expected two players"];
+
+  def validate(x) :=
+    if fst(x) = [] then ["reject", "unsupported first player"]
+    else if second(x) = [] then ["reject", "unsupported second player"]
+    else if fst(x) = second(x) then ["reject", "duplicate player"]
+    else if third(x) = [] then ["reject", "invalid pile size"]
+    else rules([fst(snd(snd(snd(x)))), [], [fst(x), second(x), third(x)]]);
+
+  # Fold moves into a reversed table, then restore source order.
+  def rules(x) :=
+    if fst(x) = [] then
+      if contains(["1", second(x)]) then
+        ["ok", [fst(third(x)), second(third(x)), third(third(x)), reverse([second(x), []])]]
+      else ["reject", "take 1 required"]
+    else if label(fst(fst(x))) = "Move" then
+      if label(only(fst(fst(x)))) = "Take" then
+        insert([digit(only(only(fst(fst(x))))), x])
+      else ["reject", "unsupported move"]
+    else ["reject", "unsupported declaration"];
+
+  def contains(x) :=
+    if second(x) = [] then []
+    else if fst(x) = fst(fst(second(x))) then "true"
+    else contains([fst(x), snd(second(x))]);
+  def insert(x) :=
+    if tokens(fst(x)) = [] then ["reject", "invalid take size"]
+    else if contains([fst(x), second(second(x))]) then ["reject", "duplicate move"]
+    else rules([snd(fst(second(x))), ([fst(x),tokens(fst(x))], second(second(x))), third(second(x))]);
+  def reverse(x) :=
+    if fst(x) = [] then second(x)
+    else reverse([snd(fst(x)), (fst(fst(x)), second(x))])
+}

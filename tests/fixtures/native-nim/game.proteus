@@ -1,0 +1,30 @@
+# State: [current actor, tokens, winner]. All game rules execute in T.
+artifact game : T {
+  entry(q) :=
+    if fst(q) = "init" then ["white", ["t", "t", "t", "t", "t"], []]
+    else if fst(q) = "turn" then turn(fst(snd(q)))
+    else if fst(q) = "observe" then fst(snd(q))
+    else if fst(q) = "decisions" then moves(fst(snd(q)))
+    else if fst(q) = "advance" then advance(snd(q))
+    else [];
+  def turn(s) := if fst(snd(snd(s))) = [] then fst(s) else [];
+  def moves(s) :=
+    if turn(s) = [] then []
+    else if snd(fst(snd(s))) = [] then ["1"] else ["1", "2"];
+  def other(a) := if a = "white" then "black" else "white";
+  def finish(x) :=
+    if fst(snd(x)) = [] then
+      ["ok", [other(fst(x)), [], fst(x)]]
+    else ["ok", [other(fst(x)), fst(snd(x)), []]];
+  def advance(x) :=
+    if fst(snd(x)) = turn(fst(x)) then
+      if fst(snd(snd(x))) = "1" then
+        if turn(fst(x)) = [] then ["reject"]
+        else finish([fst(fst(x)), snd(fst(snd(fst(x))))])
+      else if fst(snd(snd(x))) = "2" then
+        if moves(fst(x)) = ["1", "2"] then
+          finish([fst(fst(x)), snd(snd(fst(snd(fst(x)))))])
+        else ["reject"]
+      else ["reject"]
+    else ["reject"]
+}

@@ -1,0 +1,52 @@
+name: Proteus integration
+on:
+  push:
+    branches: [main, refactor/proteus-only]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/refactor/proteus-only'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: petrell
+          persist-credentials: false
+      - name: Read dependency pin
+        id: pin
+        run: |
+          revision="$(cat petrell/proteus.rev)"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Require read access to reitmaaj/proteus
+        env:
+          TOKEN: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::PETRELL_RESEARCH_READ_TOKEN missing for the private Proteus checkout"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: reitmaaj/proteus
+          ref: ${{ steps.pin.outputs.revision }}
+          token: ${{ secrets.PETRELL_RESEARCH_READ_TOKEN }}
+          persist-credentials: false
+          path: proteus
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify pinned dependency and run Petrell tests
+        working-directory: petrell
+        run: |
+          test "$(git -C ../proteus rev-parse HEAD)" = "$(cat proteus.rev)"
+          make test PYTHON="python3 -S"
+      - name: Play both games from the checkout
+        working-directory: petrell
+        shell: bash
+        env:
+          PYTHONPATH: ../proteus
+        run: |
+          printf '1\n1\n1\n1\n' | python3 -S -m petrell --seed 17 | tee "$RUNNER_TEMP/race.log"
+          grep -q 'finished$' "$RUNNER_TEMP/race.log"
+          python3 -S -m petrell.loader examples/proteus/nim/game.json --moves 2 2 1

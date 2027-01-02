@@ -1,37 +1,57 @@
+"""Local two-player treasure race."""
 import argparse
-from pathlib import Path
 import random
-from . import Game, parse, format_document
-from .repl import run_repl
-from .presentation.session import add_arguments, configured_session
+import sys
+
+from .mechanics import MechanicsError
+from .mechanics_network import DEFER
 
 
-def main():
-    parser = argparse.ArgumentParser(description='Petrell hot-seat PMR REPL')
-    parser.add_argument('--world', type=Path, default=Path('examples/world.pmr'))
-    parser.add_argument('--brain', type=Path, default=Path('examples/brain.pmr'))
-    parser.add_argument('--players', nargs='+', default=['alice', 'bob'])
-    parser.add_argument('--rounds', type=int, help='maximum rounds (default: unlimited)')
-    parser.add_argument('--world-budget', type=int, default=100, help='maximum world waves per phase')
-    parser.add_argument('--brain-budget', type=int, default=1, help='maximum private rewrites per turn')
-    parser.add_argument('--seed', type=int, default=0)
-    parser.add_argument('--format', type=Path, help='pretty-print a PMR document and exit')
-    add_arguments(parser)
-    args = parser.parse_args()
-    if args.format:
-        print(format_document(parse(args.format.read_text(encoding='utf-8'))), end='')
-        return
-    if len(set(args.players)) != len(args.players) or 'world' in args.players or not all(args.players):
-        parser.error('players must be unique, nonempty and not named world')
-    if (args.rounds is not None and args.rounds < 0) or args.world_budget <= 0 or args.brain_budget <= 0:
-        parser.error('rounds must be nonnegative and budgets positive')
-    brain = parse(args.brain.read_text(encoding='utf-8'))
-    game = Game(parse(args.world.read_text(encoding='utf-8')), {p: brain for p in args.players})
-    with configured_session(args, parser, args.world.parent) as presentation:
-        run_repl(game, rounds=args.rounds, world_budget=args.world_budget,
-                 select_world=random.Random(args.seed).choice, brain_budget=args.brain_budget,
-                 presentation=presentation)
+def main(argv=None, *, read=input, write=print):
+    cli = argparse.ArgumentParser(description="Play the Proteus treasure race")
+    cli.add_argument("--seed", type=int, help="repeat the draw for simultaneous claims")
+    args = cli.parse_args(argv)
+    rng = random.Random(args.seed)
+
+    def choose(name, actor, view, menu):
+        status, message = view
+        write(f"{actor}  {status}  {message}")
+        numbers = {str(i): move for i, move in enumerate(menu, 1)}
+        write("   ".join(f"{n}. {move}" for n, move in numbers.items()))
+        write("0. defer   q. quit")
+        while True:
+            answer = read(f"{actor}> ").strip()
+            if answer in ("q", "quit", ":quit"):
+                return None
+            if answer in ("0", "defer"):
+                return DEFER
+            if answer in numbers:
+                return numbers[answer]
+            if answer in menu:
+                return answer
+            write("Enter a listed number or decision, or q to quit.")
+
+    try:
+        from .treasure import build, play_round, start
+
+        write("Preparing the Proteus reader and game...")
+        net = build()
+        state = start(net)
+        while net.eligible(state):
+            after = play_round(net, state, choose, rng.choice)
+            if after is state:
+                write("cancelled")
+                return 0
+            state = after
+        write("finished")
+        return 0
+    except ImportError as exc:
+        print(f"Proteus unavailable ({exc}). Put the checkout from proteus.rev "
+              "on PYTHONPATH and retry.", file=sys.stderr)
+    except (MechanicsError, OSError, ValueError) as exc:
+        print(f"Cannot run the race ({exc})", file=sys.stderr)
+    return 1
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    raise SystemExit(main())
