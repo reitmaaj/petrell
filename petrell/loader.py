@@ -17,7 +17,9 @@ except ImportError as exc:
     raise
 
 from .admitted_cache import ArtifactCache, FORMAT, cache_directory
-from .mechanics import Inconclusive, MechanicsError, dependency_identity, digest, play
+from .mechanics import Inconclusive, MechanicsError, dependency_identity, digest, play, strings
+from .mechanics_network import Network
+from .mechanics_ports import proteus_port
 from .proteus import Engine, _decode, _select, prepare_controller
 
 
@@ -177,6 +179,7 @@ class Formalism:
     tree: str
     descriptor: str | None
     position_protocol: str | None = None
+    output: str | None = None
 
     @classmethod
     def open(cls, manifest):
@@ -185,7 +188,7 @@ class Formalism:
         raw = _within(base, path.name).read_bytes()
         spec = json.loads(raw)
         fields = _DEFINITION | {"tree"}
-        if not isinstance(spec, dict) or set(spec) not in (fields, fields | {"positions"}):
+        if not isinstance(spec, dict) or set(spec) - {"positions", "output"} != fields:
             raise MechanicsError("invalid formalism fields")
         return cls._read(base, spec, digest(raw.hex()))
 
@@ -205,13 +208,16 @@ class Formalism:
         positions = spec.get("positions")
         if "positions" in spec and positions != "position-v1":
             raise MechanicsError("invalid position protocol")
+        output = spec.get("output")
+        if "output" in spec and output != "network-v1":
+            raise MechanicsError("invalid formalism output")
 
         def read(name):
             return _within(base, name).read_bytes()
 
         return cls(tuple(map(read, modules)), spec["root"], spec["encoding"],
                    read(spec["translator"]).decode("utf-8"),
-                   read(spec["controller"]).decode("utf-8"), tree, descriptor, positions)
+                   read(spec["controller"]).decode("utf-8"), tree, descriptor, positions, output)
 
 
 @dataclass(frozen=True, init=False)
@@ -219,10 +225,10 @@ class Package(Formalism):
     scenario: bytes
 
     def __init__(self, scenario, grammars, root, encoding, translator, controller,
-                 *, tree="parts-v1", descriptor=None, position_protocol=None):
+                 *, tree="parts-v1", descriptor=None, position_protocol=None, output=None):
         # Keep the six original positional arguments in their public order.
         super().__init__(grammars, root, encoding, translator, controller, tree, descriptor,
-                         position_protocol)
+                         position_protocol, output)
         object.__setattr__(self, "scenario", scenario)
 
     @classmethod
@@ -258,14 +264,15 @@ class Language:
         self.leaf_text = package.tree == "leaf-text-v1"
         self.diagnostics = package.descriptor is not None
         self.position_protocol = package.position_protocol
+        self.output = package.output
         inputs = [service.identity, package.root, package.encoding,
                   [m.hex() for m in package.grammars], package.translator]
         if self.diagnostics:
             inputs.extend([package.descriptor, package.tree])
         self.identity = digest(inputs)
 
-    def prepare(self, raw):
-        """Check bytes, translate in T and bind configuration before starting play."""
+    def translate(self, raw):
+        """Check and replay one source, then run its T translator exactly once."""
         checked = self.service.read(self.machine, raw)
         try:
             tree = text_tree(checked, leaf_text=self.leaf_text)
@@ -277,12 +284,29 @@ class Language:
             raise MechanicsError(f"translator fault: {exc}") from exc
         if tag == "reject" and isinstance(payload, str):
             raise MechanicsError(f"translator rejected: {payload}")
+        if tag == "reject" and self.output == "network-v1":
+            match _decode(core, payload):
+                case [str(reason), role, list() as index, key] if isinstance(role, str) or role == []:
+                    where = f" in role {role}" if role else ""
+                    if index:
+                        where += f" clause {len(index)}"
+                    detail = json.dumps(key, ensure_ascii=False)
+                    raise MechanicsError(f"translator rejected{where}: {reason} ({detail})")
         if tag != "ok":
             raise MechanicsError("invalid translator reply")
-        return prepare_controller(self.controller, _decode(core, payload),
-                                  limit=self.service.limit, origin=[self.identity, raw.hex()],
+        return _decode(core, payload)
+
+    def _bind(self, raw, configuration, *scope):
+        return prepare_controller(self.controller, configuration,
+                                  limit=self.service.limit, origin=[self.identity, raw.hex(), *scope],
                                   diagnostics=self.diagnostics,
                                   position_protocol=self.position_protocol)
+
+    def prepare(self, raw):
+        """Bind one single-engine configuration before play."""
+        if self.output is not None:
+            raise MechanicsError("expected single-engine formalism")
+        return self._bind(raw, self.translate(raw))
 
 
 def load(manifest, *, formalism_root=FORMALISMS,
@@ -292,6 +316,48 @@ def load(manifest, *, formalism_root=FORMALISMS,
     language = Language(package, reader_service(preparation_limit))
     return Engine(language.prepare(package.scenario), limit=limit, route=route,
                   capabilities=capabilities, max_calls=max_calls)
+
+
+def _network_parts(payload):
+    """Validate all wiring before binding any opaque configuration."""
+    if (not isinstance(payload, list) or len(payload) != 4 or payload[0] != "network-v1"
+            or not all(isinstance(part, list) for part in payload[1:])):
+        raise MechanicsError("invalid network-v1 envelope")
+    _, components, channels, automatic = payload
+    if not components or any(not isinstance(c, list) or len(c) != 2 for c in components):
+        raise MechanicsError("expected network component pairs")
+    names = set(strings([name for name, _ in components], "component names"))
+    if not names.issuperset(strings(automatic, "automatic components")):
+        raise MechanicsError("unknown automatic component")
+    routes = set()
+    for channel in channels:
+        if (not isinstance(channel, list) or len(channel) != 3
+                or not all(isinstance(s, str) and s for s in channel)):
+            raise MechanicsError("expected channel triples of nonempty strings")
+        sender, receiver, topic = channel
+        if sender not in names or receiver not in names:
+            raise MechanicsError("channel references unknown component")
+        routes.add((sender, receiver, topic))
+    if len(routes) != len(channels):
+        raise MechanicsError("duplicate channel")
+    return components, channels, automatic
+
+
+def load_network(manifest, *, formalism_root=FORMALISMS,
+                 preparation_limit=PREPARATION_LIMIT, limit=1_000_000,
+                 route=None, capabilities=None, max_calls=32, max_messages=10000):
+    """Translate a network package once and specialize its controller per component."""
+    package = Package.open(manifest, formalism_root=formalism_root)
+    if package.output != "network-v1":
+        raise MechanicsError("expected network-v1 formalism")
+    language = Language(package, reader_service(preparation_limit))
+    components, channels, automatic = _network_parts(language.translate(package.scenario))
+    ports = {}
+    for name, configuration in components:
+        prepared = language._bind(package.scenario, configuration, package.output, name)
+        ports[name] = proteus_port(Engine(prepared, limit=limit, route=route,
+                                          capabilities=capabilities, max_calls=max_calls))
+    return Network(ports, channels, automatic=automatic, max_messages=max_messages)
 
 
 if __name__ == "__main__":
