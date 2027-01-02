@@ -38,8 +38,8 @@ game graphs with these fixed expectations. Runtime code never loads the fixture.
 A native T controller accepts a binary pair `(configuration, request)`.
 `prepare_controller(source_text, configuration)` binds that first input with
 Proteus S. Pass its result to `Engine`. The executor applies any requested
-checked TM or TL translation after specialization. It sends the resulting
-controller ordinary `init`, `turn`, `observe`, `decisions` and `advance` requests.
+checked TM or TL translation after specialization. By default it sends
+`init`, `turn`, `observe`, `decisions` and `advance` requests.
 The configuration accepts strings and proper lists. Different configurations
 produce distinct snapshot identities.
 
@@ -169,6 +169,41 @@ and controller replies. The previous configurable Nim package lives in
 snapshots. Use trusted definitions, game packages and saves. The adapter
 runs in process without isolation.
 
+## Position summaries
+
+A shared formalism can opt in with `"positions": "position-v1"` in
+`formalism.json`. The game source and manifest need no changes.
+The controller derives a summary for each new state. Petrell checks its
+shape and uses it to answer turn and menu queries locally.
+
+| Request | Successful reply |
+| --- | --- |
+| `["init-position"]` | `["ok", initial_state, summary]` |
+| `["position", state]` | `summary` |
+| `["observe-position", state, payload, actor]` | The actor's observation |
+| `["advance-position", state, payload, actor, decision]` | `["ok", successor, successor_summary]` |
+
+A summary takes the form `["position", actor, ids, payload]`. A live
+position supplies one nonempty actor name and a nonempty ordered list of
+distinct decision IDs. A terminal position supplies nil and an empty list.
+Petrell checks the actor and menu before advancing. The trusted controller
+owns the opaque payload and must check the move and validate its successor.
+The transition formalism retains the state and its checked rows in the
+payload and rejects a mismatch with the supplied state.
+
+An advance can return `["reject"]` or suspend for a capability. The final
+`resume` follows the same reply format as the advance. These operations
+and all four position requests reserve `["!invalid", diagnostic]` for model
+errors. A rejected or malformed reply cannot commit a successor.
+
+Each engine retains one summary keyed by immutable state object identity.
+Switching between sessions can evict it. A cache miss or a restore asks
+the controller for a fresh summary. Saves contain only the original state
+and snapshot envelope. Changing the protocol or controller changes snapshot
+identity, so saves from the previous transition controller cannot load
+under this one. Execution limits apply per invocation, including the work
+to summarize a successor in the same call as the advance.
+
 ## Preparation and saves
 
 Loading a package reuses the admitted grammar in the same process. The
@@ -215,6 +250,21 @@ scripted result on each run. The older configurable game supplies
 the comparison workload in `tests/fixtures/configured-nim/`. Run
 `PYTHONPATH=../proteus python3 -m tools.bench_proteus --legacy` with
 a separate cache directory to time that workload.
+
+To compare the same declarative Nim game across the protocol change, run
+the following from the Petrell checkout with the pinned Proteus available.
+
+```sh
+git worktree add --detach ../petrell-before b5a24f4db79d52f29f7704614f5fdec70a218df0
+PYTHONPATH=../proteus python3 -S -m tools.bench_positions \
+  --baseline ../petrell-before --games 60 --checked-games 4 > positions.json
+```
+
+The benchmark alternates versions and plays `2 2 1` with and without
+turn, observation and menu queries before each move. It reports startup
+of each prepared session, per-move times and whole sessions including
+initialization. Separate untimed runs count controller calls and native
+T evaluation steps. Omit `--checked-games` to measure only T.
 
 ## Simultaneous decisions
 
