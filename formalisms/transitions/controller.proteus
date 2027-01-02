@@ -1,14 +1,19 @@
 # The translator resolves names to slots. A position is just its tuple.
-# Each request derives a finite relation of [actor, ID, successor] triples.
+# A position summary carries a finite relation of [actor, ID, successor] triples.
 artifact game : T {
   entry(q) :=
-    if fst(snd(q)) = "init" then
+    if fst(snd(q)) = "init-position" then ready((fst(q), fst(fst(q))))
+    else if fst(snd(q)) = "position" then summarize((fst(q), second(snd(q))))
+    else if fst(snd(q)) = "observe-position" then cached(q)
+    else if fst(snd(q)) = "advance-position" then cached(q)
+    else if fst(snd(q)) = "init" then
       checked([position((fst(q), fst(fst(q)))), fst(fst(q))])
     else dispatch([position((fst(q), second(snd(q)))), snd(q), fst(q)]);
 
   def second(x) := fst(snd(x));
   def third(x) := fst(snd(snd(x)));
   def fourth(x) := fst(snd(snd(snd(x))));
+  def fifth(x) := fst(snd(snd(snd(snd(x)))));
 
   # Environment = tuple followed by [value, spelling] for each generator.
   def slot(x) :=
@@ -97,6 +102,27 @@ artifact game : T {
       else unique([snd(fst(x)), second(x), (second(fst(fst(x))), third(x)), fourth(x)])
     else ["!invalid", "multiple enabled actors"];
 
+  # Cache the checked rows with their originating tuple. A mismatched
+  # payload must never supply another state's outcome or successors.
+  def summarize(x) := summary((snd(x), position(x)));
+  def summary(x) :=
+    if fst(snd(x)) = "ok" then
+      ["position", second(snd(x)), ids(third(snd(x))), [fst(x), snd(x)]]
+    else snd(x);
+  def cached(q) :=
+    if second(snd(q)) = fst(third(snd(q))) then
+      if fst(snd(q)) = "observe-position" then
+        observe([fourth(fst(q)), second(snd(q)), fourth(second(third(snd(q))))])
+      else advance_position([second(third(snd(q))), fourth(snd(q)), fifth(snd(q)), fst(q)])
+    else ["!invalid", "stale position summary"];
+  def ready(x) := initialized((snd(x), summarize(x)));
+  def initialized(x) :=
+    if fst(snd(x)) = "position" then ["ok", fst(x), snd(x)] else snd(x);
+  def advance_position(x) :=
+    if second(x) = second(fst(x)) then
+      select_row((find((third(fst(x)), third(x))), fourth(x)))
+    else ["reject"];
+
   # [summary, request, configuration]. Use the same rows for menu and lookup.
   def checked(x) := if fst(fst(x)) = "ok" then second(x) else fst(x);
   def dispatch(x) :=
@@ -108,15 +134,19 @@ artifact game : T {
       if third(second(x)) = second(fst(x)) then ids(third(fst(x))) else []
     else if fst(second(x)) = "advance" then
       if third(second(x)) = second(fst(x)) then
-        choose([third(fst(x)), fourth(second(x)), third(x)])
+        choose((find((third(fst(x)), fourth(second(x)))), third(x)))
       else ["reject"]
     else ["reject"];
   def ids(xs) := if xs = [] then [] else (second(fst(xs)), ids(snd(xs)));
+  def find(x) :=
+    if fst(x) = [] then []
+    else if second(fst(fst(x))) = snd(x) then fst(fst(x))
+    else find((snd(fst(x)), snd(x)));
   def choose(x) :=
     if fst(x) = [] then ["reject"]
-    else if second(fst(fst(x))) = second(x) then
-      checked([position((third(x), third(fst(fst(x))))), ["ok", third(fst(fst(x)))]])
-    else choose((snd(fst(x)), snd(x)));
+    else checked([position((snd(x), third(fst(x)))), ["ok", third(fst(x))]]);
+  def select_row(x) :=
+    if fst(x) = [] then ["reject"] else ready((snd(x), third(fst(x))));
 
   # Public view defaults to [tuple, winner-or-nil].
   def observe(x) :=
