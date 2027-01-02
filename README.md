@@ -19,8 +19,12 @@ export PYTHONPATH="$PWD/../proteus"
 python3 -m petrell
 ```
 
-The first load in each process builds the grammar reader. Allow a minute
-or more. The games run with Python and the Proteus sources alone.
+Allow a minute or more for the first load. On Linux, subsequent launches
+reuse admitted grammars from `$XDG_CACHE_HOME/petrell` (default
+`~/.cache/petrell`). Set `PETRELL_ARTIFACT_CACHE` to a private directory
+to override the location or run `PETRELL_ARTIFACT_CACHE='' python3 -m petrell`
+to disable disk caching for one launch. The games need only Python and
+the Proteus checkout.
 
 **Treasure race** uses one shared terminal. Alice and Bob each receive
 an offer. Enter a menu number or its decision ID. Choose `take` to claim

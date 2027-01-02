@@ -2,8 +2,10 @@
 from contextlib import contextmanager
 from hashlib import sha256
 import os
+from pathlib import Path
 from secrets import token_hex
 import stat
+import sys
 
 from proteus_bootstrap import core
 from proteus_bootstrap.modular_parsing import dsl, storage
@@ -13,21 +15,45 @@ ENVIRONMENT = "PETRELL_ARTIFACT_CACHE"
 FORMAT = "petrell-admitted/1"
 
 
+def cache_directory():
+    """Resolve the Linux cache on each load. An empty override opts out."""
+    if not sys.platform.startswith("linux"):
+        return None
+    override = os.environ.get(ENVIRONMENT)
+    if override is not None:
+        return Path(override).absolute() if override else None
+    base = Path(os.environ.get("XDG_CACHE_HOME", ""))
+    if not base.is_absolute():
+        home = Path(os.environ.get("HOME", ""))
+        if not home.is_absolute():
+            return None
+        base = home / ".cache"
+    return base / "petrell"
+
+
 def _private(info):
     return info.st_uid == os.geteuid() and not info.st_mode & 0o077
 
 
 class ArtifactCache:
     def __init__(self, directory):
-        self.directory = directory
+        self.directory = Path(directory)
 
     @contextmanager
     def _open(self):
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
         try:
-            os.mkdir(self.directory, 0o700)
-        except FileExistsError:
-            pass
-        fd = os.open(self.directory, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+            fd = os.open(self.directory, flags)
+        except FileNotFoundError:
+            # mkdir(parents=True) applies its mode only to the last component.
+            missing = [self.directory]
+            for parent in self.directory.parents:
+                if parent.exists():
+                    break
+                missing.append(parent)
+            for path in reversed(missing):
+                path.mkdir(mode=0o700, exist_ok=True)
+            fd = os.open(self.directory, flags)
         try:
             if not _private(os.fstat(fd)):
                 raise PermissionError("admitted cache directory must be private")

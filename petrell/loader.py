@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from functools import lru_cache
 import json
 import marshal
-import os
 from pathlib import Path
 import sys
 
@@ -16,7 +15,7 @@ except ImportError as exc:
                          "proteus.rev on PYTHONPATH and retry.") from None
     raise
 
-from .admitted_cache import ArtifactCache, ENVIRONMENT, FORMAT
+from .admitted_cache import ArtifactCache, FORMAT, cache_directory
 from .mechanics import Inconclusive, MechanicsError, dependency_identity, digest, play
 from .proteus import Engine, _decode, _select, prepare_controller
 
@@ -44,8 +43,7 @@ def reader_service(limit=PREPARATION_LIMIT):
     """Reuse only admitted reader tables. Recheck source inputs on each load."""
     if type(limit) is not int or limit <= 0:
         raise MechanicsError("reader limit must be positive")
-    directory = os.environ.get(ENVIRONMENT) if sys.platform.startswith("linux") else None
-    return _bootstrap(_inputs(), limit, Path(directory).absolute() if directory else None)
+    return _bootstrap(_inputs(), limit, cache_directory())
 
 
 class Reader:
