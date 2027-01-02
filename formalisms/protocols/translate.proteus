@@ -1,0 +1,326 @@
+# Link the network and compile finite local tables. Only the translator knows
+# grammar labels. No graph of combined network states participates in play.
+artifact translate : T {
+  entry(root) := link(children(root));
+
+  def second(x) := fst(snd(x));
+  def third(x) := second(snd(x));
+  def fourth(x) := third(snd(x));
+  def fifth(x) := fourth(snd(x));
+  def sixth(x) := fifth(snd(x));
+  def drop2(x) := snd(snd(x));
+  def drop3(x) := snd(drop2(x));
+  def append(x) := if fst(x) = [] then snd(x)
+    else (fst(fst(x)), append((snd(fst(x)), snd(x))));
+  def member(x) := if snd(x) = [] then []
+    else if fst(x) = fst(snd(x)) then "true" else member((fst(x), snd(snd(x))));
+  def find(x) := if snd(x) = [] then []
+    else if fst(x) = fst(fst(snd(x))) then fst(snd(x))
+    else find((fst(x), snd(snd(x))));
+  def select(x) := if snd(x) = [] then []
+    else if fst(x) = fst(fst(snd(x))) then
+      (fst(snd(x)), select((fst(x), snd(snd(x)))))
+    else select((fst(x), snd(snd(x))));
+  def unique(xs) := if xs = [] then "true"
+    else if member(xs) then [] else unique(snd(xs));
+  def keys(xs) := if xs = [] then [] else (fst(fst(xs)), keys(snd(xs)));
+  def same_width(x) := if fst(x) = [] then snd(x) = []
+    else if snd(x) = [] then [] else same_width((snd(fst(x)), snd(snd(x))));
+  def bad(xs) := if xs = [] then [] else fst(xs) = "!error";
+  def combine(x) := if bad(fst(x)) then fst(x)
+    else if bad(snd(x)) then snd(x) else append(x);
+
+  # Keep tagged terms until binding. [] and arbitrary atoms, including
+  # "reject", are legal values. Tags beginning with ! cannot occur in names.
+  def children(n) := collect(second(n));
+  def collect(xs) := if xs = [] then []
+    else if fst(fst(xs)) = "child" then (node(second(fst(xs))), collect(snd(xs)))
+    else collect(snd(xs));
+  def node(n) :=
+    if fst(n) = "Name" then ["Name", third(n)]
+    else if fst(n) = "Mode" then ["Mode", third(n)]
+    else if fst(n) = "Var" then ["Var", third(n)]
+    else if fst(n) = "Empty" then ["Name", []]
+    else if fst(n) = "Value" then fst(children(n))
+    else (fst(n), children(n));
+  def names(xs) := if xs = [] then [] else (second(fst(xs)), names(snd(xs)));
+
+  # A group holds [role, names, mode]. A body holds [role, initial, clauses].
+  def groups(xs) := if xs = [] then []
+    else ([second(fourth(fst(xs))), names(snd(third(fst(xs)))), second(second(fst(xs)))],
+          groups(snd(xs)));
+  def instances(xs) := if xs = [] then []
+    else append((second(fst(xs)), instances(snd(xs))));
+  def autos(xs) := if xs = [] then []
+    else if third(fst(xs)) = "auto" then append((second(fst(xs)), autos(snd(xs))))
+    else autos(snd(xs));
+  def bodies(xs) := if xs = [] then []
+    else ([second(second(fst(xs))), snd(third(fst(xs))), drop3(fst(xs))], bodies(snd(xs)));
+  def channels(xs) := if xs = [] then []
+    else append((from_each([names(snd(second(fst(xs)))), names(snd(third(fst(xs)))),
+                            names(snd(fourth(fst(xs))))]), channels(snd(xs))));
+  def from_each(x) := if fst(x) = [] then []
+    else append((to_each([second(x), fst(fst(x)), third(x)]),
+                 from_each((snd(fst(x)), snd(x)))));
+  def to_each(x) := if fst(x) = [] then []
+    else append((topics([third(x), second(x), fst(fst(x))]),
+                 to_each((snd(fst(x)), snd(x)))));
+  def topics(x) := if fst(x) = [] then []
+    else ([second(x), third(x), fst(fst(x))], topics((snd(fst(x)), snd(x))));
+  def endpoints(x) := if fst(x) = [] then "true"
+    else if member((fst(fst(fst(x))), snd(x))) then
+      if member((second(fst(fst(x))), snd(x))) then endpoints((snd(fst(x)), snd(x))) else []
+    else [];
+  def link(xs) := declarations([groups(select(("Instance", xs))),
+                                bodies(select(("Role", xs))), channels(select(("Channel", xs)))]);
+  def declarations(x) :=
+    if unique(keys(fst(x))) = [] then ["reject", "duplicate role declaration"]
+    else if unique(keys(second(x))) = [] then ["reject", "duplicate role body"]
+    else if same_width((fst(x), second(x))) = [] then ["reject", "missing or unused role"]
+    else if member(("self", keys(fst(x)))) then ["reject", "reserved role self"]
+    else if member(("self", instances(fst(x)))) then ["reject", "reserved component self"]
+    else if unique(instances(fst(x))) = [] then ["reject", "duplicate component"]
+    else if unique(third(x)) = [] then ["reject", "duplicate channel"]
+    else if endpoints((third(x), instances(fst(x)))) = [] then ["reject", "unknown channel endpoint"]
+    else finish([roles((fst(x), x)), third(x), autos(fst(x))]);
+  def finish(x) := if bad(fst(x)) then ["reject", second(fst(x))]
+    else ["ok", ("network-v1", x)];
+  def roles(x) := if fst(x) = [] then []
+    else combine((role([fst(fst(x)), find((fst(fst(fst(x))), third(x))), second(x), fourth(x)]),
+                  roles((snd(fst(x)), snd(x)))));
+  def role(x) := if second(x) = [] then
+      ["!error", ["unknown role", fst(fst(x)), [], []]]
+    else ports((second(fst(x)), x));
+  def ports(x) := if fst(x) = [] then []
+    else combine((compile([fst(fst(x)), fst(second(x)), fourth(x), fifth(x), third(x), third(second(x))]),
+                  ports((snd(fst(x)), snd(x)))));
+
+  # Context = [self, role, groups, channels, body, mode]. Attach each
+  # diagnostic to a one-based clause ordinal, counting views and rules.
+  def fail(x) := ["!error", [second(x), second(second(fst(x))), fst(fst(x)), third(x)]];
+  def number(x) := if fst(x) = [] then []
+    else ([[("1", second(x)), third(x)], fst(fst(x))],
+          number([snd(fst(x)), ("1", second(x)), third(x)]));
+  def compile(c) := local([c, values((second(fifth(c)), [["self", fst(c)]])),
+                            number([third(fifth(c)), [], c])]);
+  def local(x) :=
+    if member(("!unbound", second(x))) then ["!error", ["nonground initial state", second(fst(x)), [], []]]
+    else prepare([fst(x), second(x), only(("View", third(x))), only(("Rule", third(x)))]);
+  def only(x) := if snd(x) = [] then []
+    else if fst(x) = fst(second(fst(snd(x)))) then (fst(snd(x)), only((fst(x), snd(snd(x)))))
+    else only((fst(x), snd(snd(x))));
+
+  # Bindings are [name, value]. Looking up the entire pair distinguishes
+  # nil from absence. A declared variable never shares a literal's spelling.
+  def value(x) :=
+    if fst(fst(x)) = "Var" then bound(find((second(fst(x)), snd(x))))
+    else if second(fst(x)) = "self" then bound(find(("self", snd(x))))
+    else second(fst(x));
+  def bound(pair) := if pair = [] then "!unbound" else second(pair);
+  def values(x) := if fst(x) = [] then []
+    else (value((fst(fst(x)), snd(x))), values((snd(fst(x)), snd(x))));
+  def vars(xs) := names(select(("Var", xs)));
+  def missing(x) := if fst(x) = [] then []
+    else if member((fst(fst(x)), snd(x))) then missing((snd(fst(x)), snd(x)))
+    else fst(fst(x));
+  def fields(xs) := if xs = [] then []
+    else append((snd(fst(xs)), fields(snd(xs))));
+  def terms(r) := append((snd(second(r)), append((snd(fourth(r)),
+                    append((if fst(third(r)) = "Act" then snd(third(r)) else fields(snd(third(r))),
+                            fields(option(("Send", snd(r))))))))));
+  def option(x) := let row := find(x) in if row = [] then [] else snd(row);
+
+  # Validate scope separately, even if an earlier guard removes every row.
+  # [tests, declared variables, ordered environments, context, referenced variables]
+  def environments(x) :=
+    if fst(x) = [] then
+      if missing((fifth(x), second(x))) = [] then third(x)
+      else fail([fourth(x), "unbound variable", missing((fifth(x), second(x)))])
+    else test([second(fst(fst(x))), third(fst(fst(x))), (snd(fst(x)), snd(x))]);
+  def test(x) :=
+    if fst(second(x)) = "Different" then
+      different([fst(x), second(second(x)), third(x)])
+    else if fst(fst(x)) = "Var" then
+      if member((second(fst(x)), second(third(x)))) then
+        fail([fourth(third(x)), "repeated generator", second(fst(x))])
+      else domain([second(fst(x)), second(second(x)), third(x)])
+    else fail([fourth(third(x)), "generator requires variable", fst(x)]);
+  def different(x) :=
+    if missing((vars([fst(x), second(x)]), second(third(x)))) = [] then
+      environments([fst(third(x)), second(third(x)), filter([third(third(x)), fst(x), second(x)]),
+                    fourth(third(x)), fifth(third(x))])
+    else fail([fourth(third(x)), "unbound guard", [fst(x), second(x)]]);
+  def filter(x) := if fst(x) = [] then []
+    else if value((second(x), fst(fst(x)))) = value((third(x), fst(fst(x)))) then
+      filter((snd(fst(x)), snd(x)))
+    else (fst(fst(x)), filter((snd(fst(x)), snd(x))));
+  def domain(x) :=
+    if fst(second(x)) = "Name" then
+      generate([fst(x), group(find((second(second(x)), third(second(fourth(third(x))))))), third(x)])
+    else if vars(snd(second(x))) = [] then
+      generate([fst(x), values((snd(second(x)), [["self", fst(second(fourth(third(x))))]])), third(x)])
+    else fail([fourth(third(x)), "variable in literal domain", fst(x)]);
+  def group(row) := if row = [] then [] else second(row);
+  def generate(x) :=
+    if second(x) = [] then fail([fourth(third(x)), "empty or unknown domain", fst(x)])
+    else if unique(second(x)) = [] then fail([fourth(third(x)), "duplicate domain value", fst(x)])
+    else environments([fst(third(x)), (fst(x), second(third(x))),
+                       product([third(third(x)), fst(x), second(x)]),
+                       fourth(third(x)), fifth(third(x))]);
+  def product(x) := if fst(x) = [] then []
+    else append((extend([third(x), second(x), fst(fst(x))]), product((snd(fst(x)), snd(x)))));
+  def extend(x) := if fst(x) = [] then []
+    else (([second(x), fst(fst(x))], third(x)), extend((snd(fst(x)), snd(x))));
+
+  # Each numbered clause carries [ordinal, context]. Expand into
+  # [before, kind, key, successor, outbox, clause] in source order.
+  def width(x) := same_width((snd(second(second(x))), second(fifth(second(fst(x))))));
+  def expand(xs) := if xs = [] then []
+    else combine((rule(fst(xs)), expand(snd(xs))));
+  def rule(x) :=
+    if width(x) = [] then fail([fst(x), "wrong input width", second(second(x))])
+    else if same_width((second(second(x)), fourth(second(x)))) = [] then
+      fail([fst(x), "wrong successor width", fourth(second(x))])
+    else if illegal_send(second(x)) then fail([fst(x), "send on reception", third(second(x))])
+    else static([x, third(second(x)), [["self", fst(second(fst(x)))]]]);
+  # Invalid literal IDs and routes cannot hide behind an unsatisfied guard.
+  # A variable address is checked only after applying all constraints.
+  def static(x) :=
+    if fst(second(x)) = "Act" then
+      if member((value((second(second(x)), third(x))), [[], "defer"])) then
+        fail([fst(fst(x)), "invalid decision ID", second(second(x))])
+      else literal_routes([option(("Send", snd(second(fst(x))))), "Act", fst(x), third(x)])
+    else literal_routes([snd(second(x)), "Inbox", fst(x), third(x)]);
+  def literal_routes(x) :=
+    if fst(x) = [] then ground(third(x))
+    else if fst(second(fst(fst(x)))) = "Var" then literal_routes((snd(fst(x)), snd(x)))
+    else if member((route([message((snd(fst(fst(x))), fourth(x))),
+                           fst(second(fst(third(x)))), second(x)]), fourth(second(fst(third(x)))))) then
+      literal_routes((snd(fst(x)), snd(x)))
+    else fail([fst(third(x)), "undeclared message channel", fst(fst(x))]);
+  def ground(x) :=
+    instantiate([environments([option(("Where", snd(second(x)))), [], [[["self", fst(second(fst(x)))]]],
+                                   fst(x), vars(terms(second(x)))]), second(x), fst(x)]);
+  def illegal_send(r) := if fst(third(r)) = "Inbox" then
+      if option(("Send", snd(r))) = [] then [] else "true"
+    else [];
+  def instantiate(x) :=
+    if bad(fst(x)) then fst(x)
+    else if fst(x) = [] then []
+    else combine((validate([values((snd(second(second(x))), fst(fst(x)))), fst(third(second(x))),
+                      event((third(second(x)), fst(fst(x)))),
+                      values((snd(fourth(second(x))), fst(fst(x)))),
+                      messages((option(("Send", snd(second(x)))), fst(fst(x)))), third(x)]),
+                  instantiate((snd(fst(x)), snd(x)))));
+  def event(x) := if fst(fst(x)) = "Act" then value((second(fst(x)), snd(x)))
+    else messages((snd(fst(x)), snd(x)));
+  def messages(x) := if fst(x) = [] then []
+    else (message((snd(fst(fst(x))), snd(x))), messages((snd(fst(x)), snd(x))));
+  def message(x) := [value((fst(fst(x)), snd(x))), second(second(fst(x))),
+                     value((third(fst(x)), snd(x)))];
+  def validate(row) :=
+    if second(row) = "Act" then
+      if third(row) = [] then fail([sixth(row), "empty decision", fst(row)])
+      else if third(row) = "defer" then fail([sixth(row), "reserved decision", third(row)])
+      else routes([fifth(row), second(sixth(row)), row])
+    else routes([third(row), second(sixth(row)), row]);
+  def routes(x) := if fst(x) = [] then [third(x)]
+    else if member((route([fst(fst(x)), fst(second(x)), second(third(x))]), fourth(second(x)))) then
+      routes((snd(fst(x)), snd(x)))
+    else fail([sixth(third(x)), "undeclared message channel", fst(fst(x))]);
+  def route(x) := if third(x) = "Act" then [second(x), fst(fst(x)), second(fst(x))]
+    else [fst(fst(x)), second(x), second(fst(x))];
+
+  # Bind views only from the local pattern. Even a pattern that currently
+  # matches no state must use the right width and bind every projected name.
+  def outputs(term) := if fst(term) = "List" then snd(term) else [term];
+  def check_views(xs) :=
+    if xs = [] then []
+    else if width(fst(xs)) = [] then fail([fst(fst(xs)), "wrong view width", second(second(fst(xs)))])
+    else if missing((vars(outputs(third(second(fst(xs))))), vars(snd(second(second(fst(xs))))))) = []
+      then check_views(snd(xs))
+    else fail([fst(fst(xs)), "unbound projection", third(second(fst(xs)))]);
+  def prepare(x) :=
+    let checked := [check_views(third(x)), x] in
+      if bad(fst(checked)) then fst(checked)
+      else checked_rules([expand(fourth(second(checked))), second(checked)]);
+  def checked_rules(x) :=
+    if bad(fst(x)) then fst(x)
+    else let y := [ambiguous(fst(x)), x] in
+      if bad(fst(y)) then fst(y)
+      else build([states([fst(second(y)), [second(second(second(y)))]]),
+                  fst(second(y)), third(second(second(y))), fst(second(second(y)))]);
+  # Canonicalize complete inbox keys for clash detection. Stable grouping
+  # preserves the order of multiple messages from a given sender.
+  def group_by(x) := if fst(x) = [] then []
+    else append((select((fst(fst(x)), snd(x))), group_by((snd(fst(x)), snd(x)))));
+  def key(row) := [fst(row), second(row),
+    if second(row) = "Act" then third(row)
+    else group_by((instances(third(second(sixth(row)))), third(row)))];
+  def ambiguous(xs) := if xs = [] then [] else distinct([xs, key(fst(xs)), snd(xs)]);
+  def distinct(x) :=
+    if third(x) = [] then ambiguous(snd(fst(x)))
+    else if key(fst(third(x))) = second(x) then
+      fail([sixth(fst(third(x))), "duplicate action or inbox key", second(x)])
+    else distinct([fst(x), second(x), snd(third(x))]);
+  def include(x) := if member(x) then snd(x) else append((snd(x), [fst(x)]));
+  def states(x) := if fst(x) = [] then second(x)
+    else states([snd(fst(x)), include((fourth(fst(fst(x))), include((fst(fst(fst(x))), second(x)))))]);
+  def matching(x) :=
+    if fst(x) = [] then third(x)
+    else if is_var(fst(fst(x))) then
+      if find((second(fst(fst(x))), third(x))) = [] then
+        matching([snd(fst(x)), snd(second(x)), ([second(fst(fst(x))), fst(second(x))], third(x))])
+      else match_value(x)
+    else match_value(x);
+  def is_var(term) := fst(term) = "Var";
+  def match_value(x) :=
+    if value((fst(fst(x)), third(x))) = fst(second(x)) then
+      matching([snd(fst(x)), snd(second(x)), third(x)])
+    else [];
+  def projections(x) := if fst(x) = [] then []
+    else append((project([third(second(fst(fst(x)))),
+                         matching([snd(second(second(fst(fst(x))))), second(x), [["self", third(x)]]]),
+                         fst(fst(fst(fst(x))))]),
+                 projections((snd(fst(x)), snd(x)))));
+  def project(x) := if second(x) = [] then []
+    else [[third(x), if fst(fst(x)) = "List" then values((snd(fst(x)), second(x)))
+                     else value((fst(x), second(x)))]];
+
+  # Emit one row per distinct local tuple. Preserve action order. Count
+  # projections before discarding their wrappers (nil is a valid view).
+  def build(x) :=
+    let t := [rows(x), fourth(x)] in
+      if bad(fst(t)) then fst(t)
+      else if sixth(second(t)) = "player" then
+        private([menus(fst(t)), fst(t), second(t)])
+      else pack(t);
+  def pack(x) := [[fst(second(x)), [fst(second(x)), fst(fst(fst(x))), strip(fst(x))]]];
+  def strip(xs) := if xs = [] then []
+    else ((fst(fst(xs)), (second(second(fst(xs))), drop2(fst(xs)))), strip(snd(xs)));
+  def rows(x) := if fst(x) = [] then []
+    else combine((row([fst(fst(x)), projections([third(x), fst(fst(x)), fst(fourth(x))]),
+                       select((fst(fst(x)), second(x))), fourth(x)]),
+                  rows((snd(fst(x)), snd(x)))));
+  def row(x) :=
+    if second(x) = [] then fail([[[], fourth(x)], "missing view", fst(x)])
+    else if snd(second(x)) = [] then
+      [[fst(x), fst(second(x)), actions(third(x)), inboxes(third(x))]]
+    else fail([[fst(second(second(x))), fourth(x)], "ambiguous view", fst(x)]);
+  def actions(xs) := if xs = [] then []
+    else if second(fst(xs)) = "Act" then
+      ([third(fst(xs)), fourth(fst(xs)), fifth(fst(xs))], actions(snd(xs)))
+    else actions(snd(xs));
+  def inboxes(xs) := if xs = [] then []
+    else if second(fst(xs)) = "Inbox" then
+      ([third(fst(xs)), fourth(fst(xs))], inboxes(snd(xs)))
+    else inboxes(snd(xs));
+  def menus(xs) := if xs = [] then []
+    else ([second(second(fst(xs))), keys(third(fst(xs))), fst(second(fst(xs)))], menus(snd(xs)));
+  def private(x) := if fst(x) = [] then pack(snd(x))
+    else compare([find((fst(fst(fst(x))), snd(fst(x)))), x]);
+  def compare(x) :=
+    if fst(x) = [] then private((snd(fst(second(x))), snd(second(x))))
+    else if second(fst(x)) = second(fst(fst(second(x)))) then private((snd(fst(second(x))), snd(second(x))))
+    else fail([[third(fst(x)), third(second(x))], "same view with different menus", fst(fst(x))])
+}
